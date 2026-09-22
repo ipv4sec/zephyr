@@ -5,78 +5,21 @@
     <!-- Settings menu titles -->
     <string name="settings_title">Settings</string>
     <string name="settings_select_section_hint">Pick a setting from the list</string>
-    <string name="settings_providers">AI Providers</string>
-    <string name="settings_provider_editor">Provider</string>
-    <string name="settings_default_models">Default Models</string>
-    <string name="settings_vision_model">Vision Model</string>
-    <string name="settings_compaction_model">Compaction Model</string>
-    <string name="settings_title_model">Title Model</string>
-    <string name="settings_mcp">MCP Servers</string>
-    <string name="settings_skills">Skills</string>
     <string name="settings_container">Container &amp; Images</string>
     <string name="settings_log_no_files">No log files yet</string>
     <string name="settings_log_read_failed">Failed to read log: %1$s</string>
-    <string name="settings_models_fetch_failed">Fetch failed</string>
     <string name="settings_log">Log</string>
-    <string name="settings_permissions">Tool Permissions</string>
     <string name="settings_remote_servers">Connections &amp; Sync</string>
     <string name="settings_about">About</string>
     <string name="settings_language">Language</string>
-    <string name="settings_token_stats_title">Token Stats</string>
 
-    <!-- Token stats page -->
-    <string name="settings_token_stats_period_today">Today</string>
-    <string name="settings_token_stats_period_7d">7 days</string>
-    <string name="settings_token_stats_period_30d">30 days</string>
-    <string name="settings_token_stats_period_all">All</string>
-    <string name="settings_token_stats_total">Total</string>
-    <string name="settings_token_stats_requests">Requests</string>
-    <string name="settings_token_stats_cost">Cost</string>
-    <string name="settings_token_stats_cache_hit_rate">Cache hit rate</string>
-    <string name="settings_token_stats_cached">Cached %1$s</string>
-    <string name="settings_token_stats_trend">Usage trend</string>
-    <string name="settings_token_stats_legend_input">Input</string>
-    <string name="settings_token_stats_legend_output">Output</string>
-    <string name="settings_token_stats_legend_cached">Cached</string>
-    <string name="settings_token_stats_provider">By provider</string>
-    <string name="settings_token_stats_model">By model</string>
-    <string name="settings_token_stats_success_rate">Success rate %1$s</string>
-    <string name="settings_token_stats_recent_calls">Call records</string>
-    <string name="settings_token_stats_unknown">Unknown</string>
-    <string name="settings_token_stats_no_data">No data</string>
-    <string name="settings_token_stats_calls_suffix">calls</string>
-    <string name="settings_token_stats_calls_suffix2">%1$d calls</string>
-    <string name="settings_token_stats_col_model">Model</string>
-    <string name="settings_token_stats_col_reasoning_effort">Effort</string>
-    <string name="settings_token_stats_col_provider">Provider</string>
-    <string name="settings_token_stats_col_input">Input</string>
-    <string name="settings_token_stats_col_output">Output</string>
-    <string name="settings_token_stats_col_cached">Cached</string>
-    <string name="settings_token_stats_col_cache_hit_rate">Hit rate</string>
-    <string name="settings_token_stats_col_ttfb">TTFB</string>
-    <string name="settings_token_stats_col_duration">Duration</string>
-    <string name="settings_token_stats_col_time">Time</string>
-    <string name="settings_token_stats_col_status">Status</string>
-    <string name="settings_token_stats_col_cost">Cost</string>
-    <string name="settings_token_stats_page">Page %1$d of %2$d</string>
-    <string name="settings_token_stats_retries">%1$d retries</string>
-    <string name="settings_token_stats_reset">Reset</string>
-    <string name="settings_token_stats_reset_title">Reset token stats</string>
-    <string name="settings_token_stats_reset_confirm">All call records will be permanently deleted. Reset?</string>
 
     <!-- Language settings -->
     <string name="language_follow_system">Follow System</string>
 
     <!-- SettingsScreen common -->
     <string name="common_back">Back</string>
-    <string name="common_prev">Previous</string>
-    <string name="common_next">Next</string>
-    <string name="settings_add_provider">Add provider</string>
-    <string name="settings_reconnect">Reconnect</string>
-    <string name="settings_add_mcp_server">Add MCP server</string>
-    <string name="settings_refresh_logs">Refresh logs</string>    <string name="settings_vision_follow_chat">Follow current chat model</string>
-    <string name="settings_compaction_follow_chat">Follow current chat model</string>
-    <string name="settings_title_follow_chat">Follow current chat model</string>    <string name="settings_theme_title">Appearance</string>    <string name="theme_auto">Auto</string>
+    <string name="settings_refresh_logs">Refresh logs</string>    <string name="settings_theme_title">Appearance</string>    <string name="theme_auto">Auto</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_light">Light</string>
     <string name="theme_mode_section">Appearance mode</string>
@@ -93,45 +36,10 @@
     <string name="settings_background_image_alpha">Opacity</string>
     <string name="settings_background_image_pick">Pick image</string>
     <string name="settings_background_image_remove">Remove background</string>
-    <string name="provider_cache_anthropic_title">Anthropic cache breakpoints</string>
-    <string name="provider_cache_anthropic_subtitle">Mark system/tools/messages prefixes with explicit cache breakpoints to cut repeated input cost</string>
-    <string name="provider_cache_openai_chat_title">OpenAI-compatible cache key</string>
-    <string name="provider_cache_openai_chat_subtitle">Send prompt_cache_key with requests</string>
-    <string name="provider_section_balance">DIY Dashboard</string>
-    <string name="provider_balance_script">Dashboard Script</string>
-    <string name="provider_balance_script_placeholder">e.g. demo_balance.py</string>
-    <string name="provider_balance_select_script">Select Script</string>
-    <string name="provider_balance_script_desc">Execute and preview card output</string>
-    <string name="provider_balance_test_btn">Test Run</string>
-    <string name="provider_balance_run_test">Run Test</string>
-    <string name="provider_balance_preview_title">Card Preview</string>
-    <string name="provider_test_detail_title">Test Debug Details</string>
-    <string name="provider_test_req_url">Request URL</string>
-    <string name="provider_test_req_headers">Request Headers</string>
-    <string name="provider_test_req_body">Request Body</string>
-    <string name="provider_test_resp_headers">Response Headers</string>
-    <string name="provider_test_resp_body">Response Body</string>
-    <string name="provider_test_error_detail">Error Stack</string>
-    <string name="provider_balance_test_failed">Execution Failed</string>
-    <string name="provider_balance_no_scripts">No scripts found in ~/.aicode/scripts/</string>
-    <string name="provider_balance_select_title">Select Dashboard Script</string>
-    <string name="provider_balance_clear_script">None (Clear script)</string>
-    <string name="provider_balance_loading">Loading dashboard...</string>
-    <string name="provider_balance_raw_output">Raw Output</string>
-    <string name="provider_balance_interval_title">Refresh Interval</string>
-    <string name="provider_balance_interval_manual">Manual Refresh</string>
-    <string name="provider_balance_interval_1m">Every 1 min</string>
-    <string name="provider_balance_interval_3m">Every 3 mins</string>
-    <string name="provider_balance_interval_5m">Every 5 mins (Default)</string>
-    <string name="provider_balance_interval_10m">Every 10 mins</string>
-    <string name="provider_balance_interval_15m">Every 15 mins</string>
-    <string name="provider_balance_interval_30m">Every 30 mins</string>
     <string name="settings_keepalive_title">Background keepalive</string>
     <string name="settings_keepalive_subtitle">Foreground notification prevents background kill</string>
     <string name="settings_screen_on_title">Keep screen on</string>
     <string name="settings_screen_on_subtitle">Screen stays awake while the app is in the foreground</string>
-    <string name="settings_agent_sound_title">Agent completion notification</string>
-    <string name="settings_agent_sound_subtitle">Pop a notification when agent finishes in background</string>
     <string name="notification_channel_terminal_service">Terminal Services</string>
     <string name="notification_channel_terminal_service_desc">Notifications for background terminal tasks</string>
     <string name="notification_channel_agent_complete">Agent completion notifications</string>
@@ -151,7 +59,6 @@
     <string name="settings_permission_notification_denied_desc">Background keepalive and agent completion notifications need the notification permission, but the system prompt cannot be shown. Please enable it manually in system settings</string>
     <string name="settings_permission_storage_denied_desc">Storage permission was denied and can no longer be requested. Please enable it manually in system settings</string>
     <!-- Settings category titles -->
-    <string name="settings_category_ai">AI Configuration</string>
     <string name="settings_category_environment">Environment</string>
     <string name="settings_category_tools">Tools  &amp; Permissions</string>
     <string name="settings_category_appearance">Appearance  &amp; Language</string>
@@ -160,16 +67,10 @@
     <string name="settings_category_system_permissions">System permissions</string>
     <string name="settings_user_guide">User Guide</string>
 
-    <!-- i18n: UI strings -->
     <!-- Common -->
-    <string name="common_ai_providers">AI Providers</string>
     <string name="common_save">Save</string>
-    <string name="common_copy">Copy</string>
-    <string name="common_copy_success">Copied to clipboard</string>
-    <string name="common_allow">Allow</string>
     <string name="common_close">Close</string>
     <string name="workbench_split_handle">Drag to resize panes</string>
-    <string name="common_other">Other</string>
     <string name="common_switch">Switch</string>
     <string name="common_create">Create</string>
     <string name="common_delete">Delete</string>
@@ -178,22 +79,15 @@
     <string name="common_name">Name</string>
     <string name="common_image_preview">Image Preview</string>
     <string name="common_image_load_failed">Failed to load image; the file may have been moved or deleted</string>
-    <string name="common_expand">Expand</string>
     <string name="common_workspace">Workspace</string>
-    <string name="common_tool">Tool</string>
-    <string name="common_collapse">Collapse</string>
-    <string name="common_reset">Reset</string>
     <string name="common_new_tab">New Tab</string>
     <string name="common_show">Show</string>
     <string name="common_local">Local</string>
-    <string name="common_model">Model</string>
     <string name="common_add">Add</string>
     <string name="credential_add">Add Credential</string>
     <string name="common_username">Username</string>
     <string name="common_got_it">Got it</string>
     <string name="common_edit">Edit</string>
-    <string name="common_enabled">Enabled</string>
-    <string name="common_disabled">Disabled</string>
     <string name="credential_token">Access Token / PAT</string>
     <string name="credential_auto_inject_title">Auto-inject credentials</string>
     <string name="credential_auto_inject_hint">Sync git credentials saved in the app to this remote server, effective only for repositories under the current workspace root. Does not affect your manual git usage on the server.</string>
@@ -222,16 +116,7 @@
     <!-- ? -->
     <string name="sync_unknown_connection">Unknown connection</string>
 
-    <!-- AI Chat Panel -->
-    <string name="chat_reasoning_effort_none">None</string>
-    <string name="chat_reasoning_effort_minimal">Minimal</string>
-    <string name="chat_reasoning_effort_low">Low</string>
-    <string name="chat_reasoning_effort_medium">Medium</string>
-    <string name="chat_reasoning_effort_high">High</string>
-    <string name="chat_reasoning_effort_xhigh">Extra high</string>
-    <string name="chat_reasoning_effort_max">Max</string>
 
-    <!-- Agent Status -->
     <!-- About -->
     <string name="about_version">Version</string>
     <string name="about_github_repo">GitHub Repository</string>
@@ -257,21 +142,13 @@
     <string name="update_channel_latest_desc">Includes pre-releases (RC)</string>
     <string name="about_no_changelog">No changelog available</string>
 
-    <!-- Ask User Question -->
 
-    <!-- Backup -->
 
-    <!-- Backup ViewModel -->
 
-    <!-- Chat Drawer -->
 
-    <!-- Subagent -->
 
-    <!-- Chat Input Bar -->
 
-    <!-- Checkpoint & Rewind -->
 
-    <!-- Chat Message Bubbles -->
 
     <!-- Container Settings -->
     <string name="container_reset">Reset</string>
@@ -362,221 +239,23 @@
     <string name="credential_prompt_desc">Once filled, it will be saved and retried automatically. The credential is also saved to git inside the container, so terminal and AI can use it directly for bare git commands.</string>
     <string name="credential_save_and_retry">Save and Retry</string>
 
-    <!-- Diff Viewer -->
 
-    <!-- Git -->
 
-    <!-- Git Toast Messages -->
 
-    <!-- Git Identity -->
-    <!-- Main Activity -->
 
-    <!-- MCP Editor -->
-    <string name="mcp_add">Add MCP</string>
-    <string name="mcp_edit">Edit MCP</string>
-    <string name="mcp_view_logs">View this MCP\'s logs</string>
-    <string name="mcp_refresh_tools">Refresh Tools</string>
-    <string name="mcp_scope_label">Scope</string>
-    <string name="mcp_scope_global">Global</string>
-    <string name="mcp_scope_project">Project</string>
-    <string name="mcp_basic_settings">Basic Settings</string>
-    <string name="mcp_enabled">Enabled</string>
-    <string name="mcp_name_hint">e.g. fetch, github, gitlab</string>
-    <string name="mcp_name_invalid">Name can only contain letters, digits, underscores, and hyphens</string>
-    <string name="mcp_transport_type">Transport Type</string>
-    <string name="mcp_remote_http">Remote HTTP</string>
-    <string name="mcp_local_stdio">Local stdio</string>
-    <string name="mcp_save_first_hint">Please save and connect to the server first to view the tool list</string>
-    <string name="mcp_no_tools_hint">No tools detected, tap the refresh button in the top right to retry</string>
-    <string name="mcp_no_description">No description</string>
 
-    <!-- MCP HTTP Fields -->
-    <string name="mcp_server_url">Server URL</string>
-    <string name="mcp_server_url_hint">e.g. https://api.example.com/sse</string>
-    <string name="mcp_custom_headers">Custom Headers</string>
-    <string name="mcp_no_custom_headers">No custom headers configured</string>
-    <string name="mcp_header_name">Header Name</string>
-    <string name="mcp_header_name_hint">e.g. Authorization</string>
-    <string name="mcp_header_value">Header Value</string>
-    <string name="mcp_header_value_hint">e.g. Bearer xxxxxx</string>
-    <string name="mcp_add_header">Add Header</string>
 
-    <!-- MCP Settings -->
-    <string name="mcp_empty">No MCP servers configured</string>
-    <string name="mcp_empty_hint">Tap + in the top right to add a remote HTTP or local stdio server</string>
-    <string name="mcp_disabled">Disabled</string>
-    <string name="mcp_not_connected">Not connected</string>
-    <string name="mcp_connected">Connected</string>
-    <string name="mcp_connecting">Connecting…</string>
-    <string name="mcp_connection_failed">Connection failed</string>
-    <string name="mcp_type_stdio">stdio</string>
-    <string name="mcp_tools_count">%1$d tools</string>
-    <string name="mcp_details">Details</string>
 
-    <!-- Skills Settings -->
-    <string name="skills_empty">No skills installed</string>
-    <string name="skills_empty_hint">Tap + in the top bar to create one, or put a folder containing SKILL.md into ~/.aicode/skills/</string>
-    <string name="skills_no_project_skills">No skills for the current project</string>
-    <string name="skills_no_global_skills">No global skills</string>
-    <string name="skills_enable">Enable</string>
-    <string name="skills_summary">Summary</string>
-    <string name="skills_delete_confirm_title">Delete Skill</string>
-    <string name="skills_delete_confirm_message">This will delete the skill directory of \"%1$s\". This action cannot be undone. Delete?</string>
-    <string name="skills_description">Description</string>
-    <string name="skills_instructions">Instructions</string>
-    <string name="skills_add">New skill</string>
-    <string name="skills_edit">Edit skill</string>
-    <string name="skills_editor_new">New skill</string>
-    <string name="skills_editor_edit">Edit skill</string>
-    <string name="skills_editor_basic">Basics</string>
-    <string name="skills_editor_scope">Scope</string>
-    <string name="skills_scope_global">Global</string>
-    <string name="skills_scope_project">This project</string>
-    <string name="skills_name_hint">Lowercase is recommended, e.g. pdf-report</string>
-    <string name="skills_description_hint">When to use it; the AI decides whether to load it by this text</string>
-    <string name="skills_instructions_hint">Describe the standard workflow and caveats for this kind of task; Markdown supported</string>
-    <string name="skills_editor_error_invalid_name">Invalid name: it cannot be empty or contain path separators and other special characters</string>
-    <string name="skills_editor_error_empty_instructions">The instructions cannot be empty</string>
-    <string name="skills_editor_error_name_conflict">A skill with this name already exists in this scope</string>
-    <string name="skills_editor_error_io">Failed to write the skill file, please try again</string>
 
-    <!-- Subagent Settings -->
-    <string name="settings_subagents">Subagents</string>
-    <string name="subagents_empty">No custom subagents yet</string>
-    <string name="subagents_empty_hint">Tap + in the top bar to create one, or drop an agent\'s .md definition into ~/.aicode/agents/</string>
-    <string name="subagents_no_project">No subagents in this project</string>
-    <string name="subagents_no_global">No global subagents</string>
-    <string name="subagents_delete_confirm_title">Delete subagent</string>
-    <string name="subagents_delete_confirm_message">This deletes the definition file of \"%1$s\" and cannot be undone. Delete it?</string>
-    <string name="subagent_model">Model</string>
-    <string name="subagent_tools">Tools</string>
-    <string name="subagent_inject">Injected prompts</string>
-    <string name="subagent_prompt">Agent prompt</string>
-    <string name="subagent_source_file">Definition file</string>
-    <string name="subagent_inherit_parent">Inherit from parent session</string>
-    <string name="subagent_all_tools">All tools except task</string>
-    <string name="subagent_tools_allow">Allowed only: %1$s</string>
-    <string name="subagent_tools_deny">Denied: %1$s</string>
-    <string name="subagent_inject_none">No extra prompt injected</string>
-    <string name="subagent_add">New subagent</string>
-    <string name="subagent_edit">Edit subagent</string>
-    <string name="subagent_enable">Enable this subagent</string>
-    <string name="subagent_enable_hint">When off, the AI can no longer dispatch it; running subagents are unaffected</string>
-    <string name="subagent_editor_new">New subagent</string>
-    <string name="subagent_editor_edit">Edit subagent</string>
-    <string name="subagent_editor_basic">Basics</string>
-    <string name="subagent_editor_description">Description</string>
-    <string name="subagent_editor_scope">Scope</string>
-    <string name="subagent_scope_global">Global</string>
-    <string name="subagent_scope_project">This project</string>
-    <string name="subagent_name_hint">Lowercase is recommended, e.g. researcher</string>
-    <string name="subagent_description_hint">When to dispatch it; the main session picks agents by this text</string>
-    <string name="subagent_editor_model_group">Model</string>
-    <string name="subagent_editor_effort">Reasoning effort</string>
-    <string name="subagent_editor_tools_allow">Allowed tools</string>
-    <string name="subagent_editor_tools_allow_hint">Leave empty to allow every tool except task</string>
-    <string name="subagent_editor_tools_deny">Denied tools</string>
-    <string name="subagent_editor_tools_deny_hint">Takes precedence over the allow list</string>
-    <string name="subagent_editor_tools_search">Search tools</string>
-    <string name="subagent_editor_selected_count">%1$d selected</string>
-    <string name="subagent_editor_none">None</string>
-    <string name="subagent_editor_clear">Clear</string>
-    <string name="subagent_prompt_hint">Describe its role, how it should work and what to deliver</string>
-    <string name="subagent_no_models">No models available. Add and configure a model under AI Providers first.</string>
-    <string name="subagent_editor_error_invalid_name">Invalid name: it cannot be empty or contain path separators and other special characters</string>
-    <string name="subagent_editor_error_empty_prompt">The agent prompt cannot be empty</string>
-    <string name="subagent_editor_error_name_conflict">A subagent with this name already exists in this scope</string>
-    <string name="subagent_editor_error_io">Failed to write the definition file, please try again</string>
-    <string name="subagent_inject_base">Subagent baseline</string>
-    <string name="subagent_inject_base_hint">Tool usage and path conventions, lightweight</string>
-    <string name="subagent_inject_main_rules">Full common rules</string>
-    <string name="subagent_inject_main_rules_hint">Pick either this or the subagent baseline; enabling both injects overlapping rules</string>
-    <string name="subagent_inject_skills">Skill list</string>
-    <string name="subagent_inject_skills_hint">Lets it load and run project skills</string>
-    <string name="subagent_inject_memory">Memory summaries</string>
-    <string name="subagent_inject_memory_hint">Injects global and project long-term memories</string>
-    <string name="subagent_inject_project_rules">Project rules</string>
-    <string name="subagent_inject_project_rules_hint">Injects AGENTS.md or CLAUDE.md</string>
 
-    <!-- MCP stdio Fields -->
-    <string name="mcp_command">Command</string>
-    <string name="mcp_command_hint">e.g. npx</string>
-    <string name="mcp_args">Arguments</string>
-    <string name="mcp_no_args">No extra arguments</string>
-    <string name="mcp_arg_value">Argument Value</string>
-    <string name="mcp_arg_hint">e.g. -y or @modelcontextprotocol/server-xxx</string>
-    <string name="mcp_add_arg">Add Argument</string>
-    <string name="mcp_env_vars">Environment Variables</string>
-    <string name="mcp_no_env_vars">No custom environment variables</string>
-    <string name="mcp_env_name">Variable Name</string>
-    <string name="mcp_env_name_hint">e.g. API_KEY</string>
-    <string name="mcp_env_value">Variable Value</string>
-    <string name="mcp_env_value_hint">e.g. sk-xxxx</string>
-    <string name="mcp_add_env_var">Add Environment Variable</string>
 
-    <!-- Permissions Settings -->
-    <string name="perm_rules_short">Choosing "Always Allow" in chat creates remembered rules matched by command or path</string>
-    <string name="perm_current_project">Current project: %1$s</string>
-    <string name="perm_current_project_none">Current project (not selected)</string>
-    <string name="perm_no_project_rules">No rules for this project</string>
-    <string name="perm_global">Global</string>
-    <string name="perm_no_global_rules">No global rules</string>
-    <string name="perm_entire_tool">Entire tool</string>
-    <string name="perm_deny">Deny</string>
-    <string name="perm_promote_to_global">Promote to global</string>
 
-    <!-- Provider Editor -->
-    <string name="provider_section_basic">General</string>
-    <string name="provider_section_type">Provider Type</string>
-    <string name="provider_section_options">Options</string>    <string name="provider_show_api_key">Show API Key</string>
-    <string name="provider_hide_api_key">Hide API Key</string>
-    <string name="provider_model_context_input">Input Window (tokens)</string>
-    <string name="provider_model_context_output">Output Window (tokens)</string>
-    <string name="provider_new">New Provider</string>
-    <string name="provider_add">Add Provider</string>
-    <string name="provider_edit">Edit Provider</string>
-    <string name="provider_add_model">Add Model</string>
-    <string name="provider_config">Config</string>
-    <string name="provider_full_url">Full URL</string>
-    <string name="provider_full_url_desc">Base URL is the full request address, no default path appended</string>
-    <string name="provider_user_agent">User-Agent</string>
-    <string name="provider_user_agent_hint">Leave blank for default, e.g. MyApp/1.0</string>
-    <string name="provider_response_api">Response API (new)</string>
-    <string name="provider_interactions_api">Interactions API (new)</string>
-    <string name="provider_models_count">Models (%1$s)</string>
-    <string name="provider_models_count_tag">%1$d models</string>
-    <string name="provider_fetch_models">Fetch Models</string>
-    <string name="provider_model_name">Model Name</string>    <string name="provider_model_already_added">This model has already been added</string>
-    <string name="provider_edit_model">Edit Model</string>
-    <string name="provider_model_section_price">Pricing</string>
-    <string name="provider_model_price_input">Input Price (USD/1M tokens)</string>
-    <string name="provider_model_price_output">Output Price (USD/1M tokens)</string>
-    <string name="provider_model_price_cache_read">Cache Read Price (USD/1M tokens)</string>
-    <string name="provider_model_cap_vision">Image Input</string>
-    <string name="provider_model_cap_image_output">Image Output</string>
-    <string name="provider_model_capabilities">Capabilities</string>
-    <string name="provider_model_capability_tools">Tool Calling</string>
-    <string name="provider_model_capability_reasoning">Reasoning</string>
-    <string name="provider_filter_models_hint">Filter models by name</string>
-    <string name="provider_no_matching_models">No matching models</string>
-    <string name="provider_please_wait">Please wait…</string>
-    <string name="provider_test">Test</string>
 
-    <!-- Provider Logo -->
-    <string name="provider_brand_doubao">Doubao</string>
-    <string name="provider_brand_zhipu">Zhipu</string>    <string name="provider_brand_tongyi_qianwen">Tongyi Qianwen</string>
-    <string name="provider_brand_hunyuan">Hunyuan</string>
-    <string name="provider_brand_siliconflow">SiliconFlow</string>
-    <string name="provider_model_icon">Model icon</string>
 
     <!-- Providers & Log -->
-    <string name="providers_empty">No providers yet, tap + to add one</string>
-    <string name="provider_sort_long_press">Long press to reorder</string>
     <string name="log_level">Log Level</string>
     <string name="log_level_desc">Logs below this level will be ignored. Use VERBOSE during development (log all); NONE to disable logging.</string>
     <string name="log_file_location">Log files are located at Android/data/&lt;package&gt;/files/logs/.</string>
-    <string name="provider_no_models">No Models</string>
-    <string name="provider_no_models_hint">Tap the button in the top-right to add a model</string>
     <!-- Remote Dialogs -->
     <string name="remote_edit_connection">Edit Connection Channel</string>
     <string name="remote_add_connection">Add Connection Channel</string>
@@ -724,18 +403,10 @@
     <string name="terminal_theme_monokai">Monokai</string>
     <string name="terminal_theme_github_dark">GitHub Dark</string>
 
-    <!-- Todo Card -->
 
-    <!-- Tool Message -->
 
-    <!-- Vision Model -->
-    <string name="vision_no_models">No models available. Please add and configure a model in "AI Providers" before selecting a vision model.</string>
 
-    <!-- Compaction Model -->
-    <string name="compaction_no_models">No models available. Please add and configure a model in "AI Providers" before selecting a dedicated compaction model.</string>
-    <string name="title_no_models">No models available. Please add and configure a model in "AI Providers" before selecting a dedicated title model.</string>
 
-    <!-- Web Search Result -->
 
     <!-- Workspace Picker -->
     <string name="workspace_select">Select Workspace</string>
@@ -790,19 +461,10 @@
     <string name="crash_screen_terminal">Terminal</string>
     <string name="crash_screen_unknown">Unknown</string>
 
-    <!-- Provider balance bar -->
 
-    <!-- Common -->
 
-    <!-- Provider editor: balance script test -->
-    <string name="provider_balance_interval_minutes">%1$d min</string>
-    <string name="balance_exec_failed">Execution failed</string>
-    <string name="balance_query_failed">Query failed</string>
 
-    <!-- Token stats -->
-    <string name="token_stats_hour_suffix">h</string>
 
-    <!-- Git -->
 
     <!-- Remote server delete confirmation -->
     <string name="remote_delete_connection_confirm">Delete connection “%1$s”? Sync configurations using it will become unavailable.</string>
@@ -822,28 +484,6 @@
     <string name="proxy_test_http_error">Proxy returned unexpected status HTTP %1$d: %2$s</string>
     <string name="proxy_test_connect_failed">Failed to connect to proxy: %1$s</string>
     <string name="proxy_test_invalid_config">Enter a valid server address and port (1-65535) first</string>
-    <string name="provider_proxy_off">Off</string>
-    <string name="provider_multi_key_title">Multi-Key Mode</string>
-    <string name="provider_multi_key_subtitle">Use several keys for one provider and switch automatically when a key stops working</string>
-    <string name="provider_multi_key_manage">Manage Keys</string>
-    <string name="provider_multi_key_summary">%1$d keys · %2$s</string>
-    <string name="provider_multi_key_list">Key List</string>
-    <string name="provider_multi_key_item">Key %1$d</string>
-    <string name="provider_multi_key_empty">Tap to add the first key</string>
-    <string name="provider_multi_key_add">Add key</string>
-    <string name="provider_multi_key_remove">Remove this key</string>
-    <string name="provider_multi_key_strategy">Selection Strategy</string>
-    <string name="provider_multi_key_strategy_sequential">Sequential</string>
-    <string name="provider_multi_key_strategy_sequential_desc">Always use the earliest key; move on only after the failure threshold</string>
-    <string name="provider_multi_key_strategy_round_robin">Round Robin</string>
-    <string name="provider_multi_key_strategy_round_robin_desc">New sessions start on rotating keys to spread quota; a session keeps its key so prompt cache still hits</string>
-    <string name="provider_multi_key_failover">Failover</string>
-    <string name="provider_multi_key_status_codes">Auto-Switch Status Codes</string>
-    <string name="provider_multi_key_status_codes_hint">Comma-separated; leave empty for default 401,402,403,429</string>
-    <string name="provider_multi_key_cooldown">Cooldown</string>
-    <string name="provider_multi_key_cooldown_desc">How long a switched-away key stays out of the pool</string>
-    <string name="provider_multi_key_cooldown_value">%1$d min</string>
-    <string name="provider_multi_key_cooldown_off">None</string>
     <string name="proxy_test_url_label">Test URL</string>
     <string name="proxy_test_url_placeholder">https://www.google.com</string>
     <string name="proxy_host">Server address</string>
@@ -855,5 +495,4 @@
     <string name="proxy_no_proxy">No-proxy addresses</string>
     <string name="proxy_no_proxy_hint">Comma-separated; supports wildcards, host:port and CIDR ranges</string>
 
-    <!-- Provider editor: proxy (optional) -->
 </resources>

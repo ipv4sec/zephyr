@@ -14,21 +14,10 @@
 | 平板与大屏适配 | 响应式分栏、设置页双栏（1.11.0 起）→ [文档](/guide/tablet) |
 
 ::: info Sivir 改造说明
-内置 AI 聊天界面（会话、消息、检查点、文件树）已于 Sivir 改造中移除——AI agent 引擎改由容器内的 CLI 工具（claude / codex / opencode 等）承担，在终端里使用。上表中的设置项里与内置 agent 相关的页面（提供商、模型、MCP、技能、子代理等）为过渡期残留，后续版本将陆续移除。
+内置 AI 聊天界面（会话、消息、检查点、文件树）与设置页中的 agent 管理入口（提供商、模型、MCP、技能、子代理、Token 统计等）已于 Sivir 改造中移除——AI agent 引擎改由容器内的 CLI 工具（claude / codex / opencode 等）承担，在终端里使用。
 :::
 
-## 设置项与扩展能力速查
-
-### AI 配置与扩展
-
-| 入口 | 说明 |
-| --- | --- |
-| AI 提供商 | 接入模型服务、管理模型列表、多 Key（1.11.0 起）、思考强度 → [文档](/guide/providers) |
-| 默认与专用模型 | 新会话默认模型，以及识图、标题总结的专用模型 → [文档](/guide/default-models) |
-| MCP 服务器 | 接入外部工具，全局与项目两级配置 → [文档](/guide/mcp) |
-| 技能 | 按需加载的专项能力扩展包 → [文档](/guide/skills) |
-| 子代理 | 派生独立会话并行执行任务，可在设置内新建、编辑与启停，支持自定义模型与工具集（1.11.0 起）→ [文档](/guide/subagent) |
-| 自定义提示词 | 覆盖与定制 AI 系统的提示词片段 → [文档](/guide/custom-prompts) |
+## 设置项速查
 
 ### 运行环境
 
@@ -42,7 +31,6 @@
 
 | 入口 | 说明 |
 | --- | --- |
-| 工具授权 | AI 调用工具的授权规则 → [文档](/guide/permissions) |
 | 软件权限 | 保活、屏幕常亮、通知、存储、电池优化等系统权限 → [文档](/guide/app-permissions) |
 | 日志 | 查看运行日志、崩溃报告、访问 App 私有目录 → [文档](/guide/logs) |
 
@@ -56,7 +44,6 @@
 
 | 入口 | 说明 |
 | --- | --- |
-| Token 统计 | 用量、费用估算、调用明细 → [文档](/guide/token-stats) |
 | 关于 | 版本信息与检查更新 → [文档](/guide/about) |
 
 ## 进阶教程
@@ -64,5 +51,3 @@
 | 主题 | 说明 |
 | --- | --- |
 | 在容器中编译 Android 应用 | 搭 JDK 与 Android SDK，从源码出 APK → [文档](/advanced/build-android-app) |
-| 安装 Playwright 浏览器自动化 | 容器内装 Chromium 并接入 Playwright MCP，让 AI 操作网页 → [文档](/advanced/playwright-mcp) |
-| 自定义面板 | 用脚本在输入框上方画余额或用量卡片 → [文档](/advanced/dashboard-cards) |

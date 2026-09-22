@@ -68,43 +68,25 @@ import com.aicode.core.ui.pageEnter
 import com.aicode.core.ui.pageExit
 import com.aicode.core.util.LogLevel
 import com.aicode.R
-import com.aicode.feature.agent.domain.mcp.McpServerEntry
-import com.aicode.feature.agent.domain.mcp.McpServerConfig
-import com.aicode.feature.agent.domain.mcp.McpServerStatus
 import com.aicode.core.ui.markdown.MarkdownContent
-import com.aicode.core.ui.markdown.MarkdownRenderCache
 import com.aicode.feature.settings.data.repository.AppThemeMode
 import com.aicode.feature.settings.data.repository.BackgroundSettingsRepository
-import com.aicode.feature.settings.domain.model.AIProviderConfig
-import com.aicode.feature.settings.domain.model.ModelMetadata
 import com.aicode.feature.settings.presentation.SettingsViewModel
-import com.aicode.feature.settings.presentation.SkillUiEntry
-import com.aicode.feature.settings.presentation.SubAgentUiEntry
 import compose.icons.FeatherIcons
 import compose.icons.feathericons.ArrowLeft
-import compose.icons.feathericons.BarChart2
-import compose.icons.feathericons.Book
 import compose.icons.feathericons.BookOpen
-import compose.icons.feathericons.Box
-import compose.icons.feathericons.Cloud
-import compose.icons.feathericons.Cpu
 import compose.icons.feathericons.Download
 import compose.icons.feathericons.FileText
 import compose.icons.feathericons.Globe
 import compose.icons.feathericons.HardDrive
 import compose.icons.feathericons.Image
 import compose.icons.feathericons.Info
-import compose.icons.feathericons.Lock
 import compose.icons.feathericons.Moon
-import compose.icons.feathericons.Edit2
 import compose.icons.feathericons.Plus
 import compose.icons.feathericons.RefreshCw
-import compose.icons.feathericons.Save
 import compose.icons.feathericons.Server
 import compose.icons.feathericons.Shield
 import compose.icons.feathericons.Terminal
-import compose.icons.feathericons.Trash2
-import compose.icons.feathericons.Users
 import com.aicode.feature.terminal.data.repository.TerminalSettings
 import com.aicode.feature.terminal.presentation.component.TerminalSettingsSheet
 
@@ -125,24 +107,12 @@ private val SettingsTwoPaneMinWidth = 840.dp
 /** 设置页内部二级菜单分区。Menu 为首页菜单，其余为各自的二级页。 */
 internal enum class SettingsSection(@param:StringRes val titleRes: Int) {
     Menu(R.string.settings_title),
-    Providers(R.string.settings_providers),
-    ProviderEditor(R.string.settings_provider_editor),
-    DefaultModels(R.string.settings_default_models),
-    Mcp(R.string.settings_mcp),
-    Skills(R.string.settings_skills),
-    SkillDetail(R.string.settings_skills),
-    SkillEditor(R.string.settings_skills),
-    SubAgents(R.string.settings_subagents),
-    SubAgentDetail(R.string.settings_subagents),
-    SubAgentEditor(R.string.settings_subagents),
     Container(R.string.settings_container),
     ContainerDownloads(R.string.container_download_image),
     Proxy(R.string.proxy_title),
     Log(R.string.settings_log),
-    Permissions(R.string.settings_permissions),
     AppPermissions(R.string.settings_app_permissions),
     RemoteServers(R.string.settings_remote_servers),
-    TokenStats(R.string.settings_token_stats_title),
     About(R.string.settings_about)
 }
 
@@ -154,13 +124,6 @@ internal enum class SettingsSection(@param:StringRes val titleRes: Int) {
  */
 private fun SettingsSection.depth(): Int = when (this) {
     SettingsSection.Menu -> 0
-    // 技能/子代理编辑页既可从列表(1) 进也可从详情页(2) 进，必须比详情页更深：
-    // 同深度会让「编辑 → 详情」也被当成前进，返回时页面从右侧滑入，方向是反的。
-    SettingsSection.SkillEditor,
-    SettingsSection.SubAgentEditor -> 3
-    SettingsSection.ProviderEditor,
-    SettingsSection.SkillDetail,
-    SettingsSection.SubAgentDetail,
     SettingsSection.ContainerDownloads,
     SettingsSection.Log -> 2
     else -> 1
@@ -172,41 +135,21 @@ fun SettingsScreen(
     viewModel: SettingsViewModel,
     onNavigateBack: () -> Unit
 ) {
-    val providers by viewModel.providers.collectAsStateWithLifecycle()
     val logLevel by viewModel.logLevel.collectAsStateWithLifecycle()
     val logViewerState by viewModel.logViewerState.collectAsStateWithLifecycle()
-    val mcpEntries by viewModel.mcpEntries.collectAsStateWithLifecycle()
-    val mcpStatuses by viewModel.mcpStatuses.collectAsStateWithLifecycle()
-    val mcpReloading by viewModel.mcpReloading.collectAsStateWithLifecycle()
-    val skills by viewModel.skills.collectAsStateWithLifecycle()
-    val skillSaveState by viewModel.skillSaveState.collectAsStateWithLifecycle()
-    val subAgents by viewModel.subAgents.collectAsStateWithLifecycle()
-    val subAgentSaveState by viewModel.subAgentSaveState.collectAsStateWithLifecycle()
-    val globalRules by viewModel.globalRules.collectAsStateWithLifecycle()
-    val projectRules by viewModel.projectRules.collectAsStateWithLifecycle()
-    val currentProjectName by viewModel.currentProjectName.collectAsStateWithLifecycle()
     val keepaliveEnabled by viewModel.keepaliveEnabled.collectAsStateWithLifecycle()
     val screenOnEnabled by viewModel.screenOnEnabled.collectAsStateWithLifecycle()
-    val agentSoundEnabled by viewModel.agentSoundEnabled.collectAsStateWithLifecycle()
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val themePresetId by viewModel.themePresetId.collectAsStateWithLifecycle()
     val dynamicColorEnabled by viewModel.dynamicColorEnabled.collectAsStateWithLifecycle()
     val backgroundImagePath by viewModel.backgroundImagePath.collectAsStateWithLifecycle()
     val backgroundAlpha by viewModel.backgroundAlpha.collectAsStateWithLifecycle()
     val languageTag by viewModel.languageTag.collectAsStateWithLifecycle()
-    val visionProviderId by viewModel.visionProviderId.collectAsStateWithLifecycle()
-    val visionModel by viewModel.visionModel.collectAsStateWithLifecycle()
-    val compactionProviderId by viewModel.compactionProviderId.collectAsStateWithLifecycle()
-    val compactionModel by viewModel.compactionModel.collectAsStateWithLifecycle()
-    val titleProviderId by viewModel.titleProviderId.collectAsStateWithLifecycle()
-    val titleModel by viewModel.titleModel.collectAsStateWithLifecycle()
-    val modelMetadata by viewModel.modelMetadata.collectAsStateWithLifecycle()
     val containerProfiles by viewModel.profiles.collectAsStateWithLifecycle()
     val activeProfileId by viewModel.activeProfileId.collectAsStateWithLifecycle()
     val defaultContainerId by viewModel.defaultContainerId.collectAsStateWithLifecycle()
     val containerOsMap by viewModel.containerOsMap.collectAsStateWithLifecycle()
     val remoteConnections by viewModel.remoteConnections.collectAsStateWithLifecycle()
-    val tokenStats by viewModel.tokenStats.collectAsStateWithLifecycle()
     val updateCheckEnabled by viewModel.updateCheckEnabled.collectAsStateWithLifecycle()
     val updateCheckChannel by viewModel.updateCheckChannel.collectAsStateWithLifecycle()
     val containerAnnouncementText by viewModel.containerAnnouncementText.collectAsStateWithLifecycle()
@@ -234,37 +177,12 @@ fun SettingsScreen(
 
     var section by remember { mutableStateOf(SettingsSection.Menu) }
     var logReturnSection by remember { mutableStateOf(SettingsSection.Menu) }
-    var editingProvider by remember { mutableStateOf<AIProviderConfig?>(null) }
-    var showMcpDialog by remember { mutableStateOf(false) }
-    var editingMcp by remember { mutableStateOf<McpServerEntry?>(null) }
-    var selectedSkill by remember { mutableStateOf<SkillUiEntry?>(null) }
-    var skillToDelete by remember { mutableStateOf<SkillUiEntry?>(null) }
-    // 技能编辑目标：null 表示新建一个；编辑现有技能时指向被编辑的条目。
-    var editingSkill by remember { mutableStateOf<SkillUiEntry?>(null) }
-    // 编辑页的返回目标：从详情页进就回详情页，从列表顶栏「＋」进就回列表。
-    var skillEditorReturn by remember { mutableStateOf(SettingsSection.Skills) }
-    // 保存后要在详情页展示的技能名：列表刷新是异步的，先记名字等刷新完再换快照。
-    var pendingSkillName by remember { mutableStateOf<String?>(null) }
-    var selectedSubAgent by remember { mutableStateOf<SubAgentUiEntry?>(null) }
-    var subAgentToDelete by remember { mutableStateOf<SubAgentUiEntry?>(null) }
-    // 子代理编辑目标：null 表示新建一个；编辑现有定义时指向被编辑的条目。
-    var editingSubAgent by remember { mutableStateOf<SubAgentUiEntry?>(null) }
-    // 编辑页的返回目标：从详情页进就回详情页，从列表顶栏「＋」进就回列表。
-    var subAgentEditorReturn by remember { mutableStateOf(SettingsSection.SubAgents) }
-    // 保存后要在详情页展示的子代理名：列表刷新是异步的，先记名字等刷新完再换快照。
-    var pendingSubAgentName by remember { mutableStateOf<String?>(null) }
-    // 子代理提示词 Markdown 解析缓存：与技能详情同理，避免重复解析卡顿
-    val subAgentMarkdownCache = remember { MarkdownRenderCache() }
-    // 技能正文 Markdown 解析缓存：详情页多次进入复用，避免重复解析卡顿
-    val skillMarkdownCache = remember { MarkdownRenderCache() }
     var showContainerAddSheet by remember { mutableStateOf(false) }
     var showContainerAnnouncement by remember { mutableStateOf(false) }
     var showImageSourceSheet by remember { mutableStateOf(false) }
     var showThemeSheet by remember { mutableStateOf(false) }
     var showBackgroundSheet by remember { mutableStateOf(false) }
     var showLanguageSheet by remember { mutableStateOf(false) }
-    var showResetTokenStats by remember { mutableStateOf(false) }
-
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
     val expanded = maxWidth >= SettingsTwoPaneMinWidth
 
@@ -273,12 +191,7 @@ fun SettingsScreen(
     // 返回键与顶栏返回箭头共用这一份判定，不再各写一套（之前两处不一致，镜像下载页返回会直接跳回菜单）。
     val parentSection: SettingsSection? = when (section) {
         SettingsSection.Menu -> null
-        SettingsSection.ProviderEditor -> SettingsSection.Providers
         SettingsSection.Log -> logReturnSection.takeUnless { expanded && it == SettingsSection.Menu }
-        SettingsSection.SkillDetail -> SettingsSection.Skills
-        SettingsSection.SkillEditor -> skillEditorReturn
-        SettingsSection.SubAgentDetail -> SettingsSection.SubAgents
-        SettingsSection.SubAgentEditor -> subAgentEditorReturn
         SettingsSection.ContainerDownloads -> SettingsSection.Container
         else -> if (expanded) null else SettingsSection.Menu
     }
@@ -286,30 +199,6 @@ fun SettingsScreen(
     // 有上一层时系统返回键先回上一层；没有则交还给上层导航。
     BackHandler(enabled = parentSection != null) {
         parentSection?.let { section = it }
-    }
-
-    // settingsViewModel 为 Activity 级共享实例，每次进入设置页重新扫描技能，反映磁盘增删改。
-    LaunchedEffect(Unit) {
-        viewModel.refreshSkills()
-        viewModel.refreshSubAgents()
-    }
-
-    // 编辑保存后回详情页：等列表刷新出新快照再换，避免详情页停在保存前的旧值（改名时按新名找）。
-    LaunchedEffect(skills, pendingSkillName) {
-        val target = pendingSkillName ?: return@LaunchedEffect
-        skills.firstOrNull { it.name.equals(target, ignoreCase = true) }?.let { fresh ->
-            selectedSkill = fresh
-            pendingSkillName = null
-        }
-    }
-
-    // 编辑保存后回详情页：等列表刷新出新快照再换，避免详情页停在保存前的旧值（改名时按新名找）。
-    LaunchedEffect(subAgents, pendingSubAgentName) {
-        val target = pendingSubAgentName ?: return@LaunchedEffect
-        subAgents.firstOrNull { it.name.equals(target, ignoreCase = true) }?.let { fresh ->
-            selectedSubAgent = fresh
-            pendingSubAgentName = null
-        }
     }
 
     // 首次（或公告内容更新后）进入「容器与镜像」页自动弹出使用说明；哈希比对在 ViewModel 完成。
@@ -397,55 +286,6 @@ fun SettingsScreen(
         ) { current ->
         when {
             // 这两页自带顶栏，不能嵌进下面的 Scaffold（会双层顶栏）：窄窗占整屏，大屏占右栏。
-            current == SettingsSection.ProviderEditor -> ProviderEditorScreen(
-                viewModel = viewModel,
-                initialProvider = editingProvider,
-                onNavigateBack = { section = SettingsSection.Providers },
-                onSave = { provider ->
-                    viewModel.saveProvider(provider)
-                }
-            )
-
-            current == SettingsSection.SkillEditor -> SkillEditorScreen(
-                initial = editingSkill,
-                saveState = skillSaveState,
-                onSave = { form, scope -> viewModel.saveSkill(form, scope, editingSkill?.name) },
-                onSaved = { savedName ->
-                    viewModel.clearSkillSaveState()
-                    // 从详情页进来的改完回详情页，但得等新快照到位再展示
-                    if (skillEditorReturn == SettingsSection.SkillDetail) {
-                        pendingSkillName = savedName
-                    }
-                    section = skillEditorReturn
-                },
-                onNavigateBack = {
-                    viewModel.clearSkillSaveState()
-                    section = skillEditorReturn
-                }
-            )
-
-            current == SettingsSection.SubAgentEditor -> SubAgentEditorScreen(
-                initial = editingSubAgent,
-                providers = providers,
-                modelMetadata = modelMetadata,
-                availableTools = remember { viewModel.availableToolNames() },
-                saveState = subAgentSaveState,
-                onLoadMetadata = { viewModel.loadAllModelMetadata() },
-                onSave = { form, scope -> viewModel.saveSubAgent(form, scope, editingSubAgent?.name) },
-                onSaved = { savedName ->
-                    viewModel.clearSubAgentSaveState()
-                    // 从详情页进来的改完回详情页，但得等新快照到位再展示
-                    if (subAgentEditorReturn == SettingsSection.SubAgentDetail) {
-                        pendingSubAgentName = savedName
-                    }
-                    section = subAgentEditorReturn
-                },
-                onNavigateBack = {
-                    viewModel.clearSubAgentSaveState()
-                    section = subAgentEditorReturn
-                }
-            )
-
             current == SettingsSection.RemoteServers ->
                 com.aicode.feature.workspace.presentation.remote.RemoteServerScreen(
                     onNavigateBack = { section = SettingsSection.Menu }
@@ -457,11 +297,7 @@ fun SettingsScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = if (current == SettingsSection.SkillDetail) {
-                            selectedSkill?.name ?: stringResource(current.titleRes)
-                        } else if (current == SettingsSection.SubAgentDetail) {
-                            selectedSubAgent?.name ?: stringResource(current.titleRes)
-                        } else if (expanded && current == SettingsSection.Menu) {
+                        if (expanded && current == SettingsSection.Menu) {
                             // 大屏左栏顶部已经写着「设置」，右栏空态不再重复
                             ""
                         } else {
@@ -486,37 +322,6 @@ fun SettingsScreen(
                 },
                 actions = {
                     when (current) {
-                        SettingsSection.Providers -> IconButton(onClick = {
-                            editingProvider = null
-                            section = SettingsSection.ProviderEditor
-                        }) {
-                            Icon(FeatherIcons.Plus, contentDescription = stringResource(R.string.settings_add_provider))
-                        }
-                        SettingsSection.Mcp -> {
-                            IconButton(onClick = { viewModel.reloadMcp() }) {
-                                if (mcpReloading) {
-                                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                                } else {
-                                    Icon(
-                                        FeatherIcons.RefreshCw,
-                                        contentDescription = stringResource(R.string.settings_reconnect),
-                                        tint = MaterialTheme.colorScheme.onBackground,
-                                        modifier = Modifier.size(22.dp)
-                                    )
-                                }
-                            }
-                            IconButton(onClick = {
-                                editingMcp = null
-                                showMcpDialog = true
-                            }) {
-                                Icon(
-                                    FeatherIcons.Plus,
-                                    contentDescription = stringResource(R.string.settings_add_mcp_server),
-                                    tint = MaterialTheme.colorScheme.onBackground,
-                                    modifier = Modifier.size(22.dp)
-                                )
-                            }
-                        }
                         SettingsSection.Container -> {
                             IconButton(onClick = { showContainerAnnouncement = true }) {
                                 Icon(
@@ -548,71 +353,9 @@ fun SettingsScreen(
                                 )
                             }
                         }
-                        SettingsSection.Skills -> IconButton(onClick = {
-                            editingSkill = null
-                            skillEditorReturn = SettingsSection.Skills
-                            section = SettingsSection.SkillEditor
-                        }) {
-                            Icon(
-                                FeatherIcons.Plus,
-                                contentDescription = stringResource(R.string.skills_add),
-                                tint = MaterialTheme.colorScheme.onBackground,
-                                modifier = Modifier.size(22.dp)
-                            )
-                        }
-                        SettingsSection.SkillDetail -> selectedSkill?.let { entry ->
-                            IconButton(onClick = {
-                                editingSkill = entry
-                                skillEditorReturn = SettingsSection.SkillDetail
-                                section = SettingsSection.SkillEditor
-                            }) {
-                                Icon(
-                                    FeatherIcons.Edit2,
-                                    contentDescription = stringResource(R.string.skills_edit),
-                                    tint = MaterialTheme.colorScheme.onBackground,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                        SettingsSection.SubAgents -> IconButton(onClick = {
-                            editingSubAgent = null
-                            subAgentEditorReturn = SettingsSection.SubAgents
-                            section = SettingsSection.SubAgentEditor
-                        }) {
-                            Icon(
-                                FeatherIcons.Plus,
-                                contentDescription = stringResource(R.string.subagent_add),
-                                tint = MaterialTheme.colorScheme.onBackground,
-                                modifier = Modifier.size(22.dp)
-                            )
-                        }
-                        SettingsSection.SubAgentDetail -> selectedSubAgent?.let { entry ->
-                            IconButton(onClick = {
-                                editingSubAgent = entry
-                                subAgentEditorReturn = SettingsSection.SubAgentDetail
-                                section = SettingsSection.SubAgentEditor
-                            }) {
-                                Icon(
-                                    FeatherIcons.Edit2,
-                                    contentDescription = stringResource(R.string.subagent_edit),
-                                    tint = MaterialTheme.colorScheme.onBackground,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
                         SettingsSection.Log -> {
                             IconButton(onClick = { viewModel.refreshLogs() }) {
                                 Icon(FeatherIcons.RefreshCw, contentDescription = stringResource(R.string.settings_refresh_logs))
-                            }
-                        }
-                        SettingsSection.TokenStats -> {
-                            IconButton(onClick = { showResetTokenStats = true }) {
-                                Icon(
-                                    FeatherIcons.Trash2,
-                                    contentDescription = stringResource(R.string.settings_token_stats_reset),
-                                    tint = MaterialTheme.colorScheme.onBackground,
-                                    modifier = Modifier.size(22.dp)
-                                )
                             }
                         }
                         else -> {}
@@ -629,86 +372,6 @@ fun SettingsScreen(
             when (current) {
                 // 大屏菜单已常驻左栏，右栏在没选中分区时给个占位提示
                 SettingsSection.Menu -> if (expanded) SettingsDetailPlaceholder() else menuBody()
-                SettingsSection.Providers -> ProvidersSection(
-                    providers = providers,
-                    onEdit = {
-                        editingProvider = it
-                        section = SettingsSection.ProviderEditor
-                    },
-                    onDelete = { viewModel.deleteProvider(it.id) },
-                    onReorder = { fromIndex, toIndex ->
-                        viewModel.reorderProviders(fromIndex, toIndex)
-                    }
-                )
-                SettingsSection.DefaultModels -> DefaultModelsSection(
-                    providers = providers,
-                    visionProviderId = visionProviderId,
-                    visionModel = visionModel,
-                    compactionProviderId = compactionProviderId,
-                    compactionModel = compactionModel,
-                    titleProviderId = titleProviderId,
-                    titleModel = titleModel,
-                    modelMetadata = modelMetadata,
-                    onLoadMetadata = { viewModel.loadAllModelMetadata() },
-                    onSelectVisionModel = { pid, m -> viewModel.setVisionModel(pid, m) },
-                    onClearVisionModel = { viewModel.clearVisionModel() },
-                    onSelectCompactionModel = { pid, m -> viewModel.setCompactionModel(pid, m) },
-                    onClearCompactionModel = { viewModel.clearCompactionModel() },
-                    onSelectTitleModel = { pid, m -> viewModel.setTitleModel(pid, m) },
-                    onClearTitleModel = { viewModel.clearTitleModel() }
-                )
-                SettingsSection.Mcp -> McpSection(
-                    entries = mcpEntries,
-                    statuses = mcpStatuses,
-                    reloading = mcpReloading,
-                    onReload = { viewModel.reloadMcp() },
-                    onToggle = { name, enabled, scope -> viewModel.setMcpServerEnabled(name, enabled, scope) },
-                    onEdit = {
-                        editingMcp = it
-                        showMcpDialog = true
-                    },
-                    onDelete = { name, scope -> viewModel.deleteMcpServer(name, scope) }
-                )
-                SettingsSection.Skills -> SkillsSection(
-                    projectName = currentProjectName,
-                    entries = skills,
-                    onDelete = { skillToDelete = it },
-                    onOpenDetail = {
-                        selectedSkill = it
-                        section = SettingsSection.SkillDetail
-                    }
-                )
-                SettingsSection.SkillDetail -> selectedSkill?.let { entry ->
-                    SkillDetailSection(
-                        entry = entry,
-                        cache = skillMarkdownCache,
-                        onToggle = { enabled ->
-                            viewModel.setSkillEnabled(entry.name, enabled, entry.scope)
-                            // 同步更新详情页快照，开关立即响应
-                            selectedSkill = selectedSkill?.copy(disabled = !enabled)
-                        }
-                    )
-                }
-                SettingsSection.SubAgents -> SubAgentsSection(
-                    projectName = currentProjectName,
-                    entries = subAgents,
-                    onDelete = { subAgentToDelete = it },
-                    onOpenDetail = {
-                        selectedSubAgent = it
-                        section = SettingsSection.SubAgentDetail
-                    }
-                )
-                SettingsSection.SubAgentDetail -> selectedSubAgent?.let { entry ->
-                    SubAgentDetailSection(
-                        entry = entry,
-                        cache = subAgentMarkdownCache,
-                        onToggle = { enabled ->
-                            viewModel.setSubAgentEnabled(entry.name, enabled, entry.scope)
-                            // 同步更新详情页快照，开关立即响应
-                            selectedSubAgent = selectedSubAgent?.copy(disabled = !enabled)
-                        }
-                    )
-                }
                 SettingsSection.Container -> ContainerSection(
                     profiles = containerProfiles,
                     activeProfileId = activeProfileId,
@@ -763,32 +426,12 @@ fun SettingsScreen(
                     onClearFilter = { viewModel.refreshLogs(filterServerName = null) },
                     onRefresh = { viewModel.refreshLogs(silent = true) }
                 )
-                SettingsSection.Permissions -> PermissionsSection(
-                    projectName = currentProjectName,
-                    projectRules = projectRules,
-                    globalRules = globalRules,
-                    onDeleteProject = { viewModel.deleteProjectRule(it) },
-                    onPromote = { viewModel.promoteRuleToGlobal(it) },
-                    onDeleteGlobal = { viewModel.deleteGlobalRule(it) }
-                )
                 SettingsSection.AppPermissions -> AppPermissionsSection(
                     keepaliveEnabled = keepaliveEnabled,
                     onToggleKeepalive = { viewModel.setKeepaliveEnabled(it) },
                     screenOnEnabled = screenOnEnabled,
-                    onToggleScreenOn = { viewModel.setScreenOnEnabled(it) },
-                    agentSoundEnabled = agentSoundEnabled,
-                    onToggleAgentSound = { viewModel.setAgentSoundEnabled(it) }
+                    onToggleScreenOn = { viewModel.setScreenOnEnabled(it) }
                 )
-                SettingsSection.TokenStats -> TokenStatsSection(
-                    state = tokenStats,
-                    onSelectPeriod = { viewModel.setTokenStatsPeriod(it) },
-                    onSelectPage = { viewModel.setTokenStatsPage(it) },
-                    onSelectProviderPage = { viewModel.setProviderStatsPage(it) },
-                    onSelectModelPage = { viewModel.setModelStatsPage(it) }
-                )
-                SettingsSection.ProviderEditor -> {} // 已在上方 early return 处理
-                SettingsSection.SkillEditor -> {} // 已在上方 early return 处理
-                SettingsSection.SubAgentEditor -> {} // 已在上方 early return 处理
                 SettingsSection.RemoteServers -> {} // 已在上方 early return 处理
                 SettingsSection.About -> AboutSection(
                     updateCheckEnabled = updateCheckEnabled,
@@ -804,28 +447,6 @@ fun SettingsScreen(
         } // AnimatedContent 结束
         } // 右栏结束
     } // Row 结束
-
-    if (showMcpDialog) {
-        McpServerEditDialog(
-            initial = editingMcp?.server,
-            initialScope = editingMcp?.scope,
-            tools = viewModel.getMcpServerTools(editingMcp?.server?.name),
-            onRefreshTools = { editingMcp?.let { viewModel.reloadMcpServer(it.server.name) } },
-            onOpenLogs = editingMcp?.let { existing ->
-                {
-                    showMcpDialog = false
-                    logReturnSection = SettingsSection.Mcp
-                    viewModel.refreshLogs(filterServerName = existing.server.name)
-                    section = SettingsSection.Log
-                }
-            },
-            onDismiss = { showMcpDialog = false },
-            onSave = { config, scope ->
-                viewModel.upsertMcpServer(editingMcp?.server?.name, editingMcp?.scope, config, scope)
-                showMcpDialog = false
-            }
-        )
-    }
 
     if (showThemeSheet) {
         ThemeSelectionSheet(
@@ -875,57 +496,6 @@ fun SettingsScreen(
             selected = selectedImageSource,
             onSelected = { viewModel.setImageSource(it) },
             onDismiss = { showImageSourceSheet = false }
-        )
-    }
-
-    if (showResetTokenStats) {
-        AlertDialog(
-            onDismissRequest = { showResetTokenStats = false },
-            title = { Text(stringResource(R.string.settings_token_stats_reset_title)) },
-            text = { Text(stringResource(R.string.settings_token_stats_reset_confirm)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    viewModel.resetTokenStats()
-                    showResetTokenStats = false
-                }) { Text(stringResource(R.string.settings_token_stats_reset)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showResetTokenStats = false }) { Text(stringResource(R.string.common_cancel)) }
-            }
-        )
-    }
-
-    skillToDelete?.let { target ->
-        AlertDialog(
-            onDismissRequest = { skillToDelete = null },
-            title = { Text(stringResource(R.string.skills_delete_confirm_title)) },
-            text = { Text(stringResource(R.string.skills_delete_confirm_message, target.name)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    viewModel.deleteSkill(target.name, target.scope)
-                    skillToDelete = null
-                }) { Text(stringResource(R.string.common_delete)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { skillToDelete = null }) { Text(stringResource(R.string.common_cancel)) }
-            }
-        )
-    }
-
-    subAgentToDelete?.let { target ->
-        AlertDialog(
-            onDismissRequest = { subAgentToDelete = null },
-            title = { Text(stringResource(R.string.subagents_delete_confirm_title)) },
-            text = { Text(stringResource(R.string.subagents_delete_confirm_message, target.name)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    viewModel.deleteSubAgent(target.name, target.scope)
-                    subAgentToDelete = null
-                }) { Text(stringResource(R.string.common_delete)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { subAgentToDelete = null }) { Text(stringResource(R.string.common_cancel)) }
-            }
         )
     }
 
@@ -1037,40 +607,6 @@ internal fun SettingsMenu(
             .padding(bottom = Spacing.xl),
         verticalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
-        // ── AI 配置 ──
-        SettingsGroupHeader(text = stringResource(R.string.settings_category_ai))
-        SettingsGroup {
-            SettingsRow(
-                icon = FeatherIcons.Cloud,
-                title = stringResource(SettingsSection.Providers.titleRes),
-                onClick = { onOpen(SettingsSection.Providers) }
-            )
-            SettingsDivider()
-            SettingsRow(
-                icon = FeatherIcons.Cpu,
-                title = stringResource(SettingsSection.DefaultModels.titleRes),
-                onClick = { onOpen(SettingsSection.DefaultModels) }
-            )
-            SettingsDivider()
-            SettingsRow(
-                icon = FeatherIcons.Box,
-                title = stringResource(SettingsSection.Mcp.titleRes),
-                onClick = { onOpen(SettingsSection.Mcp) }
-            )
-            SettingsDivider()
-            SettingsRow(
-                icon = FeatherIcons.Book,
-                title = stringResource(SettingsSection.Skills.titleRes),
-                onClick = { onOpen(SettingsSection.Skills) }
-            )
-            SettingsDivider()
-            SettingsRow(
-                icon = FeatherIcons.Users,
-                title = stringResource(SettingsSection.SubAgents.titleRes),
-                onClick = { onOpen(SettingsSection.SubAgents) }
-            )
-        }
-
         // ── 运行环境 ──
         SettingsGroupHeader(text = stringResource(R.string.settings_category_environment))
         SettingsGroup {
@@ -1096,12 +632,6 @@ internal fun SettingsMenu(
         // ── 工具与权限 ──
         SettingsGroupHeader(text = stringResource(R.string.settings_category_tools))
         SettingsGroup {
-            SettingsRow(
-                icon = FeatherIcons.Lock,
-                title = stringResource(SettingsSection.Permissions.titleRes),
-                onClick = { onOpen(SettingsSection.Permissions) }
-            )
-            SettingsDivider()
             SettingsRow(
                 icon = FeatherIcons.Shield,
                 title = stringResource(SettingsSection.AppPermissions.titleRes),
@@ -1180,12 +710,6 @@ internal fun SettingsMenu(
         // ── 系统 ──
         SettingsGroupHeader(text = stringResource(R.string.settings_category_system))
         SettingsGroup {
-            SettingsRow(
-                icon = FeatherIcons.BarChart2,
-                title = stringResource(SettingsSection.TokenStats.titleRes),
-                onClick = { onOpen(SettingsSection.TokenStats) }
-            )
-            SettingsDivider()
             SettingsRow(
                 icon = FeatherIcons.BookOpen,
                 title = stringResource(R.string.settings_user_guide),

@@ -12,9 +12,10 @@ Sivir 是从 AiCode `v1.11.0` 整仓复制而来的**轻量化改造项目**，�
 ### 改造边界（重要）
 
 - **核心资产，只许维护不许破坏**：PRoot 容器链路（`core/container/` 的 `LinuxContainerEngine`、`ContainerInstaller`、`CommandEngine` 及 SSH 执行链路、`_armJniLibs` / `_x86JniLibs` 的 proot 全套、`container-images.json` + `ContainerImageDownloader` 镜像下载）、`:terminal-emulator` / `:terminal-view` 模块、`credentials` 凭据注入、`core/` 基础设施（theme / ui / util / db / net）。
-- **待退役**（删除式改造，每删一刀一个 commit）：`feature/agent` 的引擎部分（provider 适配、工具系统、MCP、workflow、子代理、技能、记忆、检查点）、`feature/settings` 的 agent 管理页、`feature/workspace` 的管理界面（工作区创建入口已随聊天侧边栏移除，同步功能为过渡残留）。~~backup~~、~~git / editor~~、~~agent presentation（聊天 UI 层与导航翻转）~~（已删，v1.11.0 中无 onboarding / browser）。
+- **待退役**（删除式改造，每删一刀一个 commit）：`feature/agent` 的引擎部分（provider 适配、工具系统、MCP、workflow、子代理、技能、记忆、检查点）及其 settings 数据层依赖族、`feature/workspace` 的管理界面（工作区创建入口已随聊天侧边栏移除，同步功能为过渡残留）。~~backup~~、~~git / editor~~、~~agent presentation（聊天 UI 层与导航翻转）~~、~~settings 的 agent 管理页~~（已删，v1.11.0 中无 onboarding / browser）。
   - git/editor 删除时保留：`credentials` 凭据 CRUD 与远程自动注入（署名页随删，终端 `git config` 直配）、`highlights-jvm` 依赖（Markdown 渲染在用）、核心库脱糖（FileLogger 等用 java.time）。
-  - 聊天 UI 删除时保留（编译断点拆解）：Markdown 渲染族挪至 `core/ui/markdown/`（settings 复用）、`AdaptiveCardRenderer` 挪至 settings（渲染 provider 余额 DIY 面板）、`AgentUiModels.kt` 挪至 `agent/domain/`（修复 domain 反向依赖 presentation 的坏分层）、`ChatFileLink` 的防崩拦截（无 scheme 路径链接 Toast 提示，能力并入凭据页）。
+  - 聊天 UI 删除时保留（编译断点拆解）：Markdown 渲染族挪至 `core/ui/markdown/`（settings 复用）、`AgentUiModels.kt` 挪至 `agent/domain/`（修复 domain 反向依赖 presentation 的坏分层）、`ChatFileLink` 的防崩拦截（无 scheme 路径链接 Toast 提示，能力并入凭据页）。
+  - settings 管理页删除时保留（agent 引擎仍依赖，随引擎退役刀一起删）：`ModelMetadataService`、`Vision / Compaction / Title / DefaultModel / ModelSelection` 各模型设置 repository、`ProviderKeyRotator`、`ProviderProxyRegistry`、`AIProviderRepository(+Impl/Dao/Entity)`、`ModelContextPolicy`、`AIProviderConfig`、`ProxyType`、`SourceSelectionSheet`（镜像源选择在用）。DB 表 DROP 留单独刀（`AgentDatabase` entities 引用，动它要走迁移）。
 - ~~删除顺序硬规则~~（已完成）：容器执行链路原住在 `feature/agent/domain/container/`，已于剥离刀 `refactor(core)` 中整体迁至 `core/container/`，此后删 `feature/agent` 不再牵连容器。
 - **每删一刀同步更新本文档对应小节**：文档描述不存在的模块会误导 AI；模块没删时提前删文档同样有害。
 
@@ -56,9 +57,9 @@ feature-based 分层 + DDD。入口 `AIEditorApp` 初始化 `FileLogger`、`Term
   - `agent`：仅剩 domain / data 引擎层（提示词、工具注册与权限、MCP、provider 适配、workflow 等）——**聊天 UI 层（presentation）已删，无任何界面入口调用引擎，待后续逐子系统退役**（见〈改造边界〉）。UI 类型定义在 `domain/AgentUiModels.kt`。
   - `terminal`：终端与会话，**应用首页**（`MainActivity` 的 NavHost 以 `terminal` 为 startDestination，顶栏滑杆进全局设置、齿轮进终端设置）。本地模式 Termux 组件 + PRoot（引擎在 `core/container/`）；远程模式 sshj。
   - `workspace`：工作区与 DocumentsProvider，远程走 `RemoteSftpFileAccess`；**管理界面已随聊天侧边栏移除，仅剩 domain / data 与同步挂载设置页**。
-  - `settings`：provider、日志、保活等设置。
+  - `settings`：容器与镜像、日志、软件权限、代理、外观语言等设置（agent 管理页已删；`SettingsViewModel` 只保留容器 / 下载 / 日志 / keepalive / 主题 / 背景 / 语言 / 代理 / 终端 / 远程连接相关 flow）。
   - `credentials`：凭据 CRUD 与远程自动注入（git 署名页已随 git 模块删除）。
-- **Markdown 渲染**：`core/ui/markdown/`（通用渲染组件，settings 的 provider 余额 DIY 面板复用）。
+- **Markdown 渲染**：`core/ui/markdown/`（通用渲染组件，容器公告弹窗复用）。
 - **远程 SSH 链路**：`RemoteSshConnection`（共享 sshj client）+ `RemoteSshEngine`（执行命令）+ `RemoteSftpFileAccess`（文件）+ `RemoteTerminalSessionManager`（终端）。
 - **工具系统**：`feature/agent/domain/tool/` 下各工具经 `ToolRegistry` 注册，执行权限由 `ToolPermissionManager` 与 `ToolPermissionPolicyEngine` 管控。
 - **MCP**：`feature/agent/domain/mcp/`，连接远端 server 并动态注册其工具。**DI**：Hilt，各 feature 自带 DI 模块。

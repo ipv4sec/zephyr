@@ -7,9 +7,6 @@ import androidx.lifecycle.viewModelScope
 import com.aicode.core.net.AppProxy
 import com.aicode.core.util.FileLogger
 import com.aicode.core.util.LogLevel
-import com.aicode.feature.agent.data.local.dao.LlmCallRecordDao
-import com.aicode.feature.agent.data.local.dao.RecentCallRecord
-import com.aicode.feature.agent.data.local.entity.LlmCallRecordEntity
 import com.aicode.core.container.ConnectionState
 import com.aicode.core.container.ContainerImageCatalog
 import com.aicode.core.container.ContainerImageEntry
@@ -18,30 +15,7 @@ import com.aicode.core.container.ContainerOsDetector
 import com.aicode.core.container.ContainerProfile
 import com.aicode.core.container.RemoteSshConnection
 import com.aicode.core.container.RootfsSource
-import com.aicode.feature.agent.domain.mcp.McpConfigRepository
-import com.aicode.feature.agent.domain.mcp.McpManager
-import com.aicode.feature.agent.domain.mcp.McpScope
-import com.aicode.feature.agent.domain.mcp.McpServerConfig
-import com.aicode.feature.agent.domain.mcp.McpServerEntry
-import com.aicode.feature.agent.domain.mcp.McpServerStatus
-import com.aicode.feature.agent.domain.mcp.McpToolDescriptor
-import com.aicode.feature.agent.domain.permission.PermissionRule
-import com.aicode.feature.agent.domain.permission.PermissionRulesRepository
-import com.aicode.feature.agent.domain.skill.SkillConfigRepository
-import com.aicode.feature.agent.domain.skill.SkillForm
-import com.aicode.feature.agent.domain.skill.SkillRepository
-import com.aicode.feature.agent.domain.skill.SkillSaveError
-import com.aicode.feature.agent.domain.skill.SkillScope
-import com.aicode.feature.agent.domain.subagent.AgentDefinitionForm
-import com.aicode.feature.agent.domain.subagent.AgentDefinitionRepository
-import com.aicode.feature.agent.domain.subagent.AgentDefinitionScope
-import com.aicode.feature.agent.domain.subagent.AgentSaveError
-import com.aicode.feature.agent.domain.subagent.InjectPart
-import com.aicode.feature.agent.domain.tool.ToolRegistry
-import com.aicode.feature.settings.data.remote.ModelApiService
 import com.aicode.feature.settings.data.remote.ContainerImageDownloader
-import com.aicode.feature.settings.data.remote.ModelMetadataService
-import com.aicode.feature.settings.data.remote.ModelTestResult
 import com.aicode.feature.settings.data.remote.UpdateCheckResult
 import com.aicode.feature.settings.data.remote.UpdateCheckService
 import com.aicode.feature.settings.data.repository.UpdateCheckSettingsRepository
@@ -51,12 +25,8 @@ import com.aicode.feature.settings.data.repository.AppThemeMode
 import com.aicode.feature.settings.data.repository.ContainerSettingsRepository
 import com.aicode.feature.settings.data.repository.DownloadedImageRecord
 import com.aicode.feature.settings.data.repository.ExecutionMode
-import com.aicode.feature.settings.data.repository.CompactionModelSettingsRepository
-import com.aicode.feature.settings.data.repository.DefaultModelSettingsRepository
-import com.aicode.feature.settings.data.repository.TitleModelSettingsRepository
 import com.aicode.feature.settings.data.repository.ExecutionModeHolder
 import com.aicode.feature.settings.data.repository.ExecutionModeRepository
-import com.aicode.feature.settings.data.repository.AgentSoundSettingsRepository
 import com.aicode.feature.settings.data.repository.KeepaliveSettingsRepository
 import com.aicode.feature.settings.data.repository.LanguageSettingsRepository
 import com.aicode.feature.settings.data.repository.LogSettingsRepository
@@ -65,20 +35,10 @@ import com.aicode.feature.settings.data.repository.ProxySettingsRepository
 import com.aicode.feature.settings.data.repository.ScreenOnSettingsRepository
 import com.aicode.feature.settings.data.repository.ThemeSettingsRepository
 import com.aicode.feature.settings.data.repository.BackgroundSettingsRepository
-import com.aicode.feature.settings.data.repository.VisionModelSettingsRepository
 import com.aicode.feature.workspace.domain.model.RemoteConnection
 import com.aicode.feature.workspace.domain.repository.RemoteRepository
-import com.aicode.feature.settings.domain.model.AIProviderConfig
-import com.aicode.feature.settings.domain.model.DashboardContext
-import com.aicode.feature.settings.domain.model.ModelMetadata
-import com.aicode.feature.settings.domain.model.modelMetadataKey
-import com.aicode.feature.settings.domain.model.ProviderBalanceResult
-import com.aicode.feature.settings.domain.model.ProviderBalanceState
-import com.aicode.feature.settings.domain.service.ProviderBalanceRunner
-import com.aicode.feature.settings.domain.model.ProviderType
 import com.aicode.feature.settings.domain.model.ProxyType
 import com.aicode.R
-import com.aicode.feature.settings.domain.repository.AIProviderRepository
 import com.aicode.feature.terminal.data.repository.TerminalSettings
 import com.aicode.feature.terminal.data.repository.TerminalSettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -88,7 +48,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -98,13 +57,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
-
-sealed class FetchState {
-    object Idle : FetchState()
-    object Loading : FetchState()
-    data class Success(val models: List<String>, val debugInfo: ModelTestResult? = null) : FetchState()
-    data class Error(val message: String, val debugInfo: ModelTestResult? = null) : FetchState()
-}
 
 /** 镜像下载页的完整 UI 状态：空闲 / 下载中（进度）/ 下载完成（可安装）/ 失败。 */
 sealed interface ContainerImageDownloadUiState {
@@ -149,146 +101,16 @@ sealed interface UpdateCheckUiState {
     data class Error(val message: String) : UpdateCheckUiState
 }
 
-/** Token 统计周期：决定统计起始时间与趋势粒度（今天=小时粒度，其余=天粒度）。 */
-enum class TokenStatsPeriod(val labelRes: Int, val startMillis: (Long) -> Long) {
-    TODAY(R.string.settings_token_stats_period_today, { now ->
-        java.util.Calendar.getInstance().apply {
-            timeInMillis = now
-            set(java.util.Calendar.HOUR_OF_DAY, 0)
-            set(java.util.Calendar.MINUTE, 0)
-            set(java.util.Calendar.SECOND, 0)
-            set(java.util.Calendar.MILLISECOND, 0)
-        }.timeInMillis
-    }),
-    LAST_7_DAYS(R.string.settings_token_stats_period_7d, { now -> now - 7 * 86_400_000L }),
-    LAST_30_DAYS(R.string.settings_token_stats_period_30d, { now -> now - 30 * 86_400_000L }),
-    ALL(R.string.settings_token_stats_period_all, { 0L })
-}
-
-/** Token 统计页的完整 UI 状态，由周期 + 5 个聚合 Flow 组合而成。 */
-data class TokenStatsUiState(
-    val period: TokenStatsPeriod = TokenStatsPeriod.LAST_7_DAYS,
-    val summary: com.aicode.feature.agent.data.local.dao.CallSummary? = null,
-    val trend: List<com.aicode.feature.agent.data.local.dao.DayCallStats> = emptyList(),
-    val providers: List<com.aicode.feature.agent.data.local.dao.ProviderCallStats> = emptyList(),
-    val models: List<com.aicode.feature.agent.data.local.dao.ModelCallStats> = emptyList(),
-    val recentCalls: List<RecentCallRecord> = emptyList(),
-    /** 调用明细当前页（0 起）。 */
-    val callsPage: Int = 0,
-    /** 当前周期调用总数，供分页显示总页数。 */
-    val callsTotal: Int = 0,
-    /** 渠道当前页（0 起）。 */
-    val providersPage: Int = 0,
-    /** 渠道总数。 */
-    val providersTotal: Int = 0,
-    /** 模型当前页（0 起）。 */
-    val modelsPage: Int = 0,
-    /** 模型总数。 */
-    val modelsTotal: Int = 0,
-    /** 当前周期总费用（USD，渠道自定义单价优先，否则回退 models.dev 单价估算）。 */
-    val totalCostUsd: Double = 0.0,
-    /** 调用明细分页内每条记录的费用（key=记录 id，null=模型无单价）。 */
-    val recentCallCosts: Map<Long, Double?> = emptyMap()
-)
-
-private data class ModelStatsPaging(
-    val paged: List<com.aicode.feature.agent.data.local.dao.ModelCallStats>,
-    val page: Int,
-    val total: Int
-)
-
-/** 技能列表页的 UI 状态：技能 + 来源作用域 + 启停状态。 */
-data class SkillUiEntry(
-    val name: String,
-    val description: String,
-    val scope: SkillScope,
-    val disabled: Boolean,
-    val instructions: String,
-    /** 手写技能里的 `required_tools`，编辑页不展示，保存时原样写回。 */
-    val requiredTools: List<String> = emptyList()
-)
-
-/** 子代理列表页的 UI 状态：定义内容 + 来源作用域 + 启停状态。 */
-data class SubAgentUiEntry(
-    val name: String,
-    val description: String,
-    val scope: AgentDefinitionScope,
-    val disabled: Boolean,
-    val providerId: String?,
-    val model: String?,
-    val reasoningEffort: String?,
-    val allowedTools: List<String>,
-    val disallowedTools: List<String>,
-    val inject: Set<InjectPart>,
-    val prompt: String,
-    val filePath: String?
-)
-
-/** 技能编辑页的保存结果：UI 据此决定是退回列表还是就地报错。 */
-sealed interface SkillSaveState {
-    data object Idle : SkillSaveState
-    data object Saved : SkillSaveState
-    data class Failed(val error: SkillSaveError) : SkillSaveState
-}
-
-/** 子代理编辑页的保存结果：UI 据此决定是退回列表还是就地报错。 */
-sealed interface SubAgentSaveState {
-    data object Idle : SubAgentSaveState
-    data object Saved : SubAgentSaveState
-    data class Failed(val error: AgentSaveError) : SubAgentSaveState
-}
-
-/**
- * 把趋势聚合补全为周期内的完整时间轴：无记录的天/小时补 0，避免周期内调用集中在同一天时
- * 趋势只有单个点而无法绘制折线图。「全部」周期从最早有记录的那天起补到当天。
- */
-private fun padTrend(
-    period: TokenStatsPeriod,
-    trend: List<com.aicode.feature.agent.data.local.dao.DayCallStats>,
-    tzOffsetMillis: Long
-): List<com.aicode.feature.agent.data.local.dao.DayCallStats> {
-    if (trend.isEmpty()) return emptyList()
-    val now = System.currentTimeMillis()
-    val byDay = trend.associateBy { it.day }
-    val isHourly = period == TokenStatsPeriod.TODAY
-    val bucketMillis = if (isHourly) 3_600_000L else 86_400_000L
-    val endIndex = (now + tzOffsetMillis) / bucketMillis
-    val startIndex = when (period) {
-        TokenStatsPeriod.TODAY -> (period.startMillis(now) + tzOffsetMillis) / bucketMillis
-        TokenStatsPeriod.ALL -> trend.first().day
-        else -> (period.startMillis(now) + tzOffsetMillis) / bucketMillis
-    }
-    if (startIndex > endIndex) return trend
-    return (startIndex..endIndex).map { index ->
-        byDay[index] ?: com.aicode.feature.agent.data.local.dao.DayCallStats(index, 0, 0, 0, 0, 0, null, null)
-    }
-}
-
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
-    private val repository: AIProviderRepository,
-    private val modelApiService: ModelApiService,
-    private val modelMetadataService: ModelMetadataService,
     private val logSettingsRepository: LogSettingsRepository,
     private val themeSettingsRepository: ThemeSettingsRepository,
     private val backgroundSettingsRepository: BackgroundSettingsRepository,
     private val keepaliveSettingsRepository: KeepaliveSettingsRepository,
     private val screenOnSettingsRepository: ScreenOnSettingsRepository,
-    private val agentSoundSettingsRepository: AgentSoundSettingsRepository,
     private val languageSettingsRepository: LanguageSettingsRepository,
-    private val mcpConfigRepository: McpConfigRepository,
-    private val mcpManager: McpManager,
-    private val permissionRulesRepository: PermissionRulesRepository,
-    private val skillRepository: SkillRepository,
-    private val agentDefinitionRepository: AgentDefinitionRepository,
-    private val toolRegistry: ToolRegistry,
-    private val skillConfigRepository: SkillConfigRepository,
-    private val visionModelSettingsRepository: VisionModelSettingsRepository,
-    private val compactionModelSettingsRepository: CompactionModelSettingsRepository,
-    private val titleModelSettingsRepository: TitleModelSettingsRepository,
-    private val defaultModelSettingsRepository: DefaultModelSettingsRepository,
     private val containerSettingsRepository: ContainerSettingsRepository,
     private val containerImageCatalog: ContainerImageCatalog,
     private val containerImageDownloader: ContainerImageDownloader,
@@ -298,22 +120,14 @@ class SettingsViewModel @Inject constructor(
     private val executionModeHolder: ExecutionModeHolder,
     private val remoteSshConnection: RemoteSshConnection,
     private val remoteRepository: RemoteRepository,
-    private val llmCallRecordDao: LlmCallRecordDao,
     private val updateCheckSettingsRepository: UpdateCheckSettingsRepository,
     private val updateCheckService: UpdateCheckService,
-    private val providerBalanceRunner: ProviderBalanceRunner,
     private val terminalSettingsRepository: TerminalSettingsRepository,
     private val proxySettingsRepository: ProxySettingsRepository,
     private val terminalSessionManager: com.aicode.feature.terminal.domain.TerminalSessionManager
 ) : ViewModel() {
     private companion object {
         const val MAX_LOG_LINES = 1200
-        const val CALLS_PAGE_SIZE = 10
-        const val STATS_PAGE_SIZE = 5
-        /** 缓存读价缺失时按输入价的折扣估算。 */
-        const val CACHE_READ_DISCOUNT = 0.1
-        /** 缓存写入单价缺失时相对输入价的倍率（Anthropic 官方为 1.25×）。 */
-        const val CACHE_WRITE_MARKUP = 1.25
         /** 背景透明度停止拖动后的落盘延迟。 */
         const val BACKGROUND_ALPHA_WRITE_DEBOUNCE_MS = 80L
     }
@@ -370,10 +184,8 @@ class SettingsViewModel @Inject constructor(
     fun setProxyPassword(password: String) = proxySettingsRepository.setPassword(password)
     fun setProxyNoProxy(noProxy: String) = proxySettingsRepository.setNoProxy(noProxy)
 
-    fun testProxy(probeUrl: String) = testProxy(proxySettingsRepository.config.value, probeUrl)
-
-    /** 测任意一份代理配置（供提供商代理独立页复用表单态配置）。 */
-    fun testProxy(cfg: ProxyConfig, probeUrl: String) {
+    fun testProxy(probeUrl: String) {
+        val cfg = proxySettingsRepository.config.value
         if (_proxyTestState.value is ProxyTestUiState.Testing) return
         _proxyTestState.value = ProxyTestUiState.Testing
         viewModelScope.launch {
@@ -385,36 +197,6 @@ class SettingsViewModel @Inject constructor(
             }
         }
     }
-
-    private val _providers = MutableStateFlow<List<AIProviderConfig>>(emptyList())
-    val providers: StateFlow<List<AIProviderConfig>> = _providers.asStateFlow()
-
-    /** 新会话默认模型（主页空会话中选择后记忆），供未绑定会话回退。 */
-    val defaultModelProviderId: StateFlow<String> = defaultModelSettingsRepository.providerIdFlow
-        .stateIn(viewModelScope, SharingStarted.Eagerly, "")
-    val defaultModel: StateFlow<String> = defaultModelSettingsRepository.modelFlow
-        .stateIn(viewModelScope, SharingStarted.Eagerly, "")
-
-    /** 识图模型选择：providerId 为空即「跟随当前聊天模型」。 */
-    private val _visionProviderId = MutableStateFlow("")
-    val visionProviderId: StateFlow<String> = _visionProviderId.asStateFlow()
-
-    private val _visionModel = MutableStateFlow("")
-    val visionModel: StateFlow<String> = _visionModel.asStateFlow()
-
-    /** 压缩专用模型选择：providerId 为空即「跟随当前聊天模型」。 */
-    private val _compactionProviderId = MutableStateFlow("")
-    val compactionProviderId: StateFlow<String> = _compactionProviderId.asStateFlow()
-
-    private val _compactionModel = MutableStateFlow("")
-    val compactionModel: StateFlow<String> = _compactionModel.asStateFlow()
-
-    /** 标题总结专用模型选择：providerId 为空即「跟随当前聊天模型」。 */
-    private val _titleProviderId = MutableStateFlow("")
-    val titleProviderId: StateFlow<String> = _titleProviderId.asStateFlow()
-
-    private val _titleModel = MutableStateFlow("")
-    val titleModel: StateFlow<String> = _titleModel.asStateFlow()
 
     private val _logLevel = MutableStateFlow(LogLevel.VERBOSE)
     val logLevel: StateFlow<LogLevel> = _logLevel.asStateFlow()
@@ -436,9 +218,6 @@ class SettingsViewModel @Inject constructor(
 
     private val _screenOnEnabled = MutableStateFlow(false)
     val screenOnEnabled: StateFlow<Boolean> = _screenOnEnabled.asStateFlow()
-
-    private val _agentSoundEnabled = MutableStateFlow(false)
-    val agentSoundEnabled: StateFlow<Boolean> = _agentSoundEnabled.asStateFlow()
 
     private val _themeMode = MutableStateFlow(AppThemeMode.AUTO)
     val themeMode: StateFlow<AppThemeMode> = _themeMode.asStateFlow()
@@ -463,54 +242,6 @@ class SettingsViewModel @Inject constructor(
     /** 用户选择的应用语言 tag（null 表示跟随系统）。 */
     private val _languageTag = MutableStateFlow<String?>(null)
     val languageTag: StateFlow<String?> = _languageTag.asStateFlow()
-
-    private val _mcpEntries = MutableStateFlow<List<McpServerEntry>>(emptyList())
-    val mcpEntries: StateFlow<List<McpServerEntry>> = _mcpEntries.asStateFlow()
-
-    private val _skills = MutableStateFlow<List<SkillUiEntry>>(emptyList())
-    val skills: StateFlow<List<SkillUiEntry>> = _skills.asStateFlow()
-
-    private val _skillSaveState = MutableStateFlow<SkillSaveState>(SkillSaveState.Idle)
-    val skillSaveState: StateFlow<SkillSaveState> = _skillSaveState.asStateFlow()
-
-    private val _subAgents = MutableStateFlow<List<SubAgentUiEntry>>(emptyList())
-    val subAgents: StateFlow<List<SubAgentUiEntry>> = _subAgents.asStateFlow()
-
-    private val _subAgentSaveState = MutableStateFlow<SubAgentSaveState>(SubAgentSaveState.Idle)
-    val subAgentSaveState: StateFlow<SubAgentSaveState> = _subAgentSaveState.asStateFlow()
-
-    val mcpStatuses: StateFlow<List<McpServerStatus>> = mcpManager.statuses
-
-    private val _mcpReloading = MutableStateFlow(false)
-    val mcpReloading: StateFlow<Boolean> = _mcpReloading.asStateFlow()
-
-    private val _fetchState = MutableStateFlow<FetchState>(FetchState.Idle)
-    val fetchState: StateFlow<FetchState> = _fetchState.asStateFlow()
-
-    private val _testResults = MutableStateFlow<Map<String, ModelTestResult>>(emptyMap())
-    val testResults: StateFlow<Map<String, ModelTestResult>> = _testResults.asStateFlow()
-
-    /** 模型元数据缓存，键为 [modelMetadataKey]（渠道 + 模型）——单价与能力都可能因渠道而异。 */
-    private val _modelMetadata = MutableStateFlow<Map<String, ModelMetadata>>(emptyMap())
-    val modelMetadata: StateFlow<Map<String, ModelMetadata>> = _modelMetadata.asStateFlow()
-
-    private val _testing = MutableStateFlow<Set<String>>(emptySet())
-    val testing: StateFlow<Set<String>> = _testing.asStateFlow()
-
-    private val _balanceTestState = MutableStateFlow<ProviderBalanceState>(ProviderBalanceState.Idle)
-    val balanceTestState: StateFlow<ProviderBalanceState> = _balanceTestState.asStateFlow()
-
-    private val _providerBalances = MutableStateFlow<Map<String, ProviderBalanceState>>(emptyMap())
-    val providerBalances: StateFlow<Map<String, ProviderBalanceState>> = _providerBalances.asStateFlow()
-
-    private val _globalRules = MutableStateFlow<List<PermissionRule>>(emptyList())
-    val globalRules: StateFlow<List<PermissionRule>> = _globalRules.asStateFlow()
-
-    private val _projectRules = MutableStateFlow<List<PermissionRule>>(emptyList())
-    val projectRules: StateFlow<List<PermissionRule>> = _projectRules.asStateFlow()
-
-    val currentProjectName: StateFlow<String?> = permissionRulesRepository.currentProjectNameFlow
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     private val _activeProfileId = MutableStateFlow(ContainerProfile.BUILTIN_ID)
     val activeProfileId: StateFlow<String> = _activeProfileId.asStateFlow()
@@ -571,23 +302,6 @@ class SettingsViewModel @Inject constructor(
     /** 远程 SSH 连接状态，供 UI 显示指示器。 */
     val connectionState: StateFlow<ConnectionState> = remoteSshConnection.connectionState
 
-    /** Token 统计：当前选中的统计周期。 */
-    private val _tokenStatsPeriod = MutableStateFlow(TokenStatsPeriod.LAST_7_DAYS)
-    val tokenStatsPeriod: StateFlow<TokenStatsPeriod> = _tokenStatsPeriod.asStateFlow()
-
-    /** Token 统计：周期内汇总、趋势、渠道、模型、明细的组合状态。 */
-    private val _tokenStats = MutableStateFlow(TokenStatsUiState())
-    val tokenStats: StateFlow<TokenStatsUiState> = _tokenStats.asStateFlow()
-
-    /** Token 统计：调用明细分页页码（0 起）。 */
-    private val _tokenStatsPage = MutableStateFlow(0)
-
-    /** Token 统计：渠道分页页码（0 起）。 */
-    private val _providerStatsPage = MutableStateFlow(0)
-
-    /** Token 统计：模型分页页码（0 起）。 */
-    private val _modelStatsPage = MutableStateFlow(0)
-
     /** 工作区已配置的远程连接通道，供容器镜像 SSH 模式下拉复用。 */
     val remoteConnections: StateFlow<List<RemoteConnection>> = remoteRepository.getConnections()
         .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, emptyList())
@@ -620,48 +334,6 @@ class SettingsViewModel @Inject constructor(
         }
         viewModelScope.launch {
             launch {
-                repository.getAllProviders().collectLatest {
-                    _providers.value = it
-                }
-            }
-
-            launch {
-                visionModelSettingsRepository.providerIdFlow.collectLatest {
-                    _visionProviderId.value = it
-                }
-            }
-
-            launch {
-                visionModelSettingsRepository.modelFlow.collectLatest {
-                    _visionModel.value = it
-                }
-            }
-
-            launch {
-                compactionModelSettingsRepository.providerIdFlow.collectLatest {
-                    _compactionProviderId.value = it
-                }
-            }
-
-            launch {
-                compactionModelSettingsRepository.modelFlow.collectLatest {
-                    _compactionModel.value = it
-                }
-            }
-
-            launch {
-                titleModelSettingsRepository.providerIdFlow.collectLatest {
-                    _titleProviderId.value = it
-                }
-            }
-
-            launch {
-                titleModelSettingsRepository.modelFlow.collectLatest {
-                    _titleModel.value = it
-                }
-            }
-
-            launch {
                 logSettingsRepository.levelFlow.collectLatest {
                     _logLevel.value = it
                 }
@@ -676,12 +348,6 @@ class SettingsViewModel @Inject constructor(
             launch {
                 screenOnSettingsRepository.enabledFlow.collectLatest {
                     _screenOnEnabled.value = it
-                }
-            }
-
-            launch {
-                agentSoundSettingsRepository.enabledFlow.collectLatest {
-                    _agentSoundEnabled.value = it
                 }
             }
 
@@ -744,313 +410,7 @@ class SettingsViewModel @Inject constructor(
                     _customProfiles.value = it.sortedByDescending { profile -> profile.createdAt }
                 }
             }
-
-            launch {
-                mcpConfigRepository.effectiveEntriesFlow.collectLatest {
-                    _mcpEntries.value = it
-                }
-            }
-
-            launch {
-                skillConfigRepository.changes.collectLatest {
-                    refreshSkills()
-                }
-            }
-
-            launch {
-                refreshSkills()
-            }
-
-            launch {
-                permissionRulesRepository.globalRulesFlow.collectLatest {
-                    _globalRules.value = it
-                }
-            }
-
-            launch {
-                permissionRulesRepository.currentProjectRulesFlow.collectLatest {
-                    _projectRules.value = it
-                }
-            }
-
-            launch {
-                _tokenStatsPeriod.flatMapLatest { period ->
-                    val start = period.startMillis(System.currentTimeMillis())
-                    val tz = java.util.TimeZone.getDefault().getOffset(System.currentTimeMillis()).toLong()
-                    combine(
-                        if (period == TokenStatsPeriod.TODAY) {
-                            llmCallRecordDao.getHourStats(start, tz)
-                        } else {
-                            llmCallRecordDao.getDayStats(start, tz)
-                        },
-                        llmCallRecordDao.getSummary(start),
-                        combine(llmCallRecordDao.getProviderStats(start), _providerStatsPage) { list, page ->
-                            val total = list.size
-                            val lastPage = if (total == 0) 0 else (total - 1) / STATS_PAGE_SIZE
-                            val safePage = page.coerceIn(0, lastPage)
-                            val paged = list.drop(safePage * STATS_PAGE_SIZE).take(STATS_PAGE_SIZE)
-                            Triple(paged, safePage, total)
-                        },
-                        combine(
-                            combine(llmCallRecordDao.getModelStats(start), _modelStatsPage) { list, page ->
-                                val total = list.size
-                                val lastPage = if (total == 0) 0 else (total - 1) / STATS_PAGE_SIZE
-                                val safePage = page.coerceIn(0, lastPage)
-                                val paged = list.drop(safePage * STATS_PAGE_SIZE).take(STATS_PAGE_SIZE)
-                                ModelStatsPaging(paged, safePage, total)
-                            },
-                            // 总费用必须带渠道聚合：自定义单价按渠道存储，丢渠道就会取错价。
-                            llmCallRecordDao.getModelProviderCostStats(start)
-                        ) { modelPaging, costStats -> modelPaging to costStats },
-                        // 明细分页：页号或总数变化时重查当前页，其余聚合不重复计算
-                        combine(_tokenStatsPage, llmCallRecordDao.getCallsCount(start)) { page, total -> page to total }
-                            .flatMapLatest { (page, total) ->
-                                llmCallRecordDao.getRecentCalls(start, CALLS_PAGE_SIZE, page * CALLS_PAGE_SIZE)
-                                    .map { calls -> Triple(calls, total, page) }
-                            }
-                    ) { rawTrend, summary, (pProviders, pPage, pTotal), (modelPaging, costStats), (calls, total, page) ->
-                        val trend = padTrend(period, rawTrend, tz)
-                        val costs = withContext(Dispatchers.IO) {
-                            val perCall = calls.associate {
-                                it.record.id to callCostUsd(it.record.providerId, it.record.model, it.record.inputTokens.toLong(), it.record.cachedInputTokens.toLong(), it.record.outputTokens.toLong(), it.record.cacheCreationTokens.toLong())
-                            }
-                            val periodTotal = costStats.sumOf { s ->
-                                callCostUsd(s.providerId, s.model, s.inputTokens, s.cachedInputTokens, s.outputTokens, s.cacheCreationTokens) ?: 0.0
-                            }
-                            perCall to periodTotal
-                        }
-                        TokenStatsUiState(
-                            period = period,
-                            summary = summary,
-                            trend = trend,
-                            providers = pProviders,
-                            models = modelPaging.paged,
-                            recentCalls = calls,
-                            callsPage = page,
-                            callsTotal = total,
-                            providersPage = pPage,
-                            providersTotal = pTotal,
-                            modelsPage = modelPaging.page,
-                            modelsTotal = modelPaging.total,
-                            totalCostUsd = costs.second,
-                            recentCallCosts = costs.first
-                        )
-                    }
-                }.collectLatest { _tokenStats.value = it }
-            }
         }
-    }
-
-    fun upsertMcpServer(originalName: String?, initialScope: McpScope?, config: McpServerConfig, scope: McpScope) {
-        viewModelScope.launch {
-            // 作用域迁移：仅当保存作用域与原来不同时，从原作用域移除旧条目，
-            // 避免残留条目在合并时（项目优先）继续覆盖新作用域的配置。
-            if (originalName != null && initialScope != null && initialScope != scope) {
-                val oldBase = if (initialScope == McpScope.GLOBAL) mcpConfigRepository.getGlobalServers() else mcpConfigRepository.getProjectServers()
-                val oldUpdated = oldBase.filterNot { it.name == originalName }
-                if (initialScope == McpScope.GLOBAL) mcpConfigRepository.setGlobalServers(oldUpdated) else mcpConfigRepository.setProjectServers(oldUpdated)
-            }
-            val base = if (scope == McpScope.GLOBAL) mcpConfigRepository.getGlobalServers() else mcpConfigRepository.getProjectServers()
-            val ordered = LinkedHashMap<String, McpServerConfig>()
-            base.forEach { ordered[it.name] = it }
-            if (originalName != null && originalName != config.name) {
-                ordered.remove(originalName)
-            }
-            ordered[config.name] = config
-            val updated = ordered.values.toList()
-            if (scope == McpScope.GLOBAL) mcpConfigRepository.setGlobalServers(updated) else mcpConfigRepository.setProjectServers(updated)
-            _mcpReloading.value = true
-            try {
-                // 仅重连被改动的 server，其他 server 不受影响；重命名时先断开旧名。
-                if (originalName != null && originalName != config.name) {
-                    mcpManager.removeServer(originalName)
-                }
-                mcpManager.reloadServer(config.name)
-            } finally {
-                _mcpReloading.value = false
-            }
-        }
-    }
-
-    fun deleteMcpServer(name: String, scope: McpScope) {
-        viewModelScope.launch {
-            val base = if (scope == McpScope.GLOBAL) mcpConfigRepository.getGlobalServers() else mcpConfigRepository.getProjectServers()
-            val updated = base.filterNot { it.name == name }
-            if (scope == McpScope.GLOBAL) mcpConfigRepository.setGlobalServers(updated) else mcpConfigRepository.setProjectServers(updated)
-            _mcpReloading.value = true
-            try {
-                mcpManager.removeServer(name)
-            } finally {
-                _mcpReloading.value = false
-            }
-        }
-    }
-
-    fun setMcpServerEnabled(name: String, enabled: Boolean, scope: McpScope) {
-        viewModelScope.launch {
-            val base = if (scope == McpScope.GLOBAL) mcpConfigRepository.getGlobalServers() else mcpConfigRepository.getProjectServers()
-            val updated = base.map { if (it.name == name) it.copy(enabled = enabled) else it }
-            if (scope == McpScope.GLOBAL) mcpConfigRepository.setGlobalServers(updated) else mcpConfigRepository.setProjectServers(updated)
-            _mcpReloading.value = true
-            try {
-                mcpManager.reloadServer(name)
-            } finally {
-                _mcpReloading.value = false
-            }
-        }
-    }
-
-    fun reloadMcp() {
-        viewModelScope.launch {
-            _mcpReloading.value = true
-            try {
-                mcpManager.reload()
-            } finally {
-                _mcpReloading.value = false
-            }
-        }
-    }
-
-    /** 仅重连指定 server（编辑弹窗右上角刷新工具用）。 */
-    fun reloadMcpServer(name: String) {
-        viewModelScope.launch {
-            _mcpReloading.value = true
-            try {
-                mcpManager.reloadServer(name)
-            } finally {
-                _mcpReloading.value = false
-            }
-        }
-    }
-
-    /** 重新扫描技能（进入设置页 / 启停切换后调用，反映磁盘上增删改）。 */
-    fun refreshSkills() {
-        viewModelScope.launch {
-            _skills.value = withContext(Dispatchers.IO) {
-                skillRepository.listAllSkills().map { entry ->
-                    SkillUiEntry(
-                        name = entry.skill.name,
-                        description = entry.skill.description,
-                        scope = entry.scope,
-                        disabled = skillRepository.isSkillDisabled(entry.skill.name),
-                        instructions = entry.skill.instructions,
-                        requiredTools = entry.skill.requiredTools
-                    )
-                }
-            }
-        }
-    }
-
-    /** 切换技能的启用/禁用状态（写入对应作用域的 skills.json）。 */
-    fun setSkillEnabled(name: String, enabled: Boolean, scope: SkillScope) {
-        viewModelScope.launch {
-            skillRepository.setSkillDisabled(name, !enabled, scope)
-            refreshSkills()
-        }
-    }
-
-    /** 删除指定作用域的技能（删除其目录，不可恢复），随后立即刷新列表。 */
-    fun deleteSkill(name: String, scope: SkillScope) {
-        viewModelScope.launch {
-            skillRepository.deleteSkill(name, scope)
-            refreshSkills()
-        }
-    }
-
-    /**
-     * 保存技能。[originalName] 为编辑前的名称，新建时为 null；
-     * 结果转成 [skillSaveState]，编辑页据此退回列表或就地报错。
-     */
-    fun saveSkill(form: SkillForm, scope: SkillScope, originalName: String? = null) {
-        viewModelScope.launch {
-            val error = withContext(Dispatchers.IO) {
-                skillRepository.save(form, scope, originalName)
-            }
-            _skillSaveState.value = if (error == null) {
-                SkillSaveState.Saved
-            } else {
-                SkillSaveState.Failed(error)
-            }
-            if (error == null) refreshSkills()
-        }
-    }
-
-    fun clearSkillSaveState() {
-        _skillSaveState.value = SkillSaveState.Idle
-    }
-
-    /** 重新扫描子代理定义（进入设置页 / 删除后调用，反映盘上增删改）。 */
-    fun refreshSubAgents() {
-        viewModelScope.launch {
-            _subAgents.value = withContext(Dispatchers.IO) {
-                agentDefinitionRepository.listAll().map { entry ->
-                    SubAgentUiEntry(
-                        name = entry.definition.name,
-                        description = entry.definition.description,
-                        scope = entry.scope,
-                        disabled = agentDefinitionRepository.isDisabled(entry.definition.name),
-                        providerId = entry.definition.providerId,
-                        model = entry.definition.model,
-                        reasoningEffort = entry.definition.reasoningEffort,
-                        allowedTools = entry.definition.allowedTools,
-                        disallowedTools = entry.definition.disallowedTools,
-                        inject = entry.definition.inject,
-                        prompt = entry.definition.prompt,
-                        filePath = entry.definition.filePath
-                    )
-                }
-            }
-        }
-    }
-
-    /** 删除指定作用域的子代理定义文件（不可恢复），随后立即刷新列表。 */
-    /** 切换子代理启用/禁用（写入对应作用域的 agents.json）；禁用后不再进主代理的可派发清单。 */
-    fun setSubAgentEnabled(name: String, enabled: Boolean, scope: AgentDefinitionScope) {
-        viewModelScope.launch {
-            withContext(Dispatchers.IO) { agentDefinitionRepository.setDisabled(name, !enabled, scope) }
-            refreshSubAgents()
-        }
-    }
-
-    /**
-     * 保存子代理定义。[originalName] 为编辑前的名称，新建时为 null；
-     * 结果转成 [subAgentSaveState]，编辑页据此退回列表或就地报错。
-     */
-    fun saveSubAgent(
-        form: AgentDefinitionForm,
-        scope: AgentDefinitionScope,
-        originalName: String? = null
-    ) {
-        viewModelScope.launch {
-            val error = withContext(Dispatchers.IO) {
-                agentDefinitionRepository.save(form, scope, originalName)
-            }
-            _subAgentSaveState.value = if (error == null) {
-                SubAgentSaveState.Saved
-            } else {
-                SubAgentSaveState.Failed(error)
-            }
-            if (error == null) refreshSubAgents()
-        }
-    }
-
-    fun clearSubAgentSaveState() {
-        _subAgentSaveState.value = SubAgentSaveState.Idle
-    }
-
-    /** 当前已注册的全部工具名（含 MCP 动态工具），供编辑页勾选工具白名单与黑名单。 */
-    fun availableToolNames(): List<String> = toolRegistry.getAvailableTools().map { it.name }
-
-    fun deleteSubAgent(name: String, scope: AgentDefinitionScope) {
-        viewModelScope.launch {
-            withContext(Dispatchers.IO) { agentDefinitionRepository.delete(name, scope) }
-            refreshSubAgents()
-        }
-    }
-
-    fun getMcpServerTools(serverName: String?): List<McpToolDescriptor> {
-        if (serverName.isNullOrBlank()) return emptyList()
-        return mcpManager.getServerTools(serverName)
     }
 
     fun setLogLevel(level: LogLevel) {
@@ -1206,12 +566,6 @@ class SettingsViewModel @Inject constructor(
     fun setScreenOnEnabled(enabled: Boolean) {
         viewModelScope.launch {
             screenOnSettingsRepository.setEnabled(enabled)
-        }
-    }
-
-    fun setAgentSoundEnabled(enabled: Boolean) {
-        viewModelScope.launch {
-            agentSoundSettingsRepository.setEnabled(enabled)
         }
     }
 
@@ -1505,329 +859,6 @@ class SettingsViewModel @Inject constructor(
             }
             containerSettingsRepository.removeDownloadedImage(entryId)
         }
-    }
-
-    /** 设置识图模型；providerId 留空等同 [clearVisionModel]（跟随聊天模型）。 */
-    fun setVisionModel(providerId: String, model: String) {
-        viewModelScope.launch {
-            visionModelSettingsRepository.setVisionModel(providerId, model)
-        }
-    }
-
-    /** 清空识图模型——回退到跟随当前聊天模型。 */
-    fun clearVisionModel() {
-        viewModelScope.launch {
-            visionModelSettingsRepository.clear()
-        }
-    }
-
-    /** 设置压缩专用模型；providerId 留空等同 [clearCompactionModel]（跟随聊天模型）。 */
-    fun setCompactionModel(providerId: String, model: String) {
-        viewModelScope.launch {
-            compactionModelSettingsRepository.setCompactionModel(providerId, model)
-        }
-    }
-
-    /** 清空压缩专用模型——回退到跟随当前聊天模型。 */
-    fun clearCompactionModel() {
-        viewModelScope.launch {
-            compactionModelSettingsRepository.clear()
-        }
-    }
-
-    /** 设置标题总结专用模型；providerId 留空等同 [clearTitleModel]（跟随聊天模型）。 */
-    fun setTitleModel(providerId: String, model: String) {
-        viewModelScope.launch {
-            titleModelSettingsRepository.setTitleModel(providerId, model)
-        }
-    }
-
-    /** 清空标题总结专用模型——回退到跟随当前聊天模型。 */
-    fun clearTitleModel() {
-        viewModelScope.launch {
-            titleModelSettingsRepository.clear()
-        }
-    }
-
-    fun setTokenStatsPeriod(period: TokenStatsPeriod) {
-        _tokenStatsPeriod.value = period
-        // 切周期后明细与统计切片回到第一页
-        _tokenStatsPage.value = 0
-        _providerStatsPage.value = 0
-        _modelStatsPage.value = 0
-    }
-
-    /**
-     * 单次调用的预估费用（USD）；模型无单价返回 null。
-     * 缓存读价缺失时按输入价 10% 估算，缓存写价缺失时按输入价 [CACHE_WRITE_MARKUP] 倍估算。
-     */
-    private suspend fun callCostUsd(
-        providerId: String?,
-        model: String?,
-        inputTokens: Long,
-        cachedInputTokens: Long,
-        outputTokens: Long,
-        cacheCreationTokens: Long = 0
-    ): Double? {
-        val modelId = model ?: return null
-        // 统一走元数据解析入口（自动拉取/内置 → 自定义 三级回退），与编辑页回显价格一致。
-        val provider = _providers.value.firstOrNull { it.id == providerId }
-        val meta = modelMetadataService.resolve(providerId.orEmpty(), provider?.type ?: ProviderType.OPENAI, modelId)
-        val inputPrice = meta.inputCostUsdPerM ?: return null
-        val outputPrice = meta.outputCostUsdPerM ?: 0.0
-        val cachePrice = meta.cacheReadCostUsdPerM ?: inputPrice * CACHE_READ_DISCOUNT
-        val cacheWritePrice = meta.cacheWriteCostUsdPerM ?: inputPrice * CACHE_WRITE_MARKUP
-        val uncached = (inputTokens - cachedInputTokens).coerceAtLeast(0)
-        return (uncached * inputPrice + cachedInputTokens * cachePrice +
-            cacheCreationTokens * cacheWritePrice + outputTokens * outputPrice) / 1_000_000.0
-    }
-
-    /** 调用明细翻页；越界时钳制到合法范围。 */
-    fun setTokenStatsPage(page: Int) {
-        val total = _tokenStats.value.callsTotal
-        val lastPage = if (total == 0) 0 else (total - 1) / CALLS_PAGE_SIZE
-        _tokenStatsPage.value = page.coerceIn(0, lastPage)
-    }
-
-    /** 渠道统计翻页；越界时钳制到合法范围。 */
-    fun setProviderStatsPage(page: Int) {
-        val total = _tokenStats.value.providersTotal
-        val lastPage = if (total == 0) 0 else (total - 1) / STATS_PAGE_SIZE
-        _providerStatsPage.value = page.coerceIn(0, lastPage)
-    }
-
-    /** 模型统计翻页；越界时钳制到合法范围。 */
-    fun setModelStatsPage(page: Int) {
-        val total = _tokenStats.value.modelsTotal
-        val lastPage = if (total == 0) 0 else (total - 1) / STATS_PAGE_SIZE
-        _modelStatsPage.value = page.coerceIn(0, lastPage)
-    }
-
-    /** 清空全部调用记录（Token 统计页右上角重置）；Room Flow 自动把各聚合刷新为空。 */
-    fun resetTokenStats() {
-        viewModelScope.launch {
-            llmCallRecordDao.deleteAll()
-            _tokenStatsPage.value = 0
-            _providerStatsPage.value = 0
-            _modelStatsPage.value = 0
-        }
-    }
-
-    fun setProviderEnabled(id: String, isEnabled: Boolean) {
-        viewModelScope.launch {
-            repository.setProviderEnabled(id, isEnabled)
-        }
-    }
-
-    fun saveProvider(provider: AIProviderConfig) {
-        viewModelScope.launch {
-            val removedModels = (repository.getProviderById(provider.id)?.models ?: emptyList())
-                .toSet() - provider.models.toSet()
-            repository.saveProvider(provider)
-            if (removedModels.isNotEmpty()) cleanupRemovedModels(provider, removedModels)
-            // 保存后重置该提供商在内存中的面板状态，以便主页即时以最新脚本与配置重新加载
-            _providerBalances.update { it - provider.id }
-        }
-    }
-
-    /**
-     * 模型被移出列表后，清掉仍指向它的各处选中态，否则主页与各专用模型仍会拿已删除的模型发请求。
-     * 会话绑定模型不在此清理，由 resolveProviderConfig / AIChatPanel 读取时校验回退，避免遍历全部历史会话。
-     */
-    private suspend fun cleanupRemovedModels(provider: AIProviderConfig, removed: Set<String>) {
-        if (provider.selectedModel in removed) {
-            repository.setSelectedModel(provider.id, provider.models.firstOrNull() ?: "")
-        }
-        if (defaultModelSettingsRepository.getDefaultProviderId() == provider.id &&
-            defaultModelSettingsRepository.getDefaultModel() in removed
-        ) {
-            defaultModelSettingsRepository.clear()
-        }
-        if (visionModelSettingsRepository.getVisionProviderId() == provider.id &&
-            visionModelSettingsRepository.getVisionModel() in removed
-        ) {
-            visionModelSettingsRepository.clear()
-        }
-        if (compactionModelSettingsRepository.getCompactionProviderId() == provider.id &&
-            compactionModelSettingsRepository.getCompactionModel() in removed
-        ) {
-            compactionModelSettingsRepository.clear()
-        }
-        if (titleModelSettingsRepository.getTitleProviderId() == provider.id &&
-            titleModelSettingsRepository.getTitleModel() in removed
-        ) {
-            titleModelSettingsRepository.clear()
-        }
-    }
-
-    fun deleteProvider(id: String) {
-        viewModelScope.launch {
-            repository.deleteProvider(id)
-        }
-    }
-
-    /** 提供商列表长按拖拽排序：同步更新内存顺序（reorderable 库要求 onMove 返回前列表已更新，否则拖拽项闪烁），再异步持久化 sortOrder。 */
-    fun reorderProviders(fromIndex: Int, toIndex: Int) {
-        if (fromIndex == toIndex) return
-        val current = _providers.value
-        if (fromIndex !in current.indices || toIndex !in current.indices) return
-        val reordered = current.toMutableList().apply {
-            add(toIndex, removeAt(fromIndex))
-        }
-        _providers.value = reordered
-        viewModelScope.launch {
-            repository.reorderProviders(reordered)
-        }
-    }
-
-    fun fetchModels(provider: AIProviderConfig) {
-        viewModelScope.launch {
-            _fetchState.value = FetchState.Loading
-            modelApiService.fetchModels(provider.baseUrl, provider.firstUsableApiKey, provider.type, provider.useFullUrl, provider.userAgent)
-                .onSuccess { result ->
-                    _fetchState.value = FetchState.Success(result.models, result.debugInfo)
-                    resolveModelMetadata(provider.id, provider.type, result.models)
-                }
-                .onFailure { error ->
-                    val debug = (error as? com.aicode.feature.settings.data.remote.FetchModelsException)?.debugInfo
-                    _fetchState.value = FetchState.Error(
-                        error.message ?: context.getString(R.string.settings_models_fetch_failed),
-                        debug
-                    )
-                }
-        }
-    }
-
-    fun resolveModelMetadata(providerId: String, type: ProviderType, modelIds: List<String>) {
-        val normalizedIds = modelIds.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
-        if (normalizedIds.isEmpty()) return
-        viewModelScope.launch {
-            val metadata = modelMetadataService.resolveAll(providerId, type, normalizedIds)
-            _modelMetadata.update { current ->
-                current + metadata.mapKeys { (model, _) -> modelMetadataKey(providerId, model) }
-            }
-        }
-    }
-
-    /**
-     * 加载所有已启用 provider 的全部模型元数据，合并进 [modelMetadata]。
-     * 供「识图模型」等需要展示跨 provider 模型能力标签的页面在进入时调用--
-     * 这些页面不像 ProviderEditor 那样会在编辑单个 provider 时顺带 resolve，
-     * 不主动加载则 map 为空、所有模型都被误判为不支持图片。
-     *
-     * 实现要点（避免设置页卡顿）：
-     * - 单协程顺序处理各 provider：首个 resolveAll 触发 catalog 加载（内存/磁盘 24h 缓存/内置 assets）并写入内存缓存，
-     *   后续 provider 命中缓存。resolve 链路不发网络请求，models.dev 刷新统一由 App 启动时异步触发。
-     * - 全部解析完一次性 update，避免多次 emit 导致设置页反复重组。
-     */
-    fun loadAllModelMetadata() {
-        val enabled = _providers.value.filter { it.isEnabled }
-        if (enabled.isEmpty()) return
-        viewModelScope.launch {
-            val resolved = mutableMapOf<String, ModelMetadata>()
-            for (provider in enabled) {
-                val ids = provider.models.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
-                if (ids.isEmpty()) continue
-                modelMetadataService.resolveAll(provider.id, provider.type, ids)
-                    .forEach { (model, meta) -> resolved[modelMetadataKey(provider.id, model)] = meta }
-            }
-            if (resolved.isNotEmpty()) {
-                _modelMetadata.update { it + resolved }
-            }
-        }
-    }
-
-    fun resetFetchState() {
-        _fetchState.value = FetchState.Idle
-    }
-
-    fun testModel(provider: AIProviderConfig, model: String) {
-        viewModelScope.launch {
-            _testing.update { it + model }
-            val result = modelApiService.testModel(provider.baseUrl, provider.firstUsableApiKey, provider.type, provider.useFullUrl, provider.useResponseApi, model, provider.userAgent)
-            _testResults.update { it + (model to result) }
-            _testing.update { it - model }
-        }
-    }
-
-    fun clearTestResults() {
-        _testResults.value = emptyMap()
-        _testing.value = emptySet()
-    }
-
-    fun listAvailableBalanceScripts(): List<String> {
-        return providerBalanceRunner.listAvailableScripts()
-    }
-
-    fun testBalanceScript(provider: AIProviderConfig, scriptPath: String) {
-        viewModelScope.launch {
-            _balanceTestState.value = ProviderBalanceState.Loading
-            providerBalanceRunner.runScript(provider, scriptPath)
-                .onSuccess { result ->
-                    _balanceTestState.value = ProviderBalanceState.Success(result)
-                }
-                .onFailure { error ->
-                    _balanceTestState.value = ProviderBalanceState.Error(
-                        error.message ?: context.getString(R.string.balance_exec_failed),
-                        error.localizedMessage ?: ""
-                    )
-                }
-        }
-    }
-
-    fun clearBalanceTestState() {
-        _balanceTestState.value = ProviderBalanceState.Idle
-    }
-
-    fun refreshProviderBalance(
-        provider: AIProviderConfig,
-        context: DashboardContext? = null,
-        force: Boolean = false
-    ) {
-        if (provider.balanceScriptPath.isBlank()) {
-            _providerBalances.update { it - provider.id }
-            return
-        }
-        val current = _providerBalances.value[provider.id]
-        if (!force && current is ProviderBalanceState.Success) return
-        if (current is ProviderBalanceState.Loading) return
-
-        // 已有 Success 时不切 Loading，避免 UI 高度塌缩再恢复（收起→展开闪烁）
-        val showLoading = current !is ProviderBalanceState.Success
-        viewModelScope.launch {
-            if (showLoading) {
-                _providerBalances.update { it + (provider.id to ProviderBalanceState.Loading) }
-            }
-            providerBalanceRunner.runScript(provider, context = context)
-                .onSuccess { result ->
-                    _providerBalances.update { it + (provider.id to ProviderBalanceState.Success(result)) }
-                }
-                .onFailure { error ->
-                    // 函数参数 context: DashboardContext 遮蔽了类的 ApplicationContext；
-                    // 且此处位于 launch{} 内，this 已变为 CoroutineScope，必须用类标签限定
-                    _providerBalances.update { it + (provider.id to ProviderBalanceState.Error(error.message ?: this@SettingsViewModel.context.getString(R.string.balance_query_failed))) }
-                }
-        }
-    }
-
-    fun selectModel(providerId: String, model: String) {
-        viewModelScope.launch {
-            repository.setSelectedModel(providerId, model)
-        }
-    }
-
-    fun deleteGlobalRule(rule: PermissionRule) {
-        viewModelScope.launch { permissionRulesRepository.removeGlobalRule(rule) }
-    }
-
-    fun deleteProjectRule(rule: PermissionRule) {
-        val name = currentProjectName.value ?: return
-        viewModelScope.launch { permissionRulesRepository.removeProjectRule(name, rule) }
-    }
-
-    fun promoteRuleToGlobal(rule: PermissionRule) {
-        val name = currentProjectName.value ?: return
-        viewModelScope.launch { permissionRulesRepository.promoteToGlobal(name, rule) }
     }
 }
 

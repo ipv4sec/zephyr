@@ -33,7 +33,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.aicode.R
 import com.aicode.core.theme.Spacing
 import compose.icons.FeatherIcons
-import compose.icons.feathericons.Bell
 import compose.icons.feathericons.Download
 import compose.icons.feathericons.Folder
 import compose.icons.feathericons.Power
@@ -43,7 +42,7 @@ import compose.icons.feathericons.Zap
 
 /**
  * 「软件权限」二级页：集中展示并管理系统级权限。
- * - 后台运行保活 / Agent 完成通知：内联开关，开启前检测通知权限（Android 13+），
+ * - 后台运行保活（保活通知需通知权限）：内联开关，开启前检测通知权限（Android 13+），
  *   未授予则申请；申请不了（系统不再弹授权框）时弹窗引导去系统设置手动开启。
  * - 屏幕常亮：内联开关，纯窗口标志，不需系统权限。
  * - 安装未知应用：展示授权状态，未授权点击跳转系统设置开启。
@@ -56,9 +55,7 @@ internal fun AppPermissionsSection(
     keepaliveEnabled: Boolean,
     onToggleKeepalive: (Boolean) -> Unit,
     screenOnEnabled: Boolean,
-    onToggleScreenOn: (Boolean) -> Unit,
-    agentSoundEnabled: Boolean,
-    onToggleAgentSound: (Boolean) -> Unit
+    onToggleScreenOn: (Boolean) -> Unit
 ) {
     val context = LocalContext.current
 
@@ -149,19 +146,6 @@ internal fun AppPermissionsSection(
                 }
             )
             SettingsDivider()
-            SettingsRow(
-                icon = FeatherIcons.Bell,
-                title = stringResource(R.string.settings_agent_sound_title),
-                subtitle = stringResource(R.string.settings_agent_sound_subtitle),
-                trailing = {
-                    AppSwitch(
-                        checked = agentSoundEnabled,
-                        onCheckedChange = { enabled ->
-                            toggleWithNotificationPermission(onToggleAgentSound, enabled)
-                        }
-                    )
-                }
-            )
         }
 
         SettingsGroupHeader(text = stringResource(R.string.settings_category_system_permissions))

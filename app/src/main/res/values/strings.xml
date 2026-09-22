@@ -5,78 +5,21 @@
     <!-- 设置页菜单标题 -->
     <string name="settings_title">设置</string>
     <string name="settings_select_section_hint">从左侧选择一个设置项</string>
-    <string name="settings_providers">AI 提供商</string>
-    <string name="settings_provider_editor">提供商</string>
-    <string name="settings_default_models">默认模型</string>
-    <string name="settings_vision_model">识图模型</string>
-    <string name="settings_compaction_model">压缩模型</string>
-    <string name="settings_title_model">标题总结模型</string>
-    <string name="settings_mcp">MCP 服务器</string>
-    <string name="settings_skills">技能</string>
     <string name="settings_container">容器与镜像</string>
     <string name="settings_log_no_files">还没有日志文件</string>
     <string name="settings_log_read_failed">读取日志失败: %1$s</string>
-    <string name="settings_models_fetch_failed">拉取失败</string>
     <string name="settings_log">日志</string>
-    <string name="settings_permissions">工具授权</string>
     <string name="settings_remote_servers">连接与同步</string>
     <string name="settings_about">关于</string>
     <string name="settings_language">语言</string>
-    <string name="settings_token_stats_title">Token 统计</string>
 
-    <!-- Token 统计页 -->
-    <string name="settings_token_stats_period_today">今天</string>
-    <string name="settings_token_stats_period_7d">近7天</string>
-    <string name="settings_token_stats_period_30d">近30天</string>
-    <string name="settings_token_stats_period_all">全部</string>
-    <string name="settings_token_stats_total">总消耗</string>
-    <string name="settings_token_stats_requests">请求次数</string>
-    <string name="settings_token_stats_cost">费用</string>
-    <string name="settings_token_stats_cache_hit_rate">缓存命中率</string>
-    <string name="settings_token_stats_cached">缓存 %1$s</string>
-    <string name="settings_token_stats_trend">消耗趋势</string>
-    <string name="settings_token_stats_legend_input">输入</string>
-    <string name="settings_token_stats_legend_output">输出</string>
-    <string name="settings_token_stats_legend_cached">缓存</string>
-    <string name="settings_token_stats_provider">渠道统计</string>
-    <string name="settings_token_stats_model">模型统计</string>
-    <string name="settings_token_stats_success_rate">成功率 %1$s</string>
-    <string name="settings_token_stats_recent_calls">调用记录</string>
-    <string name="settings_token_stats_unknown">未知</string>
-    <string name="settings_token_stats_no_data">暂无数据</string>
-    <string name="settings_token_stats_calls_suffix">次调用</string>
-    <string name="settings_token_stats_calls_suffix2">%1$d 次调用</string>
-    <string name="settings_token_stats_col_model">模型</string>
-    <string name="settings_token_stats_col_reasoning_effort">思考强度</string>
-    <string name="settings_token_stats_col_provider">渠道</string>
-    <string name="settings_token_stats_col_input">输入</string>
-    <string name="settings_token_stats_col_output">输出</string>
-    <string name="settings_token_stats_col_cached">缓存</string>
-    <string name="settings_token_stats_col_cache_hit_rate">命中率</string>
-    <string name="settings_token_stats_col_ttfb">首字</string>
-    <string name="settings_token_stats_col_duration">耗时</string>
-    <string name="settings_token_stats_col_time">时间</string>
-    <string name="settings_token_stats_col_status">状态</string>
-    <string name="settings_token_stats_col_cost">费用</string>
-    <string name="settings_token_stats_page">第 %1$d / %2$d 页</string>
-    <string name="settings_token_stats_retries">重试 %1$d 次</string>
-    <string name="settings_token_stats_reset">重置</string>
-    <string name="settings_token_stats_reset_title">重置 Token 统计</string>
-    <string name="settings_token_stats_reset_confirm">将清空全部调用记录，此操作不可恢复。确定重置？</string>
 
     <!-- 语言设置页 -->
     <string name="language_follow_system">跟随系统</string>
 
     <!-- SettingsScreen 通用 -->
     <string name="common_back">返回</string>
-    <string name="common_prev">上一页</string>
-    <string name="common_next">下一页</string>
-    <string name="settings_add_provider">添加提供商</string>
-    <string name="settings_reconnect">重新连接</string>
-    <string name="settings_add_mcp_server">添加 MCP 服务器</string>
-    <string name="settings_refresh_logs">刷新日志</string>    <string name="settings_vision_follow_chat">跟随当前聊天模型</string>
-    <string name="settings_compaction_follow_chat">跟随当前聊天模型</string>
-    <string name="settings_title_follow_chat">跟随当前聊天模型</string>    <string name="settings_theme_title">外观主题</string>    <string name="theme_auto">自动</string>
+    <string name="settings_refresh_logs">刷新日志</string>    <string name="settings_theme_title">外观主题</string>    <string name="theme_auto">自动</string>
     <string name="theme_dark">深色</string>
     <string name="theme_light">浅色</string>
     <string name="theme_mode_section">明暗模式</string>
@@ -93,45 +36,10 @@
     <string name="settings_background_image_alpha">透明度</string>
     <string name="settings_background_image_pick">选择图片</string>
     <string name="settings_background_image_remove">移除背景</string>
-    <string name="provider_cache_anthropic_title">Anthropic 缓存断点</string>
-    <string name="provider_cache_anthropic_subtitle">为 system/工具/消息前缀打显式缓存断点，降低重复输入成本</string>
-    <string name="provider_cache_openai_chat_title">OpenAI 兼容缓存键</string>
-    <string name="provider_cache_openai_chat_subtitle">为请求携带 prompt_cache_key 缓存键</string>
-    <string name="provider_section_balance">自定义面板 (DIY)</string>
-    <string name="provider_balance_script">面板脚本</string>
-    <string name="provider_balance_script_placeholder">例如 demo_balance.py</string>
-    <string name="provider_balance_select_script">选择脚本</string>
-    <string name="provider_balance_script_desc">执行并预览面板卡片</string>
-    <string name="provider_balance_test_btn">测试运行</string>
-    <string name="provider_balance_run_test">运行测试</string>
-    <string name="provider_balance_preview_title">卡片预览</string>
-    <string name="provider_test_detail_title">测试调试信息</string>
-    <string name="provider_test_req_url">请求 URL</string>
-    <string name="provider_test_req_headers">请求头</string>
-    <string name="provider_test_req_body">请求体</string>
-    <string name="provider_test_resp_headers">响应头</string>
-    <string name="provider_test_resp_body">响应体</string>
-    <string name="provider_test_error_detail">错误堆栈</string>
-    <string name="provider_balance_test_failed">执行失败</string>
-    <string name="provider_balance_no_scripts">~/.aicode/scripts 目录下暂无脚本</string>
-    <string name="provider_balance_select_title">选择面板脚本</string>
-    <string name="provider_balance_clear_script">不使用面板脚本 (清空)</string>
-    <string name="provider_balance_loading">正在加载面板...</string>
-    <string name="provider_balance_raw_output">原始输出</string>
-    <string name="provider_balance_interval_title">刷新周期</string>
-    <string name="provider_balance_interval_manual">手动刷新</string>
-    <string name="provider_balance_interval_1m">每 1 分钟</string>
-    <string name="provider_balance_interval_3m">每 3 分钟</string>
-    <string name="provider_balance_interval_5m">每 5 分钟（默认）</string>
-    <string name="provider_balance_interval_10m">每 10 分钟</string>
-    <string name="provider_balance_interval_15m">每 15 分钟</string>
-    <string name="provider_balance_interval_30m">每 30 分钟</string>
     <string name="settings_keepalive_title">后台运行保活</string>
     <string name="settings_keepalive_subtitle">显示前台通知，防止后台被杀</string>
     <string name="settings_screen_on_title">屏幕常亮</string>
     <string name="settings_screen_on_subtitle">App 在前台时不自动息屏</string>
-    <string name="settings_agent_sound_title">Agent 完成通知</string>
-    <string name="settings_agent_sound_subtitle">退到后台时 Agent 完成弹出通知</string>
     <string name="notification_channel_terminal_service">终端服务</string>
     <string name="notification_channel_terminal_service_desc">后台终端任务通知</string>
     <string name="notification_channel_agent_complete">Agent 完成通知</string>
@@ -151,7 +59,6 @@
     <string name="settings_permission_notification_denied_desc">后台保活与 Agent 完成通知需要通知权限才能生效，当前无法弹出系统授权框，请在系统设置中手动开启</string>
     <string name="settings_permission_storage_denied_desc">存储权限已被拒绝且无法再次申请，请在系统设置中手动开启</string>
     <!-- Settings category titles -->
-    <string name="settings_category_ai">AI 配置</string>
     <string name="settings_category_environment">运行环境</string>
     <string name="settings_category_tools">工具与权限</string>
     <string name="settings_category_appearance">外观与语言</string>
@@ -160,16 +67,10 @@
     <string name="settings_category_system_permissions">系统权限</string>
     <string name="settings_user_guide">使用手册</string>
 
-    <!-- i18n: UI 文案 -->
     <!-- Common -->
-    <string name="common_ai_providers">AI 提供商</string>
     <string name="common_save">保存</string>
-    <string name="common_copy">复制</string>
-    <string name="common_copy_success">已复制到剪贴板</string>
-    <string name="common_allow">允许</string>
     <string name="common_close">关闭</string>
     <string name="workbench_split_handle">拖动调整分栏宽度</string>
-    <string name="common_other">其他</string>
     <string name="common_switch">切换</string>
     <string name="common_create">创建</string>
     <string name="common_delete">删除</string>
@@ -178,22 +79,15 @@
     <string name="common_name">名称</string>
     <string name="common_image_preview">图片预览</string>
     <string name="common_image_load_failed">图片加载失败，文件可能已被移动或删除</string>
-    <string name="common_expand">展开</string>
     <string name="common_workspace">工作区</string>
-    <string name="common_tool">工具</string>
-    <string name="common_collapse">折叠</string>
-    <string name="common_reset">重置</string>
     <string name="common_new_tab">新建标签</string>
     <string name="common_show">显示</string>
     <string name="common_local">本地</string>
-    <string name="common_model">模型</string>
     <string name="common_add">添加</string>
     <string name="credential_add">添加凭据</string>
     <string name="common_username">用户名</string>
     <string name="common_got_it">知道了</string>
     <string name="common_edit">编辑</string>
-    <string name="common_enabled">已启用</string>
-    <string name="common_disabled">已禁用</string>
     <string name="credential_token">访问令牌 Token / PAT</string>
     <string name="credential_auto_inject_title">自动注入凭证</string>
     <string name="credential_auto_inject_hint">把 App 里保存的 git 凭据同步到远程服务器，仅对当前工作区根目录下的仓库生效，不影响你在服务器上手动使用 git</string>
@@ -222,16 +116,7 @@
     <!-- ? -->
     <string name="sync_unknown_connection">未知连接</string>
 
-    <!-- AI Chat Panel -->
-    <string name="chat_reasoning_effort_none">关闭</string>
-    <string name="chat_reasoning_effort_minimal">极低</string>
-    <string name="chat_reasoning_effort_low">低</string>
-    <string name="chat_reasoning_effort_medium">中</string>
-    <string name="chat_reasoning_effort_high">高</string>
-    <string name="chat_reasoning_effort_xhigh">极高</string>
-    <string name="chat_reasoning_effort_max">最高</string>
 
-    <!-- Agent Status -->
     <!-- About -->
     <string name="about_version">版本</string>
     <string name="about_github_repo">GitHub 仓库</string>
@@ -257,21 +142,13 @@
     <string name="update_channel_latest_desc">包含预览版（RC）更新</string>
     <string name="about_no_changelog">暂无更新说明</string>
 
-    <!-- Ask User Question -->
 
-    <!-- Backup -->
 
-    <!-- Backup ViewModel -->
 
-    <!-- Chat Drawer -->
 
-    <!-- Subagent -->
 
-    <!-- Chat Input Bar -->
 
-    <!-- Checkpoint & Rewind -->
 
-    <!-- Chat Message Bubbles -->
 
     <!-- Container Settings -->
     <string name="container_reset">重置</string>
@@ -362,221 +239,23 @@
     <string name="credential_prompt_desc">填完即保存并自动重试。该凭据同时会保存到容器内 git，终端与 AI 执行裸 git 命令时也可直接使用。</string>
     <string name="credential_save_and_retry">保存并重试</string>
 
-    <!-- Diff Viewer -->
 
-    <!-- Git -->
 
-    <!-- Git Toast Messages -->
 
-    <!-- Git Identity -->
-    <!-- Main Activity -->
 
-    <!-- MCP Editor -->
-    <string name="mcp_add">添加 MCP</string>
-    <string name="mcp_edit">编辑 MCP</string>
-    <string name="mcp_view_logs">查看此 MCP 日志</string>
-    <string name="mcp_refresh_tools">刷新工具</string>
-    <string name="mcp_scope_label">作用域</string>
-    <string name="mcp_scope_global">全局</string>
-    <string name="mcp_scope_project">项目</string>
-    <string name="mcp_basic_settings">基础设置</string>
-    <string name="mcp_enabled">是否启用</string>
-    <string name="mcp_name_hint">例如：fetch、github、gitlab</string>
-    <string name="mcp_name_invalid">名称只能包含字母、数字、下划线和连字符</string>
-    <string name="mcp_transport_type">传输类型</string>
-    <string name="mcp_remote_http">远程 HTTP</string>
-    <string name="mcp_local_stdio">本地 stdio</string>
-    <string name="mcp_save_first_hint">请先保存并连接服务器后查看工具列表</string>
-    <string name="mcp_no_tools_hint">未检测到工具，点击右上角刷新按钮重试</string>
-    <string name="mcp_no_description">无描述</string>
 
-    <!-- MCP HTTP Fields -->
-    <string name="mcp_server_url">服务器地址</string>
-    <string name="mcp_server_url_hint">例如：https://api.example.com/sse</string>
-    <string name="mcp_custom_headers">自定义请求头</string>
-    <string name="mcp_no_custom_headers">暂无配置的自定义 Header</string>
-    <string name="mcp_header_name">请求头名称</string>
-    <string name="mcp_header_name_hint">如 Authorization</string>
-    <string name="mcp_header_value">请求头值</string>
-    <string name="mcp_header_value_hint">如 Bearer xxxxxx</string>
-    <string name="mcp_add_header">添加请求头</string>
 
-    <!-- MCP Settings -->
-    <string name="mcp_empty">还没有配置 MCP 服务器</string>
-    <string name="mcp_empty_hint">点击右上角 + 可以添加远程 HTTP 或本地 stdio 服务器</string>
-    <string name="mcp_disabled">已禁用</string>
-    <string name="mcp_not_connected">未连接</string>
-    <string name="mcp_connected">已连接</string>
-    <string name="mcp_connecting">连接中…</string>
-    <string name="mcp_connection_failed">连接失败</string>
-    <string name="mcp_type_stdio">stdio</string>
-    <string name="mcp_tools_count">%1$d 个工具</string>
-    <string name="mcp_details">详情</string>
 
-    <!-- Skills Settings -->
-    <string name="skills_empty">还没有安装技能</string>
-    <string name="skills_empty_hint">点右上角「＋」新建，或把含 SKILL.md 的目录放进 ~/.aicode/skills/</string>
-    <string name="skills_no_project_skills">当前项目暂无技能</string>
-    <string name="skills_no_global_skills">暂无全局技能</string>
-    <string name="skills_enable">是否启用</string>
-    <string name="skills_summary">摘要</string>
-    <string name="skills_delete_confirm_title">删除技能</string>
-    <string name="skills_delete_confirm_message">将删除「%1$s」的技能目录，此操作不可恢复。确定删除？</string>
-    <string name="skills_description">描述</string>
-    <string name="skills_instructions">指令正文</string>
-    <string name="skills_add">新建技能</string>
-    <string name="skills_edit">编辑技能</string>
-    <string name="skills_editor_new">新建技能</string>
-    <string name="skills_editor_edit">编辑技能</string>
-    <string name="skills_editor_basic">基本信息</string>
-    <string name="skills_editor_scope">作用域</string>
-    <string name="skills_scope_global">全局</string>
-    <string name="skills_scope_project">当前项目</string>
-    <string name="skills_name_hint">建议用英文小写，如 pdf-report</string>
-    <string name="skills_description_hint">简述何时该用它，AI 据此判断要不要加载</string>
-    <string name="skills_instructions_hint">写清这类任务的标准流程与注意事项，支持 Markdown</string>
-    <string name="skills_editor_error_invalid_name">名称不合法：不能为空，也不能包含路径分隔符等特殊字符</string>
-    <string name="skills_editor_error_empty_instructions">指令正文不能为空</string>
-    <string name="skills_editor_error_name_conflict">该作用域下已存在同名技能</string>
-    <string name="skills_editor_error_io">写入技能文件失败，请稍后重试</string>
 
-    <!-- Subagent Settings -->
-    <string name="settings_subagents">子代理</string>
-    <string name="subagents_empty">还没有自定义子代理</string>
-    <string name="subagents_empty_hint">点右上角「＋」新建一个，或把 agent 的 .md 定义放进 ~/.aicode/agents/</string>
-    <string name="subagents_no_project">当前项目暂无子代理</string>
-    <string name="subagents_no_global">暂无全局子代理</string>
-    <string name="subagents_delete_confirm_title">删除子代理</string>
-    <string name="subagents_delete_confirm_message">将删除「%1$s」的定义文件，此操作不可恢复。确定删除？</string>
-    <string name="subagent_model">模型</string>
-    <string name="subagent_tools">工具集</string>
-    <string name="subagent_inject">注入的提示词</string>
-    <string name="subagent_prompt">agent 提示词</string>
-    <string name="subagent_source_file">定义文件</string>
-    <string name="subagent_inherit_parent">继承父会话</string>
-    <string name="subagent_all_tools">继承全量工具（不含 task）</string>
-    <string name="subagent_tools_allow">仅允许：%1$s</string>
-    <string name="subagent_tools_deny">禁用：%1$s</string>
-    <string name="subagent_inject_none">不注入任何额外提示词</string>
-    <string name="subagent_add">新建子代理</string>
-    <string name="subagent_edit">编辑子代理</string>
-    <string name="subagent_enable">启用该子代理</string>
-    <string name="subagent_enable_hint">关闭后 AI 不再能派发它，已在运行的子会话不受影响</string>
-    <string name="subagent_editor_new">新建子代理</string>
-    <string name="subagent_editor_edit">编辑子代理</string>
-    <string name="subagent_editor_basic">基本信息</string>
-    <string name="subagent_editor_description">用途描述</string>
-    <string name="subagent_editor_scope">作用域</string>
-    <string name="subagent_scope_global">全局</string>
-    <string name="subagent_scope_project">当前项目</string>
-    <string name="subagent_name_hint">建议用英文小写，如 researcher</string>
-    <string name="subagent_description_hint">简述何时该派它，主会话 AI 据此选择</string>
-    <string name="subagent_editor_model_group">模型</string>
-    <string name="subagent_editor_effort">思考强度</string>
-    <string name="subagent_editor_tools_allow">工具白名单</string>
-    <string name="subagent_editor_tools_allow_hint">不选则开放全部工具（不含 task）</string>
-    <string name="subagent_editor_tools_deny">工具黑名单</string>
-    <string name="subagent_editor_tools_deny_hint">优先于白名单生效</string>
-    <string name="subagent_editor_tools_search">搜索工具</string>
-    <string name="subagent_editor_selected_count">已选 %1$d 个</string>
-    <string name="subagent_editor_none">无</string>
-    <string name="subagent_editor_clear">清空</string>
-    <string name="subagent_prompt_hint">写清它的角色、工作方式与产出要求</string>
-    <string name="subagent_no_models">暂无可用模型。请先在「AI 提供商」中添加并配置模型。</string>
-    <string name="subagent_editor_error_invalid_name">名称不合法：不能为空，也不能包含路径分隔符等特殊字符</string>
-    <string name="subagent_editor_error_empty_prompt">提示词正文不能为空</string>
-    <string name="subagent_editor_error_name_conflict">该作用域下已存在同名子代理</string>
-    <string name="subagent_editor_error_io">写入定义文件失败，请稍后重试</string>
-    <string name="subagent_inject_base">子代理基线</string>
-    <string name="subagent_inject_base_hint">工具用法与路径约定，轻量省 token</string>
-    <string name="subagent_inject_main_rules">完整通用规则</string>
-    <string name="subagent_inject_main_rules_hint">与「子代理基线」二选一即可；两个都开会重复注入规则、多占上下文</string>
-    <string name="subagent_inject_skills">技能清单</string>
-    <string name="subagent_inject_skills_hint">允许它加载并执行项目技能</string>
-    <string name="subagent_inject_memory">记忆摘要</string>
-    <string name="subagent_inject_memory_hint">注入全局与项目长期记忆</string>
-    <string name="subagent_inject_project_rules">项目规则</string>
-    <string name="subagent_inject_project_rules_hint">注入 AGENTS.md 或 CLAUDE.md</string>
 
-    <!-- MCP stdio Fields -->
-    <string name="mcp_command">启动命令</string>
-    <string name="mcp_command_hint">例如：npx</string>
-    <string name="mcp_args">命令参数</string>
-    <string name="mcp_no_args">无额外命令行参数</string>
-    <string name="mcp_arg_value">参数值</string>
-    <string name="mcp_arg_hint">如 -y 或 @modelcontextprotocol/server-xxx</string>
-    <string name="mcp_add_arg">添加参数</string>
-    <string name="mcp_env_vars">环境变量</string>
-    <string name="mcp_no_env_vars">无自定义环境变量</string>
-    <string name="mcp_env_name">变量名称</string>
-    <string name="mcp_env_name_hint">如 API_KEY</string>
-    <string name="mcp_env_value">变量值</string>
-    <string name="mcp_env_value_hint">如 sk-xxxx</string>
-    <string name="mcp_add_env_var">添加环境变量</string>
 
-    <!-- Permissions Settings -->
-    <string name="perm_rules_short">对话中选「始终允许」会按命令或路径生成记忆规则</string>
-    <string name="perm_current_project">当前项目：%1$s</string>
-    <string name="perm_current_project_none">当前项目（未选择）</string>
-    <string name="perm_no_project_rules">本项目暂无规则</string>
-    <string name="perm_global">全局</string>
-    <string name="perm_no_global_rules">暂无全局规则</string>
-    <string name="perm_entire_tool">整个工具</string>
-    <string name="perm_deny">禁止</string>
-    <string name="perm_promote_to_global">提升为全局</string>
 
-    <!-- Provider Editor -->
-    <string name="provider_section_basic">基本信息</string>
-    <string name="provider_section_type">供应商类型</string>
-    <string name="provider_section_options">选项</string>    <string name="provider_show_api_key">显示密钥</string>
-    <string name="provider_hide_api_key">隐藏密钥</string>
-    <string name="provider_model_context_input">输入窗口 (Token)</string>
-    <string name="provider_model_context_output">输出窗口 (Token)</string>
-    <string name="provider_new">新提供商</string>
-    <string name="provider_add">添加提供商</string>
-    <string name="provider_edit">编辑提供商</string>
-    <string name="provider_add_model">添加模型</string>
-    <string name="provider_config">配置</string>
-    <string name="provider_full_url">完整 URL</string>
-    <string name="provider_full_url_desc">Base URL 即完整请求地址，不自动拼接默认路径</string>
-    <string name="provider_user_agent">User-Agent</string>
-    <string name="provider_user_agent_hint">留空使用默认，如 MyApp/1.0</string>
-    <string name="provider_response_api">Response API (新版)</string>
-    <string name="provider_interactions_api">Interactions API (新版)</string>
-    <string name="provider_models_count">模型（%1$s）</string>
-    <string name="provider_models_count_tag">%1$d 个模型</string>
-    <string name="provider_fetch_models">拉取模型</string>
-    <string name="provider_model_name">模型名称</string>    <string name="provider_model_already_added">该模型已添加</string>
-    <string name="provider_edit_model">编辑模型</string>
-    <string name="provider_model_section_price">价格</string>
-    <string name="provider_model_price_input">输入价格 (USD/1M tokens)</string>
-    <string name="provider_model_price_output">输出价格 (USD/1M tokens)</string>
-    <string name="provider_model_price_cache_read">缓存命中价格 (USD/1M tokens)</string>
-    <string name="provider_model_cap_vision">图片输入</string>
-    <string name="provider_model_cap_image_output">图片输出</string>
-    <string name="provider_model_capabilities">能力</string>
-    <string name="provider_model_capability_tools">工具调用</string>
-    <string name="provider_model_capability_reasoning">推理能力</string>
-    <string name="provider_filter_models_hint">输入模型名称筛选</string>
-    <string name="provider_no_matching_models">没有匹配的模型</string>
-    <string name="provider_please_wait">请稍候…</string>
-    <string name="provider_test">测试</string>
 
-    <!-- Provider Logo -->
-    <string name="provider_brand_doubao">豆包</string>
-    <string name="provider_brand_zhipu">智谱</string>    <string name="provider_brand_tongyi_qianwen">通义千问</string>
-    <string name="provider_brand_hunyuan">混元</string>
-    <string name="provider_brand_siliconflow">硅基流动</string>
-    <string name="provider_model_icon">模型图标</string>
 
     <!-- Providers & Log -->
-    <string name="providers_empty">还没有提供商，点右上角 + 添加</string>
-    <string name="provider_sort_long_press">长按拖动排序</string>
     <string name="log_level">日志等级</string>
     <string name="log_level_desc">记录低于该等级的日志将被忽略。开发期建议 VERBOSE（全部记录）；NONE 关闭日志。</string>
     <string name="log_file_location">日志文件位于 Android/data/&lt;包名&gt;/files/logs/。</string>
-    <string name="provider_no_models">暂无模型</string>
-    <string name="provider_no_models_hint">点击右上方按钮添加模型</string>
     <!-- Remote Dialogs -->
     <string name="remote_edit_connection">编辑连接通道</string>
     <string name="remote_add_connection">添加连接通道</string>
@@ -723,18 +402,10 @@
     <string name="terminal_theme_monokai">Monokai</string>
     <string name="terminal_theme_github_dark">GitHub Dark</string>
 
-    <!-- Todo Card -->
 
-    <!-- Tool Message -->
 
-    <!-- Vision Model -->
-    <string name="vision_no_models">暂无可用模型。请在「AI 提供商」中添加并配置模型后再选识图模型。</string>
 
-    <!-- Compaction Model -->
-    <string name="compaction_no_models">暂无可用模型。请在「AI 提供商」中添加并配置模型后再选压缩专用模型。</string>
-    <string name="title_no_models">暂无可用模型。请在「AI 提供商」中添加并配置模型后再选标题总结专用模型。</string>
 
-    <!-- Web Search Result -->
 
     <!-- Workspace Picker -->
     <string name="workspace_select">选择工作区</string>
@@ -789,19 +460,10 @@
     <string name="crash_screen_terminal">终端</string>
     <string name="crash_screen_unknown">未知</string>
 
-    <!-- 余额面板（ProviderBalanceBar） -->
 
-    <!-- 通用 -->
 
-    <!-- 提供商编辑：余额脚本测试 -->
-    <string name="provider_balance_interval_minutes">%1$d 分钟</string>
-    <string name="balance_exec_failed">执行失败</string>
-    <string name="balance_query_failed">查询失败</string>
 
-    <!-- Token 统计 -->
-    <string name="token_stats_hour_suffix">时</string>
 
-    <!-- Git -->
 
     <!-- 远程服务器删除确认 -->
     <string name="remote_delete_connection_confirm">确定删除连接「%1$s」吗？使用该连接的同步配置将不可用。</string>
@@ -821,28 +483,6 @@
     <string name="proxy_test_http_error">代理返回异常状态 HTTP %1$d：%2$s</string>
     <string name="proxy_test_connect_failed">连接代理失败：%1$s</string>
     <string name="proxy_test_invalid_config">请先填写有效的服务器地址与端口（1-65535）</string>
-    <string name="provider_proxy_off">未启用</string>
-    <string name="provider_multi_key_title">多 Key 模式</string>
-    <string name="provider_multi_key_subtitle">同一提供商下配多个 Key，密钥不可用时自动切换并重发</string>
-    <string name="provider_multi_key_manage">多 Key 管理</string>
-    <string name="provider_multi_key_summary">%1$d 个 · %2$s</string>
-    <string name="provider_multi_key_list">Key 列表</string>
-    <string name="provider_multi_key_item">Key %1$d</string>
-    <string name="provider_multi_key_empty">点此添加第一个 Key</string>
-    <string name="provider_multi_key_add">添加 Key</string>
-    <string name="provider_multi_key_remove">删除该 Key</string>
-    <string name="provider_multi_key_strategy">取用策略</string>
-    <string name="provider_multi_key_strategy_sequential">顺序</string>
-    <string name="provider_multi_key_strategy_sequential_desc">始终用靠前的 Key，失败达阈值才切下一个</string>
-    <string name="provider_multi_key_strategy_round_robin">轮询</string>
-    <string name="provider_multi_key_strategy_round_robin_desc">新会话轮流起步以摊平额度；同一会话内不换 Key，保住缓存命中</string>
-    <string name="provider_multi_key_failover">失败切换</string>
-    <string name="provider_multi_key_status_codes">自动切换状态码</string>
-    <string name="provider_multi_key_status_codes_hint">逗号分隔，留空使用默认 401,402,403,429</string>
-    <string name="provider_multi_key_cooldown">冷却时长</string>
-    <string name="provider_multi_key_cooldown_desc">被切走的 Key 隔多久重新纳入候选</string>
-    <string name="provider_multi_key_cooldown_value">%1$d 分钟</string>
-    <string name="provider_multi_key_cooldown_off">不冷却</string>
     <string name="proxy_test_url_label">测试地址</string>
     <string name="proxy_test_url_placeholder">https://www.google.com</string>
     <string name="proxy_host">服务器地址</string>
@@ -854,5 +494,4 @@
     <string name="proxy_no_proxy">不走代理的地址</string>
     <string name="proxy_no_proxy_hint">逗号分隔；支持通配符 *、host:port、CIDR 网段</string>
 
-    <!-- 提供商编辑：代理（可选） -->
 </resources>

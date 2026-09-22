@@ -49,14 +49,6 @@ export default defineConfig({
           ]
         },
         {
-          text: '模型与用量',
-          items: [
-            { text: 'AI 提供商与模型', link: '/guide/providers' },
-            { text: '默认与专用模型', link: '/guide/default-models' },
-            { text: 'Token 统计与费用', link: '/guide/token-stats' }
-          ]
-        },
-        {
           text: '执行环境',
           items: [
             { text: '容器与镜像', link: '/guide/container' },
@@ -67,18 +59,8 @@ export default defineConfig({
           ]
         },
         {
-          text: '扩展能力',
-          items: [
-            { text: 'MCP 服务器', link: '/guide/mcp' },
-            { text: '技能', link: '/guide/skills' },
-            { text: '子代理', link: '/guide/subagent' },
-            { text: '自定义提示词', link: '/guide/custom-prompts' }
-          ]
-        },
-        {
           text: '设置与维护',
           items: [
-            { text: '工具授权', link: '/guide/permissions' },
             { text: '软件权限', link: '/guide/app-permissions' },
             { text: '外观与语言', link: '/guide/appearance' },
             { text: '日志与故障排查', link: '/guide/logs' },
@@ -90,14 +72,7 @@ export default defineConfig({
         {
           text: '环境搭建',
           items: [
-            { text: '在容器中编译 Android 应用', link: '/advanced/build-android-app' },
-            { text: '安装 Playwright 浏览器自动化', link: '/advanced/playwright-mcp' }
-          ]
-        },
-        {
-          text: '扩展开发',
-          items: [
-            { text: '自定义面板', link: '/advanced/dashboard-cards' }
+            { text: '在容器中编译 Android 应用', link: '/advanced/build-android-app' }
           ]
         }
       ]
