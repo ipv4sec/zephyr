@@ -1,4 +1,4 @@
-package com.aicode.feature.agent.domain.container
+package com.aicode.core.container
 
 /**
  * 容器初始化的实时进度状态。由 [LinuxContainerEngine.initProgress] 暴露，供终端页 / AI 页等所有

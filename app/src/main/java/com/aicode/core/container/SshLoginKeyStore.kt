@@ -1,4 +1,4 @@
-package com.aicode.feature.agent.domain.container
+package com.aicode.core.container
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext

@@ -2,7 +2,7 @@ package com.aicode.feature.agent.domain.prompt
 
 import android.content.Context
 import com.aicode.core.util.FileLogger
-import com.aicode.feature.agent.domain.container.ContainerInstaller
+import com.aicode.core.container.ContainerInstaller
 import com.aicode.feature.agent.domain.memory.MemoryRepository
 import com.aicode.feature.agent.domain.memory.MemoryScope
 import com.aicode.feature.agent.domain.model.AgentContext

@@ -3,7 +3,7 @@ package com.aicode.feature.terminal.domain
 import android.content.Context
 import android.content.Intent
 import com.aicode.core.util.FileLogger
-import com.aicode.feature.agent.domain.container.LinuxContainerEngine
+import com.aicode.core.container.LinuxContainerEngine
 import com.aicode.feature.terminal.presentation.component.AppTerminalSessionClient
 import com.aicode.feature.workspace.data.repository.WorkspaceRepository
 import com.termux.terminal.TerminalSession

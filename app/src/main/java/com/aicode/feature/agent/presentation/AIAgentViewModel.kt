@@ -20,8 +20,8 @@ import com.aicode.feature.agent.domain.checkpoint.CheckpointManager
 import com.aicode.feature.agent.data.local.dao.CheckpointDao
 import com.aicode.feature.agent.data.local.dao.ChatSessionDao
 import com.aicode.feature.agent.data.local.entity.ChatSessionEntity
-import com.aicode.feature.agent.domain.container.ContainerInitState
-import com.aicode.feature.agent.domain.container.LinuxContainerEngine
+import com.aicode.core.container.ContainerInitState
+import com.aicode.core.container.LinuxContainerEngine
 import com.aicode.feature.settings.domain.repository.AIProviderRepository
 import com.aicode.feature.settings.data.repository.AgentSoundSettingsRepository
 import com.aicode.feature.settings.data.repository.DefaultModelSettingsRepository

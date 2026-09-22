@@ -1,4 +1,4 @@
-package com.aicode.feature.agent.domain.container
+package com.aicode.core.container
 
 import android.content.Context
 import android.os.Build
@@ -80,7 +80,7 @@ class ContainerImageCatalog @Inject constructor(
         private const val ASSET_FILE = "container-images.json"
         private val json = Json { ignoreUnknownKeys = true }
 
-        /** 与 [com.aicode.feature.agent.domain.container.ContainerInstaller] 一致的架构判定：x86 设备走 x86_64，其余走 arm64。 */
+        /** 与 [com.aicode.core.container.ContainerInstaller] 一致的架构判定：x86 设备走 x86_64，其余走 arm64。 */
         val CURRENT_ABI: String = if (Build.SUPPORTED_ABIS.any { it.contains("x86") }) "x86_64" else "arm64"
     }
 }

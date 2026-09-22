@@ -1,4 +1,4 @@
-package com.aicode.feature.agent.domain.container
+package com.aicode.core.container
 
 /**
  * 不限幅命令（git diff / 文件内容等）的输出硬上限（字符）：超过即截断并置

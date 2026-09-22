@@ -1,8 +1,8 @@
 package com.aicode.feature.settings.domain.service
 
 import com.aicode.core.util.FileLogger
-import com.aicode.feature.agent.domain.container.CommandEngine
-import com.aicode.feature.agent.domain.container.ContainerInstaller
+import com.aicode.core.container.CommandEngine
+import com.aicode.core.container.ContainerInstaller
 import com.aicode.feature.settings.data.repository.ProviderKeyRotator
 import com.aicode.feature.settings.domain.model.AIProviderConfig
 import com.aicode.feature.settings.domain.model.AdaptiveCardAction

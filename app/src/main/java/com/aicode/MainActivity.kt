@@ -123,7 +123,7 @@ class MainActivity : ComponentActivity() {
 
     /** App 回到前台时，远程模式下若 SSH 断了触发重连。 */
     @Inject
-    lateinit var remoteSshConnection: com.aicode.feature.agent.domain.container.RemoteSshConnection
+    lateinit var remoteSshConnection: com.aicode.core.container.RemoteSshConnection
 
     @Inject
     lateinit var executionModeHolder: com.aicode.feature.settings.data.repository.ExecutionModeHolder

@@ -1,4 +1,4 @@
-package com.aicode.feature.agent.domain.container
+package com.aicode.core.container
 
 import com.aicode.feature.settings.data.repository.ExecutionMode
 import kotlinx.serialization.Serializable

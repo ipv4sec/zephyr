@@ -1,7 +1,7 @@
 package com.aicode.feature.agent.domain.subagent
 
 import com.aicode.core.util.FileLogger
-import com.aicode.feature.agent.domain.container.ContainerInstaller
+import com.aicode.core.container.ContainerInstaller
 import com.aicode.feature.workspace.domain.ProjectAicodeRoot
 import java.io.File
 import javax.inject.Inject

@@ -1,4 +1,4 @@
-package com.aicode.feature.agent.domain.container
+package com.aicode.core.container
 
 import android.content.Context
 import android.system.Os
@@ -228,7 +228,7 @@ class ContainerInstaller @Inject constructor(
      * AI 配置数据根目录（skill 指令 + MCP 配置），固定在 app 私有 filesDir。
      *
      * 刻意**独立于 [rootfsDir]**：rootfs 在容器版本升级时会被整体删除重装（见 [installRootfsIfNeed]），
-     * 而本目录承载用户数据，必须跨升级保留。它由 [com.aicode.feature.agent.domain.container.LinuxContainerEngine]
+     * 而本目录承载用户数据，必须跨升级保留。它由 [com.aicode.core.container.LinuxContainerEngine]
      * 绑定到容器内 `/root/.aicode`，故 AI / 终端看到的 `/root/.aicode` 实际落在这里。
      */
     val aicodeDir: File

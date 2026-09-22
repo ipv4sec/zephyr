@@ -2,8 +2,8 @@ package com.aicode.feature.workspace.domain
 
 import com.aicode.core.util.BoundedLineReader
 import com.aicode.core.util.FileLogger
-import com.aicode.feature.agent.domain.container.RemoteSshConnection
-import com.aicode.feature.agent.domain.container.friendlySshError
+import com.aicode.core.container.RemoteSshConnection
+import com.aicode.core.container.friendlySshError
 import com.aicode.feature.workspace.data.repository.WorkspaceRepository
 import com.aicode.feature.workspace.domain.WorkspacePathMapper.Companion.CONTAINER_ROOT
 import kotlinx.coroutines.runBlocking

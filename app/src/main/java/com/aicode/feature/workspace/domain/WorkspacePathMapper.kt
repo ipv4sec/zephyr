@@ -1,8 +1,8 @@
 package com.aicode.feature.workspace.domain
 
 import com.aicode.core.util.FileLogger
-import com.aicode.feature.agent.domain.container.ContainerInstaller
-import com.aicode.feature.agent.domain.container.ContainerProfile
+import com.aicode.core.container.ContainerInstaller
+import com.aicode.core.container.ContainerProfile
 import com.aicode.feature.settings.data.repository.ContainerSettingsRepository
 import com.aicode.feature.workspace.data.repository.WorkspaceRepository
 import kotlinx.coroutines.CoroutineScope

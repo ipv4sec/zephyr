@@ -1,4 +1,4 @@
-package com.aicode.feature.agent.domain.container
+package com.aicode.core.container
 
 import com.aicode.core.util.FileLogger
 import com.aicode.feature.workspace.domain.remote.RemoteAuth

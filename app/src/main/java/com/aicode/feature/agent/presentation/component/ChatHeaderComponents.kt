@@ -54,7 +54,7 @@ internal fun ChatHeader(
     onNavigateToGit: () -> Unit,
     currentMode: AgentMode,
     onToggleMode: (AgentMode) -> Unit,
-    connectionState: com.aicode.feature.agent.domain.container.ConnectionState? = null,
+    connectionState: com.aicode.core.container.ConnectionState? = null,
     showMenuButton: Boolean = true,
     terminalActive: Boolean = false,
     gitActive: Boolean = false
@@ -185,16 +185,16 @@ private fun WorkbenchIconButton(
 
 @Composable
 private fun ConnectionIndicator(
-    state: com.aicode.feature.agent.domain.container.ConnectionState
+    state: com.aicode.core.container.ConnectionState
 ) {
     val (dotColor, text) = when (state) {
-        com.aicode.feature.agent.domain.container.ConnectionState.CONNECTED ->
+        com.aicode.core.container.ConnectionState.CONNECTED ->
             MaterialTheme.colorScheme.primary to stringResource(R.string.chat_ssh_connected)
-        com.aicode.feature.agent.domain.container.ConnectionState.CONNECTING ->
+        com.aicode.core.container.ConnectionState.CONNECTING ->
             MaterialTheme.colorScheme.tertiary to stringResource(R.string.chat_ssh_connecting)
-        com.aicode.feature.agent.domain.container.ConnectionState.FAILED ->
+        com.aicode.core.container.ConnectionState.FAILED ->
             MaterialTheme.colorScheme.error to stringResource(R.string.chat_ssh_failed)
-        com.aicode.feature.agent.domain.container.ConnectionState.DISCONNECTED ->
+        com.aicode.core.container.ConnectionState.DISCONNECTED ->
             MaterialTheme.colorScheme.outline to stringResource(R.string.chat_ssh_disconnected)
     }
     Row(
@@ -230,13 +230,13 @@ private fun TokenStats(inputTokens: Int, outputTokens: Int) {
 
 @Composable
 internal fun RemoteConnectingPlaceholder(
-    state: com.aicode.feature.agent.domain.container.ConnectionState
+    state: com.aicode.core.container.ConnectionState
 ) {
     val text = when (state) {
-        com.aicode.feature.agent.domain.container.ConnectionState.CONNECTING -> stringResource(R.string.chat_connecting_remote)
-        com.aicode.feature.agent.domain.container.ConnectionState.FAILED -> stringResource(R.string.chat_remote_connect_failed)
-        com.aicode.feature.agent.domain.container.ConnectionState.DISCONNECTED -> stringResource(R.string.chat_no_remote_connection)
-        com.aicode.feature.agent.domain.container.ConnectionState.CONNECTED -> ""
+        com.aicode.core.container.ConnectionState.CONNECTING -> stringResource(R.string.chat_connecting_remote)
+        com.aicode.core.container.ConnectionState.FAILED -> stringResource(R.string.chat_remote_connect_failed)
+        com.aicode.core.container.ConnectionState.DISCONNECTED -> stringResource(R.string.chat_no_remote_connection)
+        com.aicode.core.container.ConnectionState.CONNECTED -> ""
     }
     Box(
         modifier = Modifier.fillMaxSize(),
@@ -246,7 +246,7 @@ internal fun RemoteConnectingPlaceholder(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Spacing.sm)
         ) {
-            if (state == com.aicode.feature.agent.domain.container.ConnectionState.CONNECTING) {
+            if (state == com.aicode.core.container.ConnectionState.CONNECTING) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(28.dp),
                     strokeWidth = 2.dp,

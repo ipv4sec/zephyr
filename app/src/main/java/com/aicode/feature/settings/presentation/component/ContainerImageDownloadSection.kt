@@ -53,7 +53,7 @@ import com.aicode.R
 import com.aicode.core.theme.Spacing
 import com.aicode.core.theme.semanticColors
 import com.aicode.core.ui.SwipeToDeleteRow
-import com.aicode.feature.agent.domain.container.ContainerImageEntry
+import com.aicode.core.container.ContainerImageEntry
 import com.aicode.feature.settings.data.repository.DownloadedImageRecord
 import com.aicode.feature.settings.presentation.ContainerImageDownloadUiState
 import compose.icons.FeatherIcons

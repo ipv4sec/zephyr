@@ -10,14 +10,14 @@ import com.aicode.core.util.LogLevel
 import com.aicode.feature.agent.data.local.dao.LlmCallRecordDao
 import com.aicode.feature.agent.data.local.dao.RecentCallRecord
 import com.aicode.feature.agent.data.local.entity.LlmCallRecordEntity
-import com.aicode.feature.agent.domain.container.ConnectionState
-import com.aicode.feature.agent.domain.container.ContainerImageCatalog
-import com.aicode.feature.agent.domain.container.ContainerImageEntry
-import com.aicode.feature.agent.domain.container.ContainerInstaller
-import com.aicode.feature.agent.domain.container.ContainerOsDetector
-import com.aicode.feature.agent.domain.container.ContainerProfile
-import com.aicode.feature.agent.domain.container.RemoteSshConnection
-import com.aicode.feature.agent.domain.container.RootfsSource
+import com.aicode.core.container.ConnectionState
+import com.aicode.core.container.ContainerImageCatalog
+import com.aicode.core.container.ContainerImageEntry
+import com.aicode.core.container.ContainerInstaller
+import com.aicode.core.container.ContainerOsDetector
+import com.aicode.core.container.ContainerProfile
+import com.aicode.core.container.RemoteSshConnection
+import com.aicode.core.container.RootfsSource
 import com.aicode.feature.agent.domain.mcp.McpConfigRepository
 import com.aicode.feature.agent.domain.mcp.McpManager
 import com.aicode.feature.agent.domain.mcp.McpScope
@@ -1309,7 +1309,7 @@ class SettingsViewModel @Inject constructor(
                 // 运行时切换需主动连接（启动时由 AIEditorApp 连）；复用 RemoteSshConnection.connect
                 runCatching {
                     remoteSshConnection.connect(
-                        com.aicode.feature.agent.domain.container.RemoteConnectionConfig(
+                        com.aicode.core.container.RemoteConnectionConfig(
                             host = settings.host,
                             port = settings.port,
                             username = settings.username,

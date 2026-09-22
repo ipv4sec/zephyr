@@ -37,7 +37,7 @@ data class RemoteConnectionSettings(
  * 持久化当前执行模式（本地 PRoot / 远程 SSH）与远程连接配置。
  *
  * 本地模式下远程配置被忽略；远程模式下 [remoteConnectionFlow] 提供连接参数。
- * 切换模式时由 DI 层据此注入对应的 [com.aicode.feature.agent.domain.container.CommandEngine]
+ * 切换模式时由 DI 层据此注入对应的 [com.aicode.core.container.CommandEngine]
  * 与 [com.aicode.feature.workspace.domain.FileAccessProvider] 实现。
  */
 @Singleton

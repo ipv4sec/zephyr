@@ -5,8 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aicode.R
 import com.aicode.core.util.FileLogger
-import com.aicode.feature.agent.domain.container.ContainerInitState
-import com.aicode.feature.agent.domain.container.LinuxContainerEngine
+import com.aicode.core.container.ContainerInitState
+import com.aicode.core.container.LinuxContainerEngine
 import com.aicode.feature.settings.data.repository.ExecutionMode
 import com.aicode.feature.settings.data.repository.ExecutionModeHolder
 import com.aicode.feature.terminal.domain.RemoteTerminalSessionManager

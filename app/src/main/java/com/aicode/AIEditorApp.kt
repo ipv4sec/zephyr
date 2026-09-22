@@ -12,7 +12,7 @@ import com.aicode.core.net.AppProxy
 import com.aicode.core.util.AILogger
 import com.aicode.core.util.FileLogger
 import net.schmizz.sshj.common.SecurityUtils
-import com.aicode.feature.agent.domain.container.ContainerInstaller
+import com.aicode.core.container.ContainerInstaller
 import com.aicode.feature.agent.domain.mcp.McpManager
 import com.aicode.feature.settings.data.repository.KeepaliveSettingsRepository
 import com.aicode.feature.settings.data.repository.LanguageSettingsRepository
@@ -127,7 +127,7 @@ class AIEditorApp : Application(), Configuration.Provider {
 
     /** 远程 SSH 连接管理器：远程模式下启动即用配置建立连接。 */
     @Inject
-    lateinit var remoteSshConnection: com.aicode.feature.agent.domain.container.RemoteSshConnection
+    lateinit var remoteSshConnection: com.aicode.core.container.RemoteSshConnection
 
     /** 工作区仓库：SSH 重连成功后重新加载工作区。 */
     @Inject
@@ -203,7 +203,7 @@ class AIEditorApp : Application(), Configuration.Provider {
                 executionModeRepository.remoteConnectionFlow.first()?.let { settings ->
                     runCatching {
                         remoteSshConnection.connect(
-                            com.aicode.feature.agent.domain.container.RemoteConnectionConfig(
+                            com.aicode.core.container.RemoteConnectionConfig(
                                 host = settings.host,
                                 port = settings.port,
                                 username = settings.username,

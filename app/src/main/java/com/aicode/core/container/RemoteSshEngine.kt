@@ -1,9 +1,9 @@
-package com.aicode.feature.agent.domain.container
+package com.aicode.core.container
 
 import com.aicode.core.util.BoundedLineReader
 import com.aicode.core.util.FileLogger
 import com.aicode.core.util.LINE_TRUNCATED_NOTE
-import com.aicode.feature.agent.domain.container.CommandEngine
+import com.aicode.core.container.CommandEngine
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

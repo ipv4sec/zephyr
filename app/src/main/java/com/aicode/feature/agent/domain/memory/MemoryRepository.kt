@@ -1,6 +1,6 @@
 package com.aicode.feature.agent.domain.memory
 
-import com.aicode.feature.agent.domain.container.ContainerInstaller
+import com.aicode.core.container.ContainerInstaller
 import com.aicode.feature.settings.data.repository.ExecutionModeHolder
 import com.aicode.feature.workspace.domain.ProjectAicodeRoot
 import javax.inject.Inject

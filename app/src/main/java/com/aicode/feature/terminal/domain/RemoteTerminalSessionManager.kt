@@ -1,7 +1,7 @@
 package com.aicode.feature.terminal.domain
 
 import com.aicode.core.util.FileLogger
-import com.aicode.feature.agent.domain.container.RemoteSshConnection
+import com.aicode.core.container.RemoteSshConnection
 import com.aicode.feature.settings.data.repository.ExecutionMode
 import com.aicode.feature.settings.data.repository.ExecutionModeHolder
 import com.aicode.feature.workspace.data.repository.WorkspaceRepository

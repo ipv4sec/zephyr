@@ -9,8 +9,8 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.aicode.core.datastore.preferencesCorruptionHandler
 import com.aicode.R
 import com.aicode.core.util.FileLogger
-import com.aicode.feature.agent.domain.container.ConnectionState
-import com.aicode.feature.agent.domain.container.RemoteSshConnection
+import com.aicode.core.container.ConnectionState
+import com.aicode.core.container.RemoteSshConnection
 import com.aicode.feature.settings.data.repository.ExecutionMode
 import com.aicode.feature.settings.data.repository.ExecutionModeHolder
 import com.aicode.feature.workspace.domain.UriPathResolver

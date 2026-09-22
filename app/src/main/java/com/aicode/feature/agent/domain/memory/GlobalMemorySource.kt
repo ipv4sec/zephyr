@@ -1,7 +1,7 @@
 package com.aicode.feature.agent.domain.memory
 
 import com.aicode.core.util.FileLogger
-import com.aicode.feature.agent.domain.container.ContainerInstaller
+import com.aicode.core.container.ContainerInstaller
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
