@@ -191,7 +191,7 @@
     <string name="container_env_value">Variable value</string>
     <string name="container_no_env_vars">No custom environment variables</string>
     <string name="container_add_env_var">Add environment variable</string>
-    <string name="container_no_sftp_channel">No SFTP channel available. Please configure an SFTP connection in the "Remote Server" page first.</string>
+    <string name="container_no_sftp_channel">No SFTP connection yet. Add one on the "Remote Connections" page first.</string>
     <string name="container_select_ssh_channel">Select SSH Channel</string>
     <string name="container_ssh_channel">SSH Channel</string>
     <string name="container_remote_workspace_path">Remote Workspace Path</string>
@@ -266,12 +266,12 @@
     <string name="remote_toggle_password">Toggle password visibility</string>
     <string name="remote_test_connection">Test Connection</string>
 
-    <!-- Remote FTP -->
+    <!-- Remote Connections -->
 
     <!-- Remote Server -->
     <string name="remote_workspace_title">Remote Connections</string>
     <string name="remote_no_connections">No connections yet</string>
-    <string name="remote_no_connections_desc">Add an SFTP / FTP / local channel</string>
+    <string name="remote_no_connections_desc">Add an SFTP connection</string>
 
     <!-- Remote Server ViewModel -->
     <string name="remote_connect_success">Connection successful!</string>
@@ -361,7 +361,7 @@
 
 
     <!-- Remote server delete confirmation -->
-    <string name="remote_delete_connection_confirm">Delete connection “%1$s”? Sync configurations using it will become unavailable.</string>
+    <string name="remote_delete_connection_confirm">Delete connection “%1$s”? Remote SSH container profiles using it will become unavailable.</string>
 
     <!-- Proxy settings -->
     <string name="proxy_title">Network Proxy</string>

@@ -2,6 +2,8 @@ package com.aicode.core.container
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
+import net.schmizz.sshj.common.Buffer
+import net.schmizz.sshj.common.KeyType
 import java.security.MessageDigest
 import java.security.PublicKey
 import java.util.Base64
@@ -42,9 +44,19 @@ class SharedPrefsSshHostKeyStore @Inject constructor(
     }.toMap()
 }
 
-/** 计算主机公钥的 SHA-256 指纹，形如 `SHA256:<base64>`，与 ssh-keygen -lf 的格式一致。 */
+/** 计算主机公钥的 SHA-256 指纹，形如 `SHA256:<base64>`，与 ssh-keygen -lf 的格式一致。
+ *  必须对 SSH wire format（算法名 + 公钥字段，即 known_hosts / authorized_keys 里 base64 的内容）做哈希；
+ *  [PublicKey.getEncoded] 是 JCA 的 X.509/SPKI 编码，直接哈希与 ssh-keygen 对不上。 */
 fun sshHostKeyFingerprint(key: PublicKey): String {
-    val digest = MessageDigest.getInstance("SHA-256").digest(key.encoded)
+    val blob = try {
+        val buffer = Buffer.PlainBuffer()
+        KeyType.fromKey(key).putPubKeyIntoBuffer(key, buffer)
+        buffer.getCompactData()
+    } catch (e: Exception) {
+        // 未知密钥类型无法按 wire format 序列化时退回 JCA 编码，保证指纹可算且有确定性
+        key.encoded
+    }
+    val digest = MessageDigest.getInstance("SHA-256").digest(blob)
     return "SHA256:" + Base64.getEncoder().withoutPadding().encodeToString(digest)
 }
 

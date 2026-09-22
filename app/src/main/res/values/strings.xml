@@ -191,7 +191,7 @@
     <string name="container_env_value">变量值</string>
     <string name="container_no_env_vars">无自定义环境变量</string>
     <string name="container_add_env_var">添加环境变量</string>
-    <string name="container_no_sftp_channel">暂无可用的 SFTP 通道，请先在「远程服务器」页配置一个 SFTP 连接通道。</string>
+    <string name="container_no_sftp_channel">暂无可用的 SFTP 连接，请先在「远程连接」页添加一个。</string>
     <string name="container_select_ssh_channel">选择 SSH 通道</string>
     <string name="container_ssh_channel">SSH 连接通道</string>
     <string name="container_remote_workspace_path">远程工作区路径</string>
@@ -266,12 +266,12 @@
     <string name="remote_toggle_password">切换密码可见性</string>
     <string name="remote_test_connection">测试连通性</string>
 
-    <!-- Remote FTP -->
+    <!-- Remote Connections -->
 
     <!-- Remote Server -->
     <string name="remote_workspace_title">远程连接</string>
     <string name="remote_no_connections">暂无连接配置</string>
-    <string name="remote_no_connections_desc">添加 SFTP / FTP / 本地通道</string>
+    <string name="remote_no_connections_desc">添加一个 SFTP 连接</string>
 
     <!-- Remote Server ViewModel -->
     <string name="remote_connect_success">连接成功！</string>
@@ -361,7 +361,7 @@
 
 
     <!-- 远程服务器删除确认 -->
-    <string name="remote_delete_connection_confirm">确定删除连接「%1$s」吗？使用该连接的同步配置将不可用。</string>
+    <string name="remote_delete_connection_confirm">确定删除连接「%1$s」吗？使用该连接的远程 SSH 容器配置将不可用。</string>
 
     <!-- 代理设置 -->
     <string name="proxy_title">网络代理</string>
