@@ -145,10 +145,10 @@ class TerminalKeepaliveService : Service() {
         private const val TAG = "TerminalKeepaliveService"
         private const val NOTIFICATION_ID = 1
         private const val CHANNEL_ID = "terminal_service"
-        const val ACTION_START_SESSION = "com.sword.action.START_SESSION"
-        const val ACTION_STOP_SESSION = "com.sword.action.STOP_SESSION"
-        const val ACTION_ENABLE_PERSISTENT = "com.sword.action.ENABLE_PERSISTENT"
-        const val ACTION_DISABLE_PERSISTENT = "com.sword.action.DISABLE_PERSISTENT"
+        const val ACTION_START_SESSION = "com.sivir.action.START_SESSION"
+        const val ACTION_STOP_SESSION = "com.sivir.action.STOP_SESSION"
+        const val ACTION_ENABLE_PERSISTENT = "com.sivir.action.ENABLE_PERSISTENT"
+        const val ACTION_DISABLE_PERSISTENT = "com.sivir.action.DISABLE_PERSISTENT"
 
         /** 开启常驻保活（幂等）。 */
         fun enablePersistent(context: Context) {

@@ -16,7 +16,7 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "app"
+rootProject.name = "Sivir"
 
 include(":app")
 include(":terminal-emulator")
