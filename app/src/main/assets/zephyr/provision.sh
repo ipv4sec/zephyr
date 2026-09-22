@@ -15,7 +15,7 @@ MARKER="/.provisioned"
 # 对应 ContainerInstaller.kt 的 ALPINE_MIRROR 需同步（内置 Alpine 容器 apk 源，同样改为多镜像策略）
 MIRRORS="mirrors.huaweicloud.com mirrors.tuna.tsinghua.edu.cn mirrors.ustc.edu.cn mirrors.cloud.tencent.com mirrors.aliyun.com"
 MIRROR=""
-# 基础工具（不参与自定义勾选，始终安装）：git/ripgrep 是 AI 工作流与版本管理基础，bash/curl 是通用依赖
+# 基础工具（不参与自定义勾选，始终安装）：git/ripgrep 是版本管理与检索基础，bash/curl 是通用依赖
 BASE_PKGS="bash curl ripgrep git"
 
 # ── 宿主 supplementary gid 修复：proot 会把宿主进程的补充组（Android AID 3003 inet、
@@ -671,7 +671,7 @@ EOF
                     ;;
                 *)
                     echo ""
-                    echo "${C_RED}安装失败。可在 AI 对话中让 AI 读取本终端内容进行诊断修复，或重新进入终端重试。${C_RESET}"
+                    echo "${C_RED}安装失败。可向上滚动查看完整输出排查原因，或重新进入终端重试。${C_RESET}"
                     break
                     ;;
             esac
@@ -692,7 +692,7 @@ EOF
                     ;;
                 *)
                     echo ""
-                    echo "${C_RED}安装失败。可在 AI 对话中让 AI 读取本终端内容进行诊断修复，或重新进入终端重试。${C_RESET}"
+                    echo "${C_RED}安装失败。可向上滚动查看完整输出排查原因，或重新进入终端重试。${C_RESET}"
                     break
                     ;;
             esac
@@ -700,9 +700,9 @@ EOF
         3)
             echo ""
             echo "${C_YELLOW}手动安装提示${C_RESET}："
-            echo "  · ripgrep（rg）是必装工具，缺失会影响使用体验"
-            echo "  · git 是可视化版本管理操作的基础"
-            echo "  · MCP 工具依赖 python3 / nodejs 等运行时"
+            echo "  · ripgrep（rg）是检索基础工具，缺失会影响 CLI agent 使用体验"
+            echo "  · git 是版本管理基础，容器内凭据注入依赖 git config"
+            echo "  · claude / codex 等 CLI agent 依赖 nodejs / python3 运行时"
             echo ""
             printf "确认选择手动安装，不再提示吗？[y/N]: "
             read manual_confirm
