@@ -288,8 +288,6 @@ private fun ContainerRow(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val light = settingsLightMode()
-
     SwipeToDeleteRow(
         onDelete = onDelete,
         onClick = onSelect

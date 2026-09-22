@@ -24,12 +24,6 @@ interface TerminalSessionProvider {
     /** 按 id 向标签发送输入并回车执行。返回是否命中标签且仍活跃。 */
     fun sendInput(id: String, input: String, appendNewline: Boolean = true): Boolean
 
-    /** 按 id 向标签写入原始文本，不自动追加回车。 */
-    fun writeToTab(id: String, text: String): Boolean
-
-    /** 按 id 向标签写入原始字节（控制字符，如 Ctrl-C=0x03）。 */
-    fun writeBytesToTab(id: String, vararg bytes: Int): Boolean
-
     /** 按 id 读取终端内容（emulator 屏幕缓冲）。返回 null 表示无此标签。 */
     fun getTabOutput(id: String): String?
 

@@ -1,9 +1,6 @@
 package com.aicode.feature.settings.presentation.component
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -26,17 +23,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aicode.R
+import com.aicode.core.theme.Radius
 import com.aicode.core.theme.Spacing
 import com.aicode.core.theme.semanticColors
 import compose.icons.FeatherIcons
@@ -44,25 +40,27 @@ import compose.icons.feathericons.ChevronRight
 import compose.icons.feathericons.Search
 
 /**
- * 设置页分组组件：浅灰背景 + 白色分组圆角卡片 + 组内缩进分隔线 + 黑色线条图标。
+ * 设置页分组组件（Now UI Kit 风格，纯浅色）：
+ * 居中分组标题（18 / w600）+ 居中灰色副标题（14 / #9A9A9A），
+ * 详情页内容装在白色软阴影卡片里，组内行间用 [SettingsDivider] 细线分隔。
  *
  * 用法：
  * ```
- * SettingsGroupHeader("分组标题")
+ * SettingsGroupHeader("分组标题", "副标题说明")
  * SettingsGroup {
- *     SettingsRow(icon, title, onClick = { ... })
+ *     SettingsRow(title, onClick = { ... })
  *     SettingsDivider()
- *     SettingsRow(icon, title, trailing = { AppSwitch(...) })
+ *     SettingsRow(title, trailing = { AppSwitch(...) })
  * }
  * ```
  */
 
-/** 当前是否浅色模式（据此切换浅灰/主题深色配色）。 */
+/** 设置页背景：统一使用语义定义的 pageBackground（Now UI 纯白）。 */
 @Composable
-internal fun settingsLightMode(): Boolean =
-    MaterialTheme.colorScheme.background.luminance() > 0.5f
+internal fun settingsPageBackground(): Color =
+    MaterialTheme.semanticColors.pageBackground
 
-/** 可折叠分组标题：点击展开/收起，右侧 chevron 指示状态。与工具授权页的分组一致。 */
+/** 可折叠分组标题：点击展开/收起，右侧 chevron 指示状态。 */
 @Composable
 internal fun CollapsibleGroupHeader(
     text: String,
@@ -93,32 +91,52 @@ internal fun CollapsibleGroupHeader(
     }
 }
 
-/** 设置页背景：统一使用语义定义的 pageBackground。 */
+/**
+ * Now UI 分组标题：居中大标题（18 / w600）+ 居中灰色副标题（14 / #9A9A9A）。
+ * 对应 now-ui `settings.dart` 的 "Recommended Settings" 排版。
+ */
 @Composable
-internal fun settingsPageBackground(): Color =
-    MaterialTheme.semanticColors.pageBackground
-
-/** 分组小标题：卡片上方灰色小字，左对齐。 */
-@Composable
-internal fun SettingsGroupHeader(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
-        fontWeight = FontWeight.Normal,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = Spacing.md, top = Spacing.lg, bottom = Spacing.sm)
-    )
+internal fun SettingsGroupHeader(text: String, subtitle: String? = null) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = Spacing.xxl, bottom = Spacing.md),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp),
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        if (subtitle != null) {
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.semanticColors.subtleText,
+                modifier = Modifier.padding(top = Spacing.sm)
+            )
+        }
+    }
 }
 
-/** 白色/深色分组圆角卡片容器：内部按行排布，行间用 [SettingsDivider] 分隔。 */
+/** 白色软阴影分组卡片（Now UI 卡片质感），详情页列表行的容器。 */
 @Composable
 internal fun SettingsGroup(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val shape = RoundedCornerShape(Radius.md)
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .shadow(
+                elevation = 4.dp,
+                shape = shape,
+                ambientColor = Color(0x2E8898AA),
+                spotColor = Color(0x2E8898AA)
+            ),
+        shape = shape,
         color = MaterialTheme.semanticColors.cardSurface,
         shadowElevation = 0.dp
     ) {
@@ -127,7 +145,7 @@ internal fun SettingsGroup(
 }
 
 /**
- * 分组内单行：左侧线条图标 + 标题，右侧可选尾随组件（右箭头/开关/值）。
+ * 分组内单行：左侧可选线条图标 + 标题，右侧可选尾随组件（右箭头/开关/值）。
  *
  * @param icon 左侧图标，null 则标题与无图标行对齐。
  * @param trailing 右侧尾随内容（如 [com.aicode.core.ui.AppSwitch]、chevron）。
@@ -145,7 +163,7 @@ internal fun SettingsRow(
     val modifier = Modifier
         .fillMaxWidth()
         .let { if (onClick != null && enabled) it.clickable { onClick() } else it }
-        .padding(horizontal = Spacing.lg, vertical = 11.dp)
+        .padding(horizontal = Spacing.lg, vertical = 14.dp)
     Row(
         modifier = modifier.alpha(if (enabled) 1f else 0.5f),
         verticalAlignment = Alignment.CenterVertically
@@ -170,24 +188,24 @@ internal fun SettingsRow(
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.semanticColors.subtleText
                 )
             }
         }
         trailing?.invoke(this)
         if (onClick != null && enabled) {
-            Spacer(Modifier.width(Spacing.xs))
+            Spacer(Modifier.width(Spacing.sm))
             Icon(
                 imageVector = FeatherIcons.ChevronRight,
                 contentDescription = null,
                 tint = MaterialTheme.semanticColors.subtleText,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(14.dp)
             )
         }
     }
 }
 
-/** 分组内行间分隔线：左右两端均缩进对齐行内容，末行不显示。 */
+/** 分组内行间分隔线：#E7E7E7 细线，末行不显示。 */
 @Composable
 internal fun SettingsDivider() {
     HorizontalDivider(
@@ -197,7 +215,7 @@ internal fun SettingsDivider() {
     )
 }
 
-/** iOS 风格搜索框：浅灰胶囊背景、无边框，与设置页分组风格一致。 */
+/** 胶囊搜索框：Now UI 输入形态（全圆角 + 浅灰胶囊底，无边框）。 */
 @Composable
 internal fun ModelSearchField(
     query: String,
@@ -205,10 +223,9 @@ internal fun ModelSearchField(
     placeholder: String,
     modifier: Modifier = Modifier
 ) {
-    val isLight = settingsLightMode()
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(50),
+        shape = RoundedCornerShape(Radius.pill),
         color = MaterialTheme.semanticColors.capsuleSurface
     ) {
         Row(

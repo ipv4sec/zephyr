@@ -15,27 +15,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.aicode.core.theme.semanticColors
 
 /**
- * 全局统一的 App 输入框颜色规范：
- * - 浅色模式：主题卡片色背景 + 柔和外边框 + 聚焦主色高光；
- * - 暗色模式：深色表面底色（surface/surfaceVariant）+ 描边 + 聚焦主色微光。
+ * 全局统一的 App 输入框颜色规范（Now UI Kit，纯浅色）：
+ * 纯白填充 + #DCDCDC 柔和边框（now-ui input 色），聚焦时主色描边。
  */
 @Composable
 fun appTextFieldColors(
-    isLight: Boolean = MaterialTheme.colorScheme.background.luminance() > 0.5f,
     unfocusedContainerColor: Color = MaterialTheme.semanticColors.cardSurface,
-    focusedContainerColor: Color = if (isLight) MaterialTheme.semanticColors.cardSurface
-    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f)
+    focusedContainerColor: Color = MaterialTheme.semanticColors.cardSurface
 ): TextFieldColors {
     return OutlinedTextFieldDefaults.colors(
-        unfocusedBorderColor = if (isLight) MaterialTheme.colorScheme.outlineVariant
-        else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
         focusedBorderColor = MaterialTheme.colorScheme.primary,
         unfocusedContainerColor = unfocusedContainerColor,
         focusedContainerColor = focusedContainerColor,
@@ -49,8 +44,7 @@ fun appTextFieldColors(
         // 禁用态沿用未聚焦时的底色：M3 默认把 disabled 容器色置为透明，enabled 一变背景就在有色与透明之间跳一下，
         // 看着就是输入框在闪。禁用语义交给较浅的边框与文字表达。
         disabledContainerColor = unfocusedContainerColor,
-        disabledBorderColor = if (isLight) MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-        else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+        disabledBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
     )
 }
 
@@ -67,7 +61,7 @@ fun dialogTextFieldColors(): TextFieldColors = appTextFieldColors(
 
 /**
  * 全局统一的基础输入框组件：
- * 采用 12dp 圆角卡片质感，自动适配浅色纯白/深色深蓝背景，支持前缀/后缀图标与完整键盘配置。
+ * 默认胶囊形态（now-ui Input 圆角 32 → 全圆），纯白填充 + 柔和边框，支持前缀/后缀图标与完整键盘配置。
  */
 @Composable
 fun AppTextField(
@@ -91,7 +85,7 @@ fun AppTextField(
     readOnly: Boolean = false,
     enabled: Boolean = true,
     textStyle: TextStyle = MaterialTheme.typography.bodyMedium,
-    shape: Shape = RoundedCornerShape(12.dp),
+    shape: Shape = RoundedCornerShape(999.dp),
     colors: TextFieldColors = appTextFieldColors(),
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() }
 ) {

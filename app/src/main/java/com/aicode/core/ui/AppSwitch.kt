@@ -24,15 +24,14 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
 /**
- * 全局统一的精致紧凑型开关组件：
+ * 全局统一的精致紧凑型开关组件（Now UI Kit 配色）：
  * - 紧凑尺寸（42.dp × 24.dp），告别 Material 3 默认 Switch 的笨重厚重感；
  * - 纯白微阴影圆形滑块 + 丝滑平移动画；
- * - 浅色模式为品牌蓝 / 柔和浅灰轨道；深色模式为亮蓝 / 暗灰蓝轨道。
+ * - 开启轨道取主题主色（Now UI 橙），关闭轨道 #898989（now-ui switchOFF）。
  */
 @Composable
 fun AppSwitch(
@@ -42,13 +41,10 @@ fun AppSwitch(
     enabled: Boolean = true,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() }
 ) {
-    val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
-
     // 轨道颜色
     val targetTrackColor = when {
         checked -> MaterialTheme.colorScheme.primary
-        isLight -> Color(0xFFE2E8F0)
-        else -> Color(0xFF334155)
+        else -> Color(0xFF898989)
     }
     val animatedTrackColor by animateColorAsState(
         targetValue = targetTrackColor,
@@ -57,7 +53,7 @@ fun AppSwitch(
     )
 
     // 滑块颜色
-    val thumbColor = if (isLight) Color.White else Color(0xFFF8FAFC)
+    val thumbColor = Color.White
 
     // 滑块位移（轨道宽 42dp，内边距 2dp，滑块 20dp，位移范围 2dp -> 20dp）
     val thumbOffset by animateDpAsState(

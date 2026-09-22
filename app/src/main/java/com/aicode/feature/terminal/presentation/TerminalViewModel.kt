@@ -94,11 +94,5 @@ class TerminalViewModel @Inject constructor(
         localManager.tabs.value.map { it.id }.forEach { closeTab(it) }
     }
 
-    /** 向当前活动标签写入文本（额外按键行：方向键/Tab 等）。 */
-    fun write(text: String) = localManager.writeToActive(text)
-
-    /** 向当前活动标签写入原始字节（发送控制字符，如 Ctrl-C=0x03、Ctrl-D=0x04）。 */
-    fun writeBytes(vararg bytes: Int) = localManager.writeBytesToActive(*bytes)
-
     // 注意：故意不在 onCleared 里销毁会话——会话归 Singleton 管理器所有，需常驻后台。
 }

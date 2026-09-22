@@ -5,9 +5,6 @@ import android.graphics.Typeface
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -51,7 +47,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
@@ -81,7 +76,6 @@ import compose.icons.feathericons.ArrowLeft
 import compose.icons.feathericons.Plus
 import compose.icons.feathericons.Sliders
 import compose.icons.feathericons.X
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 
@@ -183,10 +177,6 @@ fun TerminalScreen(
                                 )
                             }
                         }
-                    }
-
-                    if (activeTabId != null) {
-                        ExtraKeysRow(viewModel)
                     }
                 }
             }
@@ -483,135 +473,3 @@ private fun containerInitMessage(context: Context, state: ContainerInitState): S
     ContainerInitState.Idle, ContainerInitState.Ready ->
         context.getString(R.string.terminal_preparing_env_first_run)
 }
-
-/** Termius 风格的现代化极客辅助按键栏。 */
-@Composable
-private fun ExtraKeysRow(viewModel: TerminalViewModel) {
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 3.dp,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = Spacing.sm, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // 控制键
-            KeyChip("ESC") { viewModel.write("\u001b") }
-            KeyChip("TAB") { viewModel.write("\t") }
-            KeyChip("CTRL", active = viewModel.modifiers.ctrl) {
-                viewModel.modifiers.ctrl = !viewModel.modifiers.ctrl
-            }
-            KeyChip("ALT", active = viewModel.modifiers.alt) {
-                viewModel.modifiers.alt = !viewModel.modifiers.alt
-            }
-
-            // 方向键
-            KeyChip("←", repeatOnHold = true) { viewModel.write("\u001b[D") }
-            KeyChip("↑", repeatOnHold = true) { viewModel.write("\u001b[A") }
-            KeyChip("↓", repeatOnHold = true) { viewModel.write("\u001b[B") }
-            KeyChip("→", repeatOnHold = true) { viewModel.write("\u001b[C") }
-
-            // 快捷控制组合
-            KeyChip("C-c") { viewModel.writeBytes(0x03) }
-            KeyChip("C-d") { viewModel.writeBytes(0x04) }
-            KeyChip("C-z") { viewModel.writeBytes(0x1A) }
-            KeyChip("C-l") { viewModel.writeBytes(0x0C) }
-
-            // 常用编程与 shell 符号
-            KeyChip("|") { viewModel.write("|") }
-            KeyChip("~") { viewModel.write("~") }
-            KeyChip("/") { viewModel.write("/") }
-            KeyChip("-") { viewModel.write("-") }
-            KeyChip("_") { viewModel.write("_") }
-            KeyChip(">") { viewModel.write(">") }
-            KeyChip(":") { viewModel.write(":") }
-            KeyChip("$") { viewModel.write("$") }
-            KeyChip("\"") { viewModel.write("\"") }
-            KeyChip("'") { viewModel.write("'") }
-        }
-    }
-}
-
-/** 方向键长按重复节奏：按下后延迟多久开始连续发送，以及每次发送的间隔。 */
-private const val KEY_REPEAT_INITIAL_DELAY_MS = 350L
-private const val KEY_REPEAT_INTERVAL_MS = 50L
-
-@Composable
-private fun KeyChip(
-    label: String,
-    active: Boolean = false,
-    repeatOnHold: Boolean = false,
-    onClick: () -> Unit
-) {
-    val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
-    val bg = when {
-        active -> MaterialTheme.colorScheme.primary
-        else -> MaterialTheme.semanticColors.capsuleSurface
-    }
-    val borderColor = when {
-        active -> MaterialTheme.colorScheme.primary
-        else -> MaterialTheme.semanticColors.subtleBorder
-    }
-    val fg = when {
-        active -> MaterialTheme.colorScheme.onPrimary
-        isLight -> MaterialTheme.colorScheme.onSurface
-        else -> MaterialTheme.colorScheme.onSurface
-    }
-
-    var pressed by remember { mutableStateOf(false) }
-    var sentRepeated by remember { mutableStateOf(false) }
-
-    LaunchedEffect(pressed) {
-        if (!pressed) return@LaunchedEffect
-        sentRepeated = false
-        delay(KEY_REPEAT_INITIAL_DELAY_MS)
-        while (pressed) {
-            onClick()
-            sentRepeated = true
-            delay(KEY_REPEAT_INTERVAL_MS)
-        }
-    }
-
-    Box(
-        modifier = Modifier
-            .height(34.dp)
-            .widthChip(label)
-            .clip(RoundedCornerShape(6.dp))
-            .background(bg)
-            .border(1.dp, borderColor, RoundedCornerShape(6.dp))
-            .then(
-                if (repeatOnHold) {
-                    Modifier.pointerInput(onClick) {
-                        awaitEachGesture {
-                            awaitFirstDown(requireUnconsumed = false)
-                            pressed = true
-                            waitForUpOrCancellation()
-                            pressed = false
-                            if (!sentRepeated) onClick()
-                        }
-                    }
-                } else {
-                    Modifier.clickable(onClick = onClick)
-                }
-            ),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = label,
-            color = fg,
-            fontFamily = FontFamily.Monospace,
-            fontSize = 12.5.sp,
-            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-            modifier = Modifier.padding(horizontal = 10.dp)
-        )
-    }
-}
-
-/** 单字符按键给固定宽度，多字符按键自适应。 */
-private fun Modifier.widthChip(label: String): Modifier =
-    if (label.length <= 1) this.width(36.dp) else this

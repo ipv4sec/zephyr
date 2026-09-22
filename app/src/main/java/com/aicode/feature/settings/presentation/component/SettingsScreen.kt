@@ -60,13 +60,10 @@ import com.aicode.core.ui.markdown.MarkdownContent
 import com.aicode.feature.settings.presentation.SettingsViewModel
 import compose.icons.FeatherIcons
 import compose.icons.feathericons.ArrowLeft
-import compose.icons.feathericons.BookOpen
 import compose.icons.feathericons.Download
 import compose.icons.feathericons.Globe
-import compose.icons.feathericons.HardDrive
 import compose.icons.feathericons.Info
 import compose.icons.feathericons.Plus
-import compose.icons.feathericons.Shield
 
 /** 使用手册在线文档站地址。 */
 private const val USER_GUIDE_DOCS_URL = "https://aicode.murk.top"
@@ -448,40 +445,38 @@ internal fun SettingsMenu(
         verticalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
         // ── 运行环境 ──
-        SettingsGroupHeader(text = stringResource(R.string.settings_category_environment))
-        SettingsGroup {
-            SettingsRow(
-                icon = FeatherIcons.HardDrive,
-                title = stringResource(SettingsSection.Container.titleRes),
-                onClick = { onOpen(SettingsSection.Container) }
-            )
-        }
+        SettingsGroupHeader(
+            text = stringResource(R.string.settings_category_environment),
+            subtitle = stringResource(R.string.settings_env_subtitle)
+        )
+        SettingsRow(
+            title = stringResource(SettingsSection.Container.titleRes),
+            onClick = { onOpen(SettingsSection.Container) }
+        )
 
         // ── 工具与权限 ──
-        SettingsGroupHeader(text = stringResource(R.string.settings_category_tools))
-        SettingsGroup {
-            SettingsRow(
-                icon = FeatherIcons.Shield,
-                title = stringResource(SettingsSection.AppPermissions.titleRes),
-                onClick = { onOpen(SettingsSection.AppPermissions) }
-            )
-        }
+        SettingsGroupHeader(
+            text = stringResource(R.string.settings_category_tools),
+            subtitle = stringResource(R.string.settings_tools_subtitle)
+        )
+        SettingsRow(
+            title = stringResource(SettingsSection.AppPermissions.titleRes),
+            onClick = { onOpen(SettingsSection.AppPermissions) }
+        )
 
         // ── 系统 ──
-        SettingsGroupHeader(text = stringResource(R.string.settings_category_system))
-        SettingsGroup {
-            SettingsRow(
-                icon = FeatherIcons.BookOpen,
-                title = stringResource(R.string.settings_user_guide),
-                onClick = onOpenManual
-            )
-            SettingsDivider()
-            SettingsRow(
-                icon = FeatherIcons.Info,
-                title = stringResource(SettingsSection.About.titleRes),
-                onClick = { onOpen(SettingsSection.About) }
-            )
-        }
+        SettingsGroupHeader(
+            text = stringResource(R.string.settings_category_system),
+            subtitle = stringResource(R.string.settings_system_subtitle)
+        )
+        SettingsRow(
+            title = stringResource(R.string.settings_user_guide),
+            onClick = onOpenManual
+        )
+        SettingsRow(
+            title = stringResource(SettingsSection.About.titleRes),
+            onClick = { onOpen(SettingsSection.About) }
+        )
     }
 
 }

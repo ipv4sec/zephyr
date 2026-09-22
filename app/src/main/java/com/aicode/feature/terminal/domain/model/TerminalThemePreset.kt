@@ -31,7 +31,22 @@ data class TerminalThemePreset(
     override fun hashCode(): Int = id.hashCode()
 
     companion object {
-        /** 默认主题：经典 Termius 深邃蓝黑底 + 亮绿光标。 */
+        /** 默认主题：Now Light——纯白底与 Now UI 界面一致，光标取主题橙。 */
+        val NOW_LIGHT = TerminalThemePreset(
+            id = "now_light",
+            nameRes = R.string.terminal_theme_now_light,
+            background = 0xFFFFFFFF.toInt(),
+            foreground = 0xFF2C2C2C.toInt(),
+            cursor = 0xFFF96332.toInt(),
+            ansiColors = intArrayOf(
+                0xFF2C2C2C.toInt(), 0xFFE13C3C.toInt(), 0xFF12A30C.toInt(), 0xFFB08800.toInt(),
+                0xFF1A7FDB.toInt(), 0xFFAD3DA3.toInt(), 0xFF0398A8.toInt(), 0xFF6A737D.toInt(),
+                0xFF9A9A9A.toInt(), 0xFFFF3636.toInt(), 0xFF18CE0F.toInt(), 0xFFFFB236.toInt(),
+                0xFF2CA8FF.toInt(), 0xFFE2489D.toInt(), 0xFF22C3E6.toInt(), 0xFF1F1F1F.toInt()
+            )
+        )
+
+        /** Termius Dark：经典深邃蓝黑底 + 亮绿光标。 */
         val TERMIUS_DARK = TerminalThemePreset(
             id = "termius_dark",
             nameRes = R.string.terminal_theme_termius_dark,
@@ -107,6 +122,7 @@ data class TerminalThemePreset(
         )
 
         val ALL_PRESETS = listOf(
+            NOW_LIGHT,
             TERMIUS_DARK,
             DRACULA,
             ONE_DARK,
@@ -115,7 +131,6 @@ data class TerminalThemePreset(
         )
 
         fun findById(id: String): TerminalThemePreset =
-            ALL_PRESETS.firstOrNull { it.id == id }
-                ?: if (id == "github_light") GITHUB_DARK else TERMIUS_DARK
+            ALL_PRESETS.firstOrNull { it.id == id } ?: NOW_LIGHT
     }
 }

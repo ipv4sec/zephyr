@@ -35,7 +35,6 @@ import javax.inject.Singleton
  * 每个标签有稳定且对 AI 友好的唯一 id（`term-N`）。AI 可凭 id：
  *  - [startBackgroundCommand] 把 `npm run dev` 之类挂后台并拿到 id；
  *  - [sendInput] 按 id 持续发命令；
- *  - [writeBytesToTab] 按 id 发送控制字符（如 Ctrl-C=0x03）；
  *  - [closeTab] 按 id 关闭并销毁会话；
  *  - [getTabOutput] 按 id 读终端内容（emulator 屏幕缓冲）。
  *
@@ -186,35 +185,6 @@ class TerminalSessionManager @Inject constructor(
         val text = if (appendNewline && !input.endsWith("\n")) input + "\n" else input
         writeToSession(tab.session, text)
         return true
-    }
-
-    /** 按 id 向标签写入原始文本，不自动追加回车。 */
-    override fun writeToTab(id: String, text: String): Boolean {
-        val tab = tab(id) ?: return false
-        if (tab.runState !is RunState.Running) return false
-        writeToSession(tab.session, text)
-        return true
-    }
-
-    /** 按 id 向标签写入原始字节（控制字符，如 Ctrl-C=0x03）。 */
-    override fun writeBytesToTab(id: String, vararg bytes: Int): Boolean {
-        val tab = tab(id) ?: return false
-        if (tab.runState !is RunState.Running) return false
-        val arr = ByteArray(bytes.size) { bytes[it].toByte() }
-        tab.session.write(arr, 0, arr.size)
-        return true
-    }
-
-    /** 向当前活动标签写入文本（额外按键行：方向键/Tab 等）。 */
-    fun writeToActive(text: String) {
-        activeTab?.let { writeToSession(it.session, text) }
-    }
-
-    /** 向当前活动标签写入原始字节（控制字符，如 Ctrl-C=0x03）。 */
-    fun writeBytesToActive(vararg bytes: Int) {
-        val tab = activeTab ?: return
-        val arr = ByteArray(bytes.size) { bytes[it].toByte() }
-        tab.session.write(arr, 0, arr.size)
     }
 
     /**
