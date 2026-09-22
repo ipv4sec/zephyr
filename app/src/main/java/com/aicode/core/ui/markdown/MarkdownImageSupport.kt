@@ -1,4 +1,4 @@
-package com.aicode.feature.agent.presentation.component
+package com.aicode.core.ui.markdown
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,6 +17,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.aicode.R
+import com.aicode.core.ui.ImageSource
+import com.aicode.core.ui.ImageViewerRequest
 import com.aicode.core.ui.LocalImageViewer
 import com.aicode.core.ui.MARKDOWN_MAX_EDGE
 import com.aicode.core.ui.decodeSampledBitmap
@@ -83,6 +85,17 @@ internal class MarkdownImageTransformer(
             null
         }
     }
+
+/**
+ * Markdown 内嵌图片的查看请求：link 就是容器视角的路径。
+ *
+ * 库把 alt 直接交给 Image 当 contentDescription，不经过 transformer，所以这里拿不到它，
+ * 退而取路径末段的文件名当标题。
+ */
+internal fun markdownViewerRequest(link: String): ImageViewerRequest = ImageViewerRequest(
+    sources = listOf(ImageSource.ContainerPath(link)),
+    title = link.trimEnd('/').substringAfterLast('/')
+)
 
     private fun isLocalPath(url: String): Boolean {
         val u = url.trim()

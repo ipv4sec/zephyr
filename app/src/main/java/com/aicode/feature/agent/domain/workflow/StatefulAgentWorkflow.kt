@@ -29,7 +29,7 @@ import com.aicode.feature.agent.domain.tool.ToolResult
 import com.aicode.feature.agent.domain.tool.ToolOutputStore
 import com.aicode.feature.agent.domain.tool.ToolStreamEvent
 import com.aicode.feature.agent.domain.tool.toTransportString
-import com.aicode.feature.agent.presentation.AgentAttachment
+import com.aicode.feature.agent.domain.AgentAttachment
 import com.aicode.feature.settings.data.remote.ModelMetadataService
 import com.aicode.feature.settings.data.repository.CompactionModelSettingsRepository
 import com.aicode.feature.settings.data.repository.DefaultModelSettingsRepository
@@ -156,7 +156,7 @@ class StatefulAgentWorkflow @Inject constructor(
         val raw: String,
         val isError: Boolean,
         /** 仅 sendFile 等展示型工具：随结果附带的文件卡片元数据，供 UI 渲染，不回放进模型上下文。 */
-        val attachments: List<com.aicode.feature.agent.presentation.AgentAttachment> = emptyList(),
+        val attachments: List<com.aicode.feature.agent.domain.AgentAttachment> = emptyList(),
         val images: List<com.aicode.feature.agent.domain.model.AgentImage> = emptyList()
     )
 
@@ -167,7 +167,7 @@ class StatefulAgentWorkflow @Inject constructor(
         val result: String,
         val isError: Boolean,
         /** 仅 sendFile 等展示型工具：随结果附带的文件卡片元数据，供 UI 渲染，不回放进模型上下文。 */
-        val attachments: List<com.aicode.feature.agent.presentation.AgentAttachment> = emptyList(),
+        val attachments: List<com.aicode.feature.agent.domain.AgentAttachment> = emptyList(),
         val images: List<com.aicode.feature.agent.domain.model.AgentImage> = emptyList()
     )
 

@@ -7,8 +7,8 @@ import com.aicode.feature.agent.domain.model.AgentMessage
 import com.aicode.feature.agent.domain.model.CONTEXT_COMPACTION_MARKER
 import com.aicode.feature.agent.domain.model.CONTEXT_SUMMARY_LEGACY_PREFIX
 import com.aicode.feature.agent.domain.tool.ToolCall
-import com.aicode.feature.agent.presentation.AgentAttachment
-import com.aicode.feature.agent.presentation.MessageRole
+import com.aicode.feature.agent.domain.AgentAttachment
+import com.aicode.feature.agent.domain.MessageRole
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json

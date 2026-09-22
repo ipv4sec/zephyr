@@ -21,7 +21,7 @@ private val Context.defaultModelDataStore by preferencesDataStore(
  * 持久化「新会话默认模型」（providerId + model 两字符串）。
  *
  * 用户在空会话中切换模型时，除绑定当前会话外还会写入此处；之后新建会话
- * 默认绑定该模型（见 AIAgentViewModel.createSession）。未设置时新建会话不绑定，
+ * 默认绑定该模型。未设置时新建会话不绑定，
  * 回退全局 active provider。DataStore 用法与 VisionModelSettingsRepository 一致。
  */
 @Singleton

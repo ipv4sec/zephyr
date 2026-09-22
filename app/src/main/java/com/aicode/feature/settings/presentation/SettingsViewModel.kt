@@ -303,7 +303,8 @@ class SettingsViewModel @Inject constructor(
     private val updateCheckService: UpdateCheckService,
     private val providerBalanceRunner: ProviderBalanceRunner,
     private val terminalSettingsRepository: TerminalSettingsRepository,
-    private val proxySettingsRepository: ProxySettingsRepository
+    private val proxySettingsRepository: ProxySettingsRepository,
+    private val terminalSessionManager: com.aicode.feature.terminal.domain.TerminalSessionManager
 ) : ViewModel() {
     private companion object {
         const val MAX_LOG_LINES = 1200
@@ -320,6 +321,14 @@ class SettingsViewModel @Inject constructor(
     /** 终端个性化配置。 */
     val terminalSettings: StateFlow<TerminalSettings> = terminalSettingsRepository.settingsFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, TerminalSettings())
+
+    /**
+     * 关闭全部终端标签：切换 / 重置容器前调用，防止会话继续读写即将被删除的 rootfs
+     * （原实现同时停掉 AI 会话，agent 引擎退役后仅剩终端需要处理）。
+     */
+    fun closeAllTerminalTabs() {
+        terminalSessionManager.tabs.value.map { it.id }.forEach { terminalSessionManager.closeTab(it) }
+    }
 
     fun setTerminalTheme(themeId: String) {
         viewModelScope.launch { terminalSettingsRepository.setThemeId(themeId) }

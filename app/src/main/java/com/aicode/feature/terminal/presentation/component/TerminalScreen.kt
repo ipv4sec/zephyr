@@ -80,6 +80,7 @@ import compose.icons.FeatherIcons
 import compose.icons.feathericons.ArrowLeft
 import compose.icons.feathericons.Plus
 import compose.icons.feathericons.Settings
+import compose.icons.feathericons.Sliders
 import compose.icons.feathericons.X
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
@@ -90,7 +91,11 @@ import kotlinx.coroutines.flow.first
 fun TerminalScreen(
     viewModel: TerminalViewModel,
     onNavigateBack: () -> Unit,
-    embedded: Boolean = false
+    embedded: Boolean = false,
+    /** 首页模式：顶栏不渲染返回键（没有可返回的页面）。 */
+    showBackButton: Boolean = true,
+    /** 跳全局设置页（provider / 容器 / 外观等）。顶栏「滑杆」图标。 */
+    onNavigateToSettings: () -> Unit = {}
 ) {
     val prepareState by viewModel.prepareState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -112,16 +117,22 @@ fun TerminalScreen(
                     titleContentColor = MaterialTheme.colorScheme.onBackground
                 ),
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            if (embedded) FeatherIcons.X else FeatherIcons.ArrowLeft,
-                            contentDescription = stringResource(
-                                if (embedded) R.string.common_close else R.string.common_back
+                    if (showBackButton) {
+                        IconButton(onClick = onNavigateBack) {
+                            Icon(
+                                if (embedded) FeatherIcons.X else FeatherIcons.ArrowLeft,
+                                contentDescription = stringResource(
+                                    if (embedded) R.string.common_close else R.string.common_back
+                                )
                             )
-                        )
+                        }
                     }
                 },
                 actions = {
+                    // 滑杆：跳全局设置页；齿轮：终端自身设置（配色 / 字体等）。
+                    IconButton(onClick = onNavigateToSettings) {
+                        Icon(FeatherIcons.Sliders, contentDescription = stringResource(R.string.settings_title))
+                    }
                     IconButton(onClick = { showSettingsSheet = true }) {
                         Icon(FeatherIcons.Settings, contentDescription = stringResource(R.string.terminal_settings_title))
                     }

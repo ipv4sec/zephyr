@@ -1,4 +1,4 @@
-package com.aicode.feature.agent.presentation
+package com.aicode.feature.agent.domain
 
 import androidx.compose.runtime.Immutable
 import com.aicode.feature.agent.domain.model.AgentImage

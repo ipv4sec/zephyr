@@ -71,8 +71,8 @@ import com.aicode.R
 import com.aicode.feature.agent.domain.mcp.McpServerEntry
 import com.aicode.feature.agent.domain.mcp.McpServerConfig
 import com.aicode.feature.agent.domain.mcp.McpServerStatus
-import com.aicode.feature.agent.presentation.component.MarkdownContent
-import com.aicode.feature.agent.presentation.component.MarkdownRenderCache
+import com.aicode.core.ui.markdown.MarkdownContent
+import com.aicode.core.ui.markdown.MarkdownRenderCache
 import com.aicode.feature.settings.data.repository.AppThemeMode
 import com.aicode.feature.settings.data.repository.BackgroundSettingsRepository
 import com.aicode.feature.settings.domain.model.AIProviderConfig
@@ -170,8 +170,7 @@ private fun SettingsSection.depth(): Int = when (this) {
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
-    onNavigateBack: () -> Unit,
-    onStopAllAndCloseTerminal: () -> Unit = {}
+    onNavigateBack: () -> Unit
 ) {
     val providers by viewModel.providers.collectAsStateWithLifecycle()
     val logLevel by viewModel.logLevel.collectAsStateWithLifecycle()
@@ -722,11 +721,11 @@ fun SettingsScreen(
                     onSaveCustom = { viewModel.saveCustomContainerProfile(it) },
                     onEditCustom = { viewModel.editCustomContainerProfile(it) },
                     onDeleteProfile = { viewModel.deleteContainerProfile(it) },
-                    onSwitchConfirmed = onStopAllAndCloseTerminal,
+                    onSwitchConfirmed = viewModel::closeAllTerminalTabs,
                     onResetProfile = { profile ->
-                        // 重置与切换容器同等破坏性：rootfs 整体删掉，AI 会话与终端标签必须全部停掉，
+                        // 重置与切换容器同等破坏性：rootfs 整体删掉，终端标签必须全部停掉，
                         // 否则它们会继续读写正在被删的目录。
-                        onStopAllAndCloseTerminal()
+                        viewModel.closeAllTerminalTabs()
                         viewModel.resetContainer(profile)
                     },
                     resetState = containerReset,

@@ -69,7 +69,6 @@
 
     <!-- SettingsScreen 通用 -->
     <string name="common_back">返回</string>
-    <string name="common_scroll_to_bottom">回到底部</string>
     <string name="common_prev">上一页</string>
     <string name="common_next">下一页</string>
     <string name="settings_add_provider">添加提供商</string>
@@ -113,14 +112,11 @@
     <string name="provider_test_resp_headers">响应头</string>
     <string name="provider_test_resp_body">响应体</string>
     <string name="provider_test_error_detail">错误堆栈</string>
-    <string name="provider_balance_test_success">执行成功，解析到 %1$d 项组件</string>
     <string name="provider_balance_test_failed">执行失败</string>
     <string name="provider_balance_no_scripts">~/.aicode/scripts 目录下暂无脚本</string>
     <string name="provider_balance_select_title">选择面板脚本</string>
     <string name="provider_balance_clear_script">不使用面板脚本 (清空)</string>
-    <string name="provider_balance_refresh">刷新面板</string>
     <string name="provider_balance_loading">正在加载面板...</string>
-    <string name="provider_balance_error">面板加载失败</string>
     <string name="provider_balance_raw_output">原始输出</string>
     <string name="provider_balance_interval_title">刷新周期</string>
     <string name="provider_balance_interval_manual">手动刷新</string>
@@ -136,10 +132,6 @@
     <string name="settings_screen_on_subtitle">App 在前台时不自动息屏</string>
     <string name="settings_agent_sound_title">Agent 完成通知</string>
     <string name="settings_agent_sound_subtitle">退到后台时 Agent 完成弹出通知</string>
-    <string name="agent_complete_notification_title">任务完成</string>
-    <string name="agent_complete_notification_body">点击返回查看</string>
-    <string name="agent_complete_notification_background_body">后台任务「%1$s」已完成</string>
-    <string name="agent_complete_notification_background_multi_body">%1$d 个后台任务已完成</string>
     <string name="notification_channel_terminal_service">终端服务</string>
     <string name="notification_channel_terminal_service_desc">后台终端任务通知</string>
     <string name="notification_channel_agent_complete">Agent 完成通知</string>
@@ -190,9 +182,7 @@
     <string name="common_workspace">工作区</string>
     <string name="common_tool">工具</string>
     <string name="common_collapse">折叠</string>
-    <string name="common_collapse_action">收起</string>
     <string name="common_reset">重置</string>
-    <string name="chat_new_session">新建会话</string>
     <string name="common_new_tab">新建标签</string>
     <string name="common_show">显示</string>
     <string name="common_local">本地</string>
@@ -210,7 +200,6 @@
     <string name="credential_auto_inject_prompt_title">自动注入 git 凭证？</string>
     <string name="credential_auto_inject_prompt_body">是否让 aicode 把 App 中保存的 git 凭据同步到该远程服务器？仅对当前工作区根目录下的仓库生效，不会改动服务器的全局 git 配置。</string>
     <string name="credential_auto_inject_enable">开启</string>
-    <string name="common_rename">重命名</string>
     <string name="common_hide">隐藏</string>
 
     <!-- Log -->
@@ -234,24 +223,6 @@
     <string name="sync_unknown_connection">未知连接</string>
 
     <!-- AI Chat Panel -->
-    <string name="chat_attachment_prefix">附件：</string>
-    <string name="chat_attachment_max">最多可同时发送 %1$s 个附件</string>
-    <string name="chat_attachment_uploaded">已上传 %1$s 个附件</string>
-    <string name="chat_attachment_uploaded_partial">已上传 %1$s 个附件，部分附件未加入</string>
-    <string name="chat_image_too_large">图片超过 %1$s，请压缩后重试</string>
-    <string name="chat_attachment_uploading">正在上传 %1$d 个文件…</string>
-    <string name="chat_uploaded_to">已上传到 %1$s</string>
-    <string name="chat_select_workspace_first">请先选择工作区</string>
-    <string name="chat_read_file_failed">无法读取所选文件</string>
-    <string name="chat_camera_file_failed">无法创建拍照临时文件</string>
-    <string name="chat_workspace_unavailable">工作区不可用</string>
-    <string name="chat_upload_failed">上传失败</string>
-    <string name="chat_unsupported_image_type">无法识别图片类型，仅支持 jpg/png/gif/webp</string>
-    <string name="chat_new_session_btn">新会话</string>
-    <string name="chat_open_sidebar">打开侧边栏</string>
-    <string name="chat_add_attachment">添加附件</string>
-    <string name="chat_take_photo">拍照</string>
-    <string name="chat_reasoning_effort">思考强度</string>
     <string name="chat_reasoning_effort_none">关闭</string>
     <string name="chat_reasoning_effort_minimal">极低</string>
     <string name="chat_reasoning_effort_low">低</string>
@@ -259,30 +230,8 @@
     <string name="chat_reasoning_effort_high">高</string>
     <string name="chat_reasoning_effort_xhigh">极高</string>
     <string name="chat_reasoning_effort_max">最高</string>
-    <string name="chat_open_file_missing">文件不存在或已被移动</string>
-    <string name="chat_open_file_unshareable">文件所在位置无法分享给其它应用</string>
-    <string name="chat_open_file_no_app">没有可打开该文件的应用</string>
-    <string name="chat_open_apk_permission">安装应用需要授权，请在跳转的设置中允许来自此来源的应用</string>
-    <string name="chat_no_model_selected">未选择模型</string>
-    <string name="chat_open_terminal">打开终端</string>
-    <string name="chat_file_link_hint">文件查看请前往终端</string>
-    <string name="chat_ssh_connected">SSH：已连接</string>
-    <string name="chat_ssh_connecting">SSH：连接中…</string>
-    <string name="chat_ssh_failed">SSH：连接失败</string>
-    <string name="chat_ssh_disconnected">SSH：未连接</string>
-    <string name="chat_connecting_remote">正在连接远程服务器…</string>
-    <string name="chat_remote_connect_failed">远程服务器连接失败，请检查设置</string>
-    <string name="chat_no_remote_connection">未连接远程服务器</string>
-    <string name="chat_placeholder">有什么可以帮你的？</string>
-    <string name="chat_input_hint">描述你的需求，我来帮你编写、修改或解释代码</string>
 
     <!-- Agent Status -->
-    <string name="agent_stopped_by_user">已被用户停止</string>
-    <string name="agent_tool_executing">%1$s 执行中…</string>
-    <string name="agent_stop_refusal">模型基于内容安全策略拒绝了本次回答。</string>
-    <string name="agent_stop_context_exceeded">本次输入超出模型上下文窗口，请先压缩上下文或新建会话。</string>    <string name="agent_context_no_compaction">当前上下文无需压缩（消息过少）</string>
-    <string name="agent_compaction_failed">压缩失败: %1$s</string>
-    <string name="agent_model_not_selected">未选择</string>
     <!-- About -->
     <string name="about_version">版本</string>
     <string name="about_github_repo">GitHub 仓库</string>
@@ -309,115 +258,20 @@
     <string name="about_no_changelog">暂无更新说明</string>
 
     <!-- Ask User Question -->
-    <string name="ask_confirm_title">AI 需要你的确认</string>
-    <string name="ask_supplement">补充</string>
-    <string name="ask_confirm">确认</string>
-    <string name="ask_custom_answer">输入自定义答案</string>
-    <string name="ask_input_hint">请输入…</string>
 
     <!-- Backup -->
 
     <!-- Backup ViewModel -->
 
     <!-- Chat Drawer -->
-    <string name="chat_history">历史记录</string>
-    <string name="chat_no_sessions_hint">暂无会话</string>
-    <string name="session_group_today">今天</string>
-    <string name="session_group_yesterday">昨天</string>
-    <string name="session_group_last_7_days">7天内</string>
-    <string name="session_group_last_30_days">30天内</string>
-    <string name="session_group_pinned">置顶</string>
-    <string name="session_group_month_format">yyyy年M月</string>
-    <string name="chat_settings">设置</string>
-    <string name="chat_pin_session">置顶</string>
-    <string name="chat_unpin_session">取消置顶</string>
-    <string name="chat_delete_session">删除会话</string>
-    <string name="chat_delete_session_confirm">确定删除「%1$s」？该会话的所有消息都将被清除，且无法恢复。</string>
 
     <!-- Subagent -->
-    <string name="subagent_tab_sessions">会话</string>
-    <string name="drawer_tab_files">文件</string>
-    <string name="drawer_expand_subagents">展开子代理</string>
-    <string name="drawer_collapse_subagents">收起子代理</string>
-    <string name="file_browser_up">上一级</string>
-    <string name="file_browser_empty">空目录</string>
-    <string name="file_browser_error">读取目录失败</string>
-    <string name="file_browser_refresh">刷新</string>
-    <string name="file_browser_expand">展开</string>
-    <string name="file_browser_collapse">折叠</string>
-    <string name="file_browser_new_file">新建文件</string>
-    <string name="file_browser_new_folder">新建文件夹</string>
-    <string name="file_browser_name_label">名称</string>
-    <string name="file_browser_delete_file_confirm">确定删除文件“%1$s”？</string>
-    <string name="file_browser_delete_folder_confirm">确定删除文件夹“%1$s”及其全部内容？</string>
-    <string name="file_browser_create_failed">创建失败，可能已存在同名项或无写入权限</string>
-    <string name="file_browser_rename_failed">重命名失败，可能已存在同名项</string>
-    <string name="file_browser_delete_failed">删除失败</string>
-    <string name="chat_rename_session">重命名会话</string>
-    <string name="chat_session_name">会话名</string>
 
     <!-- Chat Input Bar -->
-    <string name="chat_input_placeholder">输入消息与 AI 聊天…</string>
-    <string name="chat_queue_hint">AI 工作中，回车发送将自动排队</string>
-    <string name="chat_queue_title">待发送队列（%1$d）</string>
-    <string name="chat_queue_remove">移除排队消息</string>
-    <string name="chat_upload_file">上传文件</string>
-    <string name="chat_upload_image">上传图片</string>
-    <string name="chat_remove_attachment">移除附件</string>    <string name="chat_no_models_hint">暂无可用模型，请在「管理」中添加</string>
-    <string name="chat_stop">停止</string>
-    <string name="chat_send">发送</string>
-    <string name="chat_perm_single_use_desc">含命令替换/管道/重定向，无法记住，仅可单次放行</string>
-    <string name="chat_perm_always_tool_desc">「始终允许」将在本项目记住：该工具的全部调用</string>
-    <string name="chat_perm_always_prefix">「始终允许」将在本项目记住：</string>
-    <string name="chat_perm_deny">拒绝</string>
-    <string name="chat_perm_always_allow">始终允许</string>
-    <string name="chat_perm_session_label">会话「%1$s」</string>
-    <string name="chat_plan_completed">计划已完成</string>
-    <string name="chat_continue_feedback">继续反馈</string>
-    <string name="chat_approve_and_implement">批准并实施</string>
 
     <!-- Checkpoint & Rewind -->
-    <string name="checkpoint_rewind_title">检查点与撤销</string>
-    <string name="checkpoint_target_prompt">目标消息：%1$s</string>
-    <string name="checkpoint_restore_code_and_conversation">恢复代码与对话</string>
-    <string name="checkpoint_restore_code_and_conversation_desc">将代码与对话均回滚至此检查点之前</string>
-    <string name="checkpoint_restore_conversation">仅恢复对话</string>
-    <string name="checkpoint_restore_conversation_desc">保持当前代码，将对话截断回滚至此点</string>
-    <string name="checkpoint_restore_code">仅恢复代码</string>
-    <string name="checkpoint_restore_code_desc">恢复代码至此点之前的快照，保持对话历史</string>
 
     <!-- Chat Message Bubbles -->
-    <string name="chat_copied">已复制</string>
-    <string name="chat_copy">复制</string>
-    <string name="chat_task_duration">本轮总耗时 %1$s</string>
-    <string name="chat_cache_hit_rate">缓存命中率 %1$s</string>
-    <string name="chat_status_generating">正在生成</string>
-    <string name="chat_tool_running">工具执行中</string>
-    <string name="chat_tool_succeeded">工具执行成功</string>
-    <string name="chat_tool_failed">工具执行失败</string>
-    <string name="chat_context_usage">上下文已用 %1$d%%</string>
-    <string name="chat_bg_command_done">后台命令已完成</string>
-    <string name="chat_bg_commands_done">%1$d 个后台任务已完成</string>
-    <string name="chat_bg_commands_partial_failed">%1$d 个后台任务结束，%2$d 个失败</string>
-    <string name="chat_context_compressed">上下文已压缩</string>
-    <string name="chat_compaction_failed">上下文压缩失败</string>
-    <string name="chat_compressing_context">正在压缩上下文</string>
-    <string name="chat_retrying">正在重试 %1$s/%2$s</string>
-    <string name="chat_key_switched">已切换到第 %1$d/%2$d 个 Key</string>
-    <string name="chat_error_title">请求失败</string>
-    <string name="retry_error_rate_limit">速率限制</string>
-    <string name="retry_error_server_overloaded">服务器负载过高</string>
-    <string name="retry_error_server">服务端错误</string>
-    <string name="retry_error_network">网络连接断开</string>
-    <string name="retry_error_timeout">连接超时</string>
-    <string name="retry_error_connection_refused">连接被拒绝</string>
-    <string name="retry_error_dns_failed">DNS 解析失败</string>
-    <string name="retry_error_connection_reset">连接中断</string>
-    <string name="retry_error_ssl">SSL 握手失败</string>
-    <string name="retry_error_unknown">网络异常</string>
-    <string name="retry_error_with_code">%1$s (%2$d)</string>
-    <string name="chat_thinking_process">思考过程</string>
-    <string name="chat_expand_remaining">展开剩余 %1$s 行</string>
 
     <!-- Container Settings -->
     <string name="container_reset">重置</string>
@@ -509,10 +363,6 @@
     <string name="credential_save_and_retry">保存并重试</string>
 
     <!-- Diff Viewer -->
-    <string name="diff_no_changes">无差异</string>
-    <string name="diff_binary_file">二进制文件，不支持文本差异对比</string>
-    <string name="diff_file_too_large">文件过大，已跳过差异计算</string>
-    <string name="diff_file_too_large_desc">超过 2000 行或含超长行的文件不做行级 diff，以避免渲染与内存压力。</string>
 
     <!-- Git -->
 
@@ -708,7 +558,6 @@
     <string name="provider_model_capability_tools">工具调用</string>
     <string name="provider_model_capability_reasoning">推理能力</string>
     <string name="provider_filter_models_hint">输入模型名称筛选</string>
-    <string name="provider_fetch_failed">拉取失败：%1$s</string>
     <string name="provider_no_matching_models">没有匹配的模型</string>
     <string name="provider_please_wait">请稍候…</string>
     <string name="provider_test">测试</string>
@@ -793,7 +642,6 @@
     <string name="remote_tab_connections">连接配置</string>
     <string name="remote_tab_mounts">挂载目录</string>
     <string name="remote_tab_ftp">内置FTP</string>
-    <string name="remote_tab_sync">同步设置</string>
     <string name="remote_no_connections">暂无连接配置</string>
     <string name="remote_no_connections_desc">添加 SFTP / FTP / 本地通道</string>
     <string name="remote_no_workspaces">暂无挂载目录</string>
@@ -821,10 +669,8 @@
     <string name="ssh_host_key_changed_title">SSH 主机密钥已变化</string>
     <string name="ssh_host_key_trust">信任并连接</string>
     <string name="ssh_host_key_reject">拒绝</string>
-    <string name="ssh_host_key_settings_desc">已确认的主机指纹会用于阻止中间人攻击。服务器重装或密钥变化后，请先核实再重新确认。</string>
     <string name="ssh_host_key_empty">暂无已保存的主机指纹</string>
     <string name="ssh_host_key_fingerprint_value">指纹：%1$s</string>
-    <string name="ssh_host_key_remove">删除指纹</string>
     <string name="ssh_host_key_detail">已保存的服务器主机指纹：\n%1$s</string>
 
     <!-- Remote Sync -->
@@ -871,7 +717,6 @@
     <string name="terminal_font_builtin">JetBrains Mono</string>
     <string name="terminal_font_delete">删除该字体</string>
     <string name="terminal_font_import_failed">导入失败，请选择有效的 ttf / otf / ttc 字体文件</string>
-    <string name="terminal_preview_text">终端预览</string>
     <string name="terminal_theme_termius_dark">Termius Dark</string>
     <string name="terminal_theme_dracula">Dracula</string>
     <string name="terminal_theme_one_dark">One Dark</string>
@@ -879,13 +724,8 @@
     <string name="terminal_theme_github_dark">GitHub Dark</string>
 
     <!-- Todo Card -->
-    <string name="todo_completed">已完成</string>
-    <string name="todo_in_progress">进行中</string>
 
     <!-- Tool Message -->
-    <string name="tool_instruction">指令</string>
-    <string name="tool_result">结果</string>
-    <string name="tool_expand_remaining">展开剩余 %1$s 行</string>
 
     <!-- Vision Model -->
     <string name="vision_no_models">暂无可用模型。请在「AI 提供商」中添加并配置模型后再选识图模型。</string>
@@ -895,9 +735,6 @@
     <string name="title_no_models">暂无可用模型。请在「AI 提供商」中添加并配置模型后再选标题总结专用模型。</string>
 
     <!-- Web Search Result -->
-    <string name="web_search_title">网络搜索</string>
-    <string name="web_search_results_count">找到 %1$s 条结果</string>
-    <string name="web_search_warning">警告：%1$s</string>
 
     <!-- Workspace Picker -->
     <string name="workspace_select">选择工作区</string>
@@ -932,12 +769,6 @@
 
     <!-- Helper Strings -->
     <string name="container_channel_deleted">通道已删除</string>
-    <string name="chat_more_options">更多选项</string>
-    <string name="chat_action_edit">编辑消息</string>
-    <string name="chat_action_copy">复制文本</string>
-    <string name="chat_action_delete">删除消息</string>
-    <string name="chat_edit_dialog_title">编辑消息</string>
-    <string name="chat_edit_dialog_hint">请输入消息内容</string>
 
     <!-- 崩溃错误页 -->
     <string name="crash_title">应用遇到未知错误</string>
@@ -954,23 +785,15 @@
     <string name="crash_report_thread">线程：%1$s</string>
     <string name="crash_report_log">日志文件：%1$s</string>
     <string name="crash_report_screen">页面：%1$s</string>
-    <string name="crash_screen_chat">聊天</string>
     <string name="crash_screen_settings">设置</string>
     <string name="crash_screen_terminal">终端</string>
     <string name="crash_screen_unknown">未知</string>
 
     <!-- 余额面板（ProviderBalanceBar） -->
-    <string name="balance_fetching">正在获取余量…</string>
-    <string name="balance_fetch_failed_retry">获取失败，点击重试</string>
-    <string name="balance_tap_to_query">点击查询余量</string>
 
     <!-- 通用 -->
-    <string name="common_open_link_failed">无法打开链接</string>
-    <string name="common_copied_with_title">已复制: %1$s</string>
 
     <!-- 提供商编辑：余额脚本测试 -->
-    <string name="provider_balance_show_raw">查看原始输出</string>
-    <string name="provider_balance_hide_raw">隐藏原始输出</string>
     <string name="provider_balance_interval_minutes">%1$d 分钟</string>
     <string name="balance_exec_failed">执行失败</string>
     <string name="balance_query_failed">查询失败</string>
@@ -1022,19 +845,14 @@
     <string name="provider_multi_key_cooldown_off">不冷却</string>
     <string name="proxy_test_url_label">测试地址</string>
     <string name="proxy_test_url_placeholder">https://www.google.com</string>
-    <string name="proxy_server">代理服务器</string>
     <string name="proxy_host">服务器地址</string>
     <string name="proxy_host_placeholder">如 127.0.0.1</string>
     <string name="proxy_port">端口</string>
     <string name="proxy_port_placeholder">如 7890</string>
-    <string name="proxy_auth">认证（可选）</string>
     <string name="proxy_username">账号（可选）</string>
     <string name="proxy_password">密码（可选）</string>
     <string name="proxy_no_proxy">不走代理的地址</string>
     <string name="proxy_no_proxy_hint">逗号分隔；支持通配符 *、host:port、CIDR 网段</string>
 
     <!-- 提供商编辑：代理（可选） -->
-    <string name="provider_proxy_section">代理（可选）</string>
-    <string name="provider_proxy_enable">为该提供商单独配置代理</string>
-    <string name="provider_proxy_enable_desc">开启后该提供商的请求走专属代理；关闭则跟随全局代理</string>
 </resources>

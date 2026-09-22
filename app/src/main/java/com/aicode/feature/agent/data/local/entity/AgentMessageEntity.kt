@@ -3,11 +3,11 @@ package com.aicode.feature.agent.data.local.entity
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import com.aicode.feature.agent.presentation.AgentAttachment
-import com.aicode.feature.agent.presentation.BACKGROUND_NOTIFICATION_PREFIX
-import com.aicode.feature.agent.presentation.COMPACTION_FAILURE_TOOL_NAME
-import com.aicode.feature.agent.presentation.MessageRole
-import com.aicode.feature.agent.presentation.AgentUIMessage
+import com.aicode.feature.agent.domain.AgentAttachment
+import com.aicode.feature.agent.domain.BACKGROUND_NOTIFICATION_PREFIX
+import com.aicode.feature.agent.domain.COMPACTION_FAILURE_TOOL_NAME
+import com.aicode.feature.agent.domain.MessageRole
+import com.aicode.feature.agent.domain.AgentUIMessage
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 

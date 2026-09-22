@@ -69,7 +69,6 @@
 
     <!-- SettingsScreen common -->
     <string name="common_back">Back</string>
-    <string name="common_scroll_to_bottom">Back to bottom</string>
     <string name="common_prev">Previous</string>
     <string name="common_next">Next</string>
     <string name="settings_add_provider">Add provider</string>
@@ -113,14 +112,11 @@
     <string name="provider_test_resp_headers">Response Headers</string>
     <string name="provider_test_resp_body">Response Body</string>
     <string name="provider_test_error_detail">Error Stack</string>
-    <string name="provider_balance_test_success">Executed successfully, parsed %1$d components</string>
     <string name="provider_balance_test_failed">Execution Failed</string>
     <string name="provider_balance_no_scripts">No scripts found in ~/.aicode/scripts/</string>
     <string name="provider_balance_select_title">Select Dashboard Script</string>
     <string name="provider_balance_clear_script">None (Clear script)</string>
-    <string name="provider_balance_refresh">Refresh Dashboard</string>
     <string name="provider_balance_loading">Loading dashboard...</string>
-    <string name="provider_balance_error">Failed to load dashboard</string>
     <string name="provider_balance_raw_output">Raw Output</string>
     <string name="provider_balance_interval_title">Refresh Interval</string>
     <string name="provider_balance_interval_manual">Manual Refresh</string>
@@ -136,10 +132,6 @@
     <string name="settings_screen_on_subtitle">Screen stays awake while the app is in the foreground</string>
     <string name="settings_agent_sound_title">Agent completion notification</string>
     <string name="settings_agent_sound_subtitle">Pop a notification when agent finishes in background</string>
-    <string name="agent_complete_notification_title">Task complete</string>
-    <string name="agent_complete_notification_body">Tap to view</string>
-    <string name="agent_complete_notification_background_body">Background task "%1$s" finished</string>
-    <string name="agent_complete_notification_background_multi_body">%1$d background tasks finished</string>
     <string name="notification_channel_terminal_service">Terminal Services</string>
     <string name="notification_channel_terminal_service_desc">Notifications for background terminal tasks</string>
     <string name="notification_channel_agent_complete">Agent completion notifications</string>
@@ -191,8 +183,6 @@
     <string name="common_tool">Tool</string>
     <string name="common_collapse">Collapse</string>
     <string name="common_reset">Reset</string>
-    <string name="common_collapse_action">Collapse</string>
-    <string name="chat_new_session">New Session</string>
     <string name="common_new_tab">New Tab</string>
     <string name="common_show">Show</string>
     <string name="common_local">Local</string>
@@ -210,7 +200,6 @@
     <string name="credential_auto_inject_prompt_title">Auto-inject git credentials?</string>
     <string name="credential_auto_inject_prompt_body">Allow aicode to sync git credentials saved in the app to this remote server? It only applies to repositories under the current workspace root and will not modify the server\'s global git config.</string>
     <string name="credential_auto_inject_enable">Enable</string>
-    <string name="common_rename">Rename</string>
     <string name="common_hide">Hide</string>
 
     <!-- Log -->
@@ -234,24 +223,6 @@
     <string name="sync_unknown_connection">Unknown connection</string>
 
     <!-- AI Chat Panel -->
-    <string name="chat_attachment_prefix">Attachments:</string>
-    <string name="chat_attachment_max">Up to %1$s attachments at once</string>
-    <string name="chat_attachment_uploaded">%1$s attachments uploaded</string>
-    <string name="chat_attachment_uploaded_partial">%1$s attachments uploaded, some were not added</string>
-    <string name="chat_image_too_large">Image exceeds %1$s, please compress and retry</string>
-    <string name="chat_attachment_uploading">Uploading %1$d files…</string>
-    <string name="chat_uploaded_to">Uploaded to %1$s</string>
-    <string name="chat_select_workspace_first">Please select a workspace first</string>
-    <string name="chat_read_file_failed">Cannot read the selected file</string>
-    <string name="chat_camera_file_failed">Cannot create camera file</string>
-    <string name="chat_workspace_unavailable">Workspace unavailable</string>
-    <string name="chat_upload_failed">Upload failed</string>
-    <string name="chat_unsupported_image_type">Unrecognized image type, only jpg/png/gif/webp supported</string>
-    <string name="chat_new_session_btn">New Chat</string>
-    <string name="chat_open_sidebar">Open sidebar</string>
-    <string name="chat_add_attachment">Add attachment</string>
-    <string name="chat_take_photo">Take photo</string>
-    <string name="chat_reasoning_effort">Reasoning effort</string>
     <string name="chat_reasoning_effort_none">None</string>
     <string name="chat_reasoning_effort_minimal">Minimal</string>
     <string name="chat_reasoning_effort_low">Low</string>
@@ -259,30 +230,8 @@
     <string name="chat_reasoning_effort_high">High</string>
     <string name="chat_reasoning_effort_xhigh">Extra high</string>
     <string name="chat_reasoning_effort_max">Max</string>
-    <string name="chat_open_file_missing">File not found or has been moved</string>
-    <string name="chat_open_file_unshareable">This file\'s location cannot be shared with other apps</string>
-    <string name="chat_open_file_no_app">No app available to open this file</string>
-    <string name="chat_open_apk_permission">Installing apps requires permission. Allow installs from this source in the settings that just opened</string>
-    <string name="chat_no_model_selected">No model selected</string>
-    <string name="chat_open_terminal">Open terminal</string>
-    <string name="chat_file_link_hint">Open this file in the terminal</string>
-    <string name="chat_ssh_connected">SSH: Connected</string>
-    <string name="chat_ssh_connecting">SSH: Connecting…</string>
-    <string name="chat_ssh_failed">SSH: Connection failed</string>
-    <string name="chat_ssh_disconnected">SSH: Not connected</string>
-    <string name="chat_connecting_remote">Connecting to remote server…</string>
-    <string name="chat_remote_connect_failed">Remote server connection failed, please check settings</string>
-    <string name="chat_no_remote_connection">Not connected to remote server</string>
-    <string name="chat_placeholder">How can I help you?</string>
-    <string name="chat_input_hint">Describe what you need, and I\'ll help you write, modify, or explain code</string>
 
     <!-- Agent Status -->
-    <string name="agent_stopped_by_user">Stopped by user</string>
-    <string name="agent_tool_executing">%1$s running…</string>
-    <string name="agent_stop_refusal">The model declined to answer under its content safety policy.</string>
-    <string name="agent_stop_context_exceeded">This request exceeds the model\'s context window. Compact the context or start a new session.</string>    <string name="agent_context_no_compaction">No compaction needed (too few messages)</string>
-    <string name="agent_compaction_failed">Compaction failed: %1$s</string>
-    <string name="agent_model_not_selected">Not selected</string>
     <!-- About -->
     <string name="about_version">Version</string>
     <string name="about_github_repo">GitHub Repository</string>
@@ -309,115 +258,20 @@
     <string name="about_no_changelog">No changelog available</string>
 
     <!-- Ask User Question -->
-    <string name="ask_confirm_title">AI needs your confirmation</string>
-    <string name="ask_supplement">Supplement</string>
-    <string name="ask_confirm">Confirm</string>
-    <string name="ask_custom_answer">Enter a custom answer</string>
-    <string name="ask_input_hint">Please enter…</string>
 
     <!-- Backup -->
 
     <!-- Backup ViewModel -->
 
     <!-- Chat Drawer -->
-    <string name="chat_history">History</string>
-    <string name="chat_no_sessions_hint">No sessions yet</string>
-    <string name="session_group_today">Today</string>
-    <string name="session_group_yesterday">Yesterday</string>
-    <string name="session_group_last_7_days">Last 7 Days</string>
-    <string name="session_group_last_30_days">Last 30 Days</string>
-    <string name="session_group_pinned">Pinned</string>
-    <string name="session_group_month_format">MMMM yyyy</string>
-    <string name="chat_settings">Settings</string>
-    <string name="chat_pin_session">Pin to Top</string>
-    <string name="chat_unpin_session">Unpin</string>
-    <string name="chat_delete_session">Delete Session</string>
-    <string name="chat_delete_session_confirm">Delete "%1$s"? All messages in this session will be cleared and cannot be undone.</string>
-    <string name="chat_rename_session">Rename Session</string>
-    <string name="chat_session_name">Session name</string>
 
     <!-- Subagent -->
-    <string name="subagent_tab_sessions">Chats</string>
-    <string name="drawer_tab_files">Files</string>
-    <string name="drawer_expand_subagents">Expand subagents</string>
-    <string name="drawer_collapse_subagents">Collapse subagents</string>
-    <string name="file_browser_up">Up one level</string>
-    <string name="file_browser_empty">Empty folder</string>
-    <string name="file_browser_error">Failed to read folder</string>
-    <string name="file_browser_refresh">Refresh</string>
-    <string name="file_browser_expand">Expand</string>
-    <string name="file_browser_collapse">Collapse</string>
-    <string name="file_browser_new_file">New file</string>
-    <string name="file_browser_new_folder">New folder</string>
-    <string name="file_browser_name_label">Name</string>
-    <string name="file_browser_delete_file_confirm">Delete file "%1$s"?</string>
-    <string name="file_browser_delete_folder_confirm">Delete folder "%1$s" and all of its contents?</string>
-    <string name="file_browser_create_failed">Create failed: name may already exist or the folder is not writable</string>
-    <string name="file_browser_rename_failed">Rename failed: the name may already exist</string>
-    <string name="file_browser_delete_failed">Delete failed</string>
 
     <!-- Chat Input Bar -->
-    <string name="chat_input_placeholder">Type a message to chat with AI…</string>
-    <string name="chat_queue_hint">AI is busy, press enter to queue the message</string>
-    <string name="chat_queue_title">Queue (%1$d)</string>
-    <string name="chat_queue_remove">Remove from queue</string>
-    <string name="chat_upload_file">Upload File</string>
-    <string name="chat_upload_image">Upload Image</string>
-    <string name="chat_remove_attachment">Remove attachment</string>    <string name="chat_no_models_hint">No models available, add one in "Manage"</string>
-    <string name="chat_stop">Stop</string>
-    <string name="chat_send">Send</string>
-    <string name="chat_perm_single_use_desc">Contains command substitution/pipes/redirects, cannot be remembered, single-use only</string>
-    <string name="chat_perm_always_tool_desc">"Always allow" will remember all calls of this tool for this project</string>
-    <string name="chat_perm_always_prefix">"Always allow" will remember for this project:</string>
-    <string name="chat_perm_deny">Deny</string>
-    <string name="chat_perm_always_allow">Always Allow</string>
-    <string name="chat_perm_session_label">Session "%1$s"</string>
-    <string name="chat_plan_completed">Plan completed</string>
-    <string name="chat_continue_feedback">Continue feedback</string>
-    <string name="chat_approve_and_implement">Approve and implement</string>
 
     <!-- Checkpoint & Rewind -->
-    <string name="checkpoint_rewind_title">Checkpoint &amp; Rewind</string>
-    <string name="checkpoint_target_prompt">Target message: %1$s</string>
-    <string name="checkpoint_restore_code_and_conversation">Restore code and conversation</string>
-    <string name="checkpoint_restore_code_and_conversation_desc">Revert both code and conversation before this checkpoint</string>
-    <string name="checkpoint_restore_conversation">Restore conversation only</string>
-    <string name="checkpoint_restore_conversation_desc">Keep current code, truncate conversation to this point</string>
-    <string name="checkpoint_restore_code">Restore code only</string>
-    <string name="checkpoint_restore_code_desc">Revert code to snapshot before this point, keep conversation</string>
 
     <!-- Chat Message Bubbles -->
-    <string name="chat_copied">Copied</string>
-    <string name="chat_copy">Copy</string>
-    <string name="chat_task_duration">Total time %1$s</string>
-    <string name="chat_cache_hit_rate">Cache hit rate %1$s</string>
-    <string name="chat_status_generating">Generating</string>
-    <string name="chat_tool_running">Tool running</string>
-    <string name="chat_tool_succeeded">Tool succeeded</string>
-    <string name="chat_tool_failed">Tool failed</string>
-    <string name="chat_context_usage">Context %1$d%% used</string>
-    <string name="chat_bg_command_done">Background command completed</string>
-    <string name="chat_bg_commands_done">%1$d background tasks completed</string>
-    <string name="chat_bg_commands_partial_failed">%1$d background tasks finished, %2$d failed</string>
-    <string name="chat_context_compressed">Context compressed</string>
-    <string name="chat_compaction_failed">Context compaction failed</string>
-    <string name="chat_compressing_context">Compressing context</string>
-    <string name="chat_retrying">Retrying %1$s/%2$s</string>
-    <string name="chat_key_switched">Switched to key %1$d of %2$d</string>
-    <string name="chat_error_title">Request failed</string>
-    <string name="retry_error_rate_limit">Rate limit</string>
-    <string name="retry_error_server_overloaded">Server overloaded</string>
-    <string name="retry_error_server">Server error</string>
-    <string name="retry_error_network">Network disconnected</string>
-    <string name="retry_error_timeout">Connection timed out</string>
-    <string name="retry_error_connection_refused">Connection refused</string>
-    <string name="retry_error_dns_failed">DNS resolution failed</string>
-    <string name="retry_error_connection_reset">Connection interrupted</string>
-    <string name="retry_error_ssl">SSL handshake failed</string>
-    <string name="retry_error_unknown">Network error</string>
-    <string name="retry_error_with_code">%1$s (%2$d)</string>
-    <string name="chat_thinking_process">Thinking process</string>
-    <string name="chat_expand_remaining">Expand remaining %1$s lines</string>
 
     <!-- Container Settings -->
     <string name="container_reset">Reset</string>
@@ -509,10 +363,6 @@
     <string name="credential_save_and_retry">Save and Retry</string>
 
     <!-- Diff Viewer -->
-    <string name="diff_no_changes">No differences</string>
-    <string name="diff_binary_file">Binary file, text diff not supported</string>
-    <string name="diff_file_too_large">File too large, diff calculation skipped</string>
-    <string name="diff_file_too_large_desc">Files over 2000 lines or with extremely long lines are not diffed line-by-line, to avoid rendering and memory pressure.</string>
 
     <!-- Git -->
 
@@ -708,7 +558,6 @@
     <string name="provider_model_capability_tools">Tool Calling</string>
     <string name="provider_model_capability_reasoning">Reasoning</string>
     <string name="provider_filter_models_hint">Filter models by name</string>
-    <string name="provider_fetch_failed">Fetch failed: %1$s</string>
     <string name="provider_no_matching_models">No matching models</string>
     <string name="provider_please_wait">Please wait…</string>
     <string name="provider_test">Test</string>
@@ -793,7 +642,6 @@
     <string name="remote_tab_connections">Connections</string>
     <string name="remote_tab_mounts">Mounted Directories</string>
     <string name="remote_tab_ftp">Built-in FTP</string>
-    <string name="remote_tab_sync">Sync Settings</string>
     <string name="remote_no_connections">No connections yet</string>
     <string name="remote_no_connections_desc">Add an SFTP / FTP / local channel</string>
     <string name="remote_no_workspaces">No mounted directories yet</string>
@@ -821,10 +669,8 @@
     <string name="ssh_host_key_changed_title">SSH Host Key Changed</string>
     <string name="ssh_host_key_trust">Trust and connect</string>
     <string name="ssh_host_key_reject">Reject</string>
-    <string name="ssh_host_key_settings_desc">Confirmed host fingerprints help prevent man-in-the-middle attacks. Verify a server after reinstalling it or rotating its key before confirming again.</string>
     <string name="ssh_host_key_empty">No saved host fingerprints</string>
     <string name="ssh_host_key_fingerprint_value">Fingerprint: %1$s</string>
-    <string name="ssh_host_key_remove">Remove fingerprint</string>
     <string name="ssh_host_key_detail">Saved server host fingerprint:\n%1$s</string>
 
     <!-- Remote Sync -->
@@ -872,7 +718,6 @@
     <string name="terminal_font_builtin">JetBrains Mono</string>
     <string name="terminal_font_delete">Delete this font</string>
     <string name="terminal_font_import_failed">Import failed. Please pick a valid ttf / otf / ttc font file</string>
-    <string name="terminal_preview_text">Terminal Preview</string>
     <string name="terminal_theme_termius_dark">Termius Dark</string>
     <string name="terminal_theme_dracula">Dracula</string>
     <string name="terminal_theme_one_dark">One Dark</string>
@@ -880,13 +725,8 @@
     <string name="terminal_theme_github_dark">GitHub Dark</string>
 
     <!-- Todo Card -->
-    <string name="todo_completed">Completed</string>
-    <string name="todo_in_progress">In Progress</string>
 
     <!-- Tool Message -->
-    <string name="tool_instruction">Instruction</string>
-    <string name="tool_result">Result</string>
-    <string name="tool_expand_remaining">Expand remaining %1$s lines</string>
 
     <!-- Vision Model -->
     <string name="vision_no_models">No models available. Please add and configure a model in "AI Providers" before selecting a vision model.</string>
@@ -896,9 +736,6 @@
     <string name="title_no_models">No models available. Please add and configure a model in "AI Providers" before selecting a dedicated title model.</string>
 
     <!-- Web Search Result -->
-    <string name="web_search_title">Web Search</string>
-    <string name="web_search_results_count">%1$s results found</string>
-    <string name="web_search_warning">Warning: %1$s</string>
 
     <!-- Workspace Picker -->
     <string name="workspace_select">Select Workspace</string>
@@ -933,12 +770,6 @@
 
     <!-- Helper Strings -->
     <string name="container_channel_deleted">Channel deleted</string>
-    <string name="chat_more_options">More Options</string>
-    <string name="chat_action_edit">Edit Message</string>
-    <string name="chat_action_copy">Copy Text</string>
-    <string name="chat_action_delete">Delete Message</string>
-    <string name="chat_edit_dialog_title">Edit Message</string>
-    <string name="chat_edit_dialog_hint">Enter message content</string>
 
     <!-- Crash page -->
     <string name="crash_title">App encountered an unexpected error</string>
@@ -955,23 +786,15 @@
     <string name="crash_report_thread">Thread: %1$s</string>
     <string name="crash_report_log">Log files: %1$s</string>
     <string name="crash_report_screen">Screen: %1$s</string>
-    <string name="crash_screen_chat">Chat</string>
     <string name="crash_screen_settings">Settings</string>
     <string name="crash_screen_terminal">Terminal</string>
     <string name="crash_screen_unknown">Unknown</string>
 
     <!-- Provider balance bar -->
-    <string name="balance_fetching">Fetching balance…</string>
-    <string name="balance_fetch_failed_retry">Fetch failed, tap to retry</string>
-    <string name="balance_tap_to_query">Tap to check balance</string>
 
     <!-- Common -->
-    <string name="common_open_link_failed">Cannot open link</string>
-    <string name="common_copied_with_title">Copied: %1$s</string>
 
     <!-- Provider editor: balance script test -->
-    <string name="provider_balance_show_raw">View raw output</string>
-    <string name="provider_balance_hide_raw">Hide raw output</string>
     <string name="provider_balance_interval_minutes">%1$d min</string>
     <string name="balance_exec_failed">Execution failed</string>
     <string name="balance_query_failed">Query failed</string>
@@ -1023,19 +846,14 @@
     <string name="provider_multi_key_cooldown_off">None</string>
     <string name="proxy_test_url_label">Test URL</string>
     <string name="proxy_test_url_placeholder">https://www.google.com</string>
-    <string name="proxy_server">Proxy server</string>
     <string name="proxy_host">Server address</string>
     <string name="proxy_host_placeholder">e.g. 127.0.0.1</string>
     <string name="proxy_port">Port</string>
     <string name="proxy_port_placeholder">e.g. 7890</string>
-    <string name="proxy_auth">Authentication (optional)</string>
     <string name="proxy_username">Account (optional)</string>
     <string name="proxy_password">Password (optional)</string>
     <string name="proxy_no_proxy">No-proxy addresses</string>
     <string name="proxy_no_proxy_hint">Comma-separated; supports wildcards, host:port and CIDR ranges</string>
 
     <!-- Provider editor: proxy (optional) -->
-    <string name="provider_proxy_section">Proxy (optional)</string>
-    <string name="provider_proxy_enable">Configure a dedicated proxy for this provider</string>
-    <string name="provider_proxy_enable_desc">When enabled, requests to this provider use its own proxy; otherwise the global proxy applies</string>
 </resources>

@@ -1,4 +1,4 @@
-package com.aicode.feature.agent.domain.container
+package com.aicode.core.container
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

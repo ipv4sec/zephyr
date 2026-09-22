@@ -102,7 +102,7 @@ fun interface ImageViewer {
  * 默认是空实现：没挂 [ImageViewerHost] 的组合树里点图片静默无反应，不会崩。
  *
  * 与 `LocalMarkdownImageTransformer` 同一套路 —— 用 CompositionLocal 而不是一路加回调参数，
- * 否则 `AgentMessageItem` / `ChatInputBar` 这些中间层都要为了转发一个 lambda 改签名。
+ * 否则 Markdown 渲染等中间层都要为了转发一个 lambda 改签名。
  */
 val LocalImageViewer = staticCompositionLocalOf<ImageViewer> { ImageViewer { } }
 

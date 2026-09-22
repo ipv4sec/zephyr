@@ -45,10 +45,6 @@ export default defineConfig({
         {
           text: '核心工作流',
           items: [
-            { text: '聊天界面导览', link: '/guide/chat' },
-            { text: '三种模式（Build / Plan / Auto）', link: '/guide/modes' },
-            { text: '检查点与撤销', link: '/guide/checkpoint' },
-            { text: '文件浏览', link: '/guide/files' },
             { text: '平板与大屏适配', link: '/guide/tablet' }
           ]
         },
@@ -85,7 +81,6 @@ export default defineConfig({
             { text: '工具授权', link: '/guide/permissions' },
             { text: '软件权限', link: '/guide/app-permissions' },
             { text: '外观与语言', link: '/guide/appearance' },
-            { text: '常见错误提示', link: '/guide/error-codes' },
             { text: '日志与故障排查', link: '/guide/logs' },
             { text: '关于与更新', link: '/guide/about' }
           ]

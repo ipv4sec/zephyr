@@ -5,7 +5,7 @@ import com.aicode.feature.agent.data.local.dao.AgentMessageDao
 import com.aicode.feature.agent.data.local.dao.ChatSessionDao
 import com.aicode.feature.agent.data.local.entity.ChatSessionEntity
 import com.aicode.feature.agent.domain.model.ReasoningEffort
-import com.aicode.feature.agent.presentation.MessageRole
+import com.aicode.feature.agent.domain.MessageRole
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton

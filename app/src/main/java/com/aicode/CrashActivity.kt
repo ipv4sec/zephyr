@@ -126,9 +126,8 @@ class CrashActivity : ComponentActivity() {
     }
 
     private fun screenName(route: String?): String = when (route) {
-        "chat" -> getString(R.string.crash_screen_chat)
-        "settings" -> getString(R.string.crash_screen_settings)
         "terminal" -> getString(R.string.crash_screen_terminal)
+        "settings" -> getString(R.string.crash_screen_settings)
         null -> getString(R.string.crash_screen_unknown)
         else -> route
     }

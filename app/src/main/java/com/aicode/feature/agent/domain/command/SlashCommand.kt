@@ -29,7 +29,7 @@ interface SlashCommandHandler {
 
 /**
  * 命令执行上下文：只暴露命令需要的最小能力，避免命令直接持有 ViewModel。
- * 由 AIAgentViewModel 实现，新增命令时在此接口补方法并在 ViewModel 实现。
+ * 引擎界面层已删，此接口暂无实现方，随引擎退役一并移除。
  */
 interface SlashCommandContext {
     fun showSessionStatus()
