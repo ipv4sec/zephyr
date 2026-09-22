@@ -3,29 +3,22 @@ import { defineConfig } from 'vitepress'
 export default defineConfig({
   srcDir: './docs',
   lang: 'zh-Hans',
-  title: 'AiCode',
-  titleTemplate: ':title | AiCode - 手机端 AI 编程工具与终端',
-  description: 'AiCode 是一款开源的 Android 端 AI 编程与移动工作站工具。内置 Linux 容器与终端环境，AI Agent 可自主读写文件、执行 Shell 命令与运行构建，深度集成 MCP 协议与 Git 版本控制。',
+  title: '轻语',
+  titleTemplate: ':title | 轻语 Zephyr - 手机端 Linux 终端与容器',
+  description: '轻语（Zephyr）是一款轻量化的 Android 端移动工作站。内置 Linux 容器与终端环境，CLI AI agent（claude / codex / opencode 等）在容器内运行，随时随地开启移动开发。',
   cleanUrls: true,
   lastUpdated: true,
-  sitemap: {
-    hostname: 'https://aicode.murk.top'
-  },
   head: [
     ['link', { rel: 'icon', href: '/logo.png', type: 'image/png' }],
-    ['meta', { name: 'theme-color', content: '#3c8772' }],
-    ['meta', { name: 'keywords', content: 'AiCode, Android AI 编程, 手机编程, 移动端开发, Linux 终端, PRoot, Termux, AI Agent, MCP 协议, 手机代码编辑器, Git 客户端, 移动工作站, 手机跑终端' }],
-    ['meta', { name: 'author', content: 'AiCode Team' }],
+    ['meta', { name: 'theme-color', content: '#F96332' }],
+    ['meta', { name: 'keywords', content: '轻语, Zephyr, Android 终端, 手机编程, 移动端开发, Linux 终端, PRoot, Termux, 手机跑终端, 移动工作站' }],
     ['meta', { property: 'og:type', content: 'website' }],
-    ['meta', { property: 'og:site_name', content: 'AiCode' }],
-    ['meta', { property: 'og:title', content: 'AiCode - 手机端 AI 编程工具与内置 Linux 终端' }],
-    ['meta', { property: 'og:description', content: 'Android 端全功能 AI 编程工具：内置 Linux 容器与终端、AI Agent 自动修改代码与执行命令、MCP 工具扩展与 Git 版本管理。' }],
-    ['meta', { property: 'og:image', content: 'https://aicode.murk.top/logo.png' }],
-    ['meta', { property: 'og:url', content: 'https://aicode.murk.top/' }],
-    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
-    ['meta', { name: 'twitter:title', content: 'AiCode - 手机端 AI 编程工具与内置 Linux 终端' }],
-    ['meta', { name: 'twitter:description', content: 'Android 端全功能 AI 编程工具：内置 Linux 容器与终端、AI Agent 自动修改代码与执行命令、MCP 工具扩展与 Git 版本管理。' }],
-    ['meta', { name: 'twitter:image', content: 'https://aicode.murk.top/logo.png' }]
+    ['meta', { property: 'og:site_name', content: '轻语' }],
+    ['meta', { property: 'og:title', content: '轻语 Zephyr - 手机端 Linux 终端与容器' }],
+    ['meta', { property: 'og:description', content: 'Android 端本地终端与 Linux 容器，CLI AI agent 在容器内运行。' }],
+    ['meta', { name: 'twitter:card', content: 'summary' }],
+    ['meta', { name: 'twitter:title', content: '轻语 Zephyr - 手机端 Linux 终端与容器' }],
+    ['meta', { name: 'twitter:description', content: 'Android 端本地终端与 Linux 容器，CLI AI agent 在容器内运行。' }]
   ],
   themeConfig: {
     nav: [
@@ -92,7 +85,7 @@ export default defineConfig({
     },
     footer: {
       message: '基于 GPL-3.0 协议开源',
-      copyright: 'Copyright © 2025-至今 AiCode'
+      copyright: 'Copyright © 2025-至今 轻语'
     }
   }
 })
