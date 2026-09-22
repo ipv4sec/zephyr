@@ -264,8 +264,8 @@
     <string name="chat_open_file_no_app">No app available to open this file</string>
     <string name="chat_open_apk_permission">Installing apps requires permission. Allow installs from this source in the settings that just opened</string>
     <string name="chat_no_model_selected">No model selected</string>
-    <string name="chat_open_git">Open version control</string>
     <string name="chat_open_terminal">Open terminal</string>
+    <string name="chat_file_link_hint">Open this file in the terminal</string>
     <string name="chat_ssh_connected">SSH: Connected</string>
     <string name="chat_ssh_connecting">SSH: Connecting…</string>
     <string name="chat_ssh_failed">SSH: Connection failed</string>
@@ -355,30 +355,6 @@
     <string name="file_browser_create_failed">Create failed: name may already exist or the folder is not writable</string>
     <string name="file_browser_rename_failed">Rename failed: the name may already exist</string>
     <string name="file_browser_delete_failed">Delete failed</string>
-    <string name="editor_undo">Undo</string>
-    <string name="editor_redo">Redo</string>
-    <string name="editor_save_success">Saved</string>
-    <string name="editor_save_failed">Save failed</string>
-    <string name="editor_unsaved_title">Unsaved changes</string>
-    <string name="editor_unsaved_message">This file has unsaved changes. Save them?</string>
-    <string name="editor_discard">Discard</string>
-    <string name="editor_save_and_exit">Save and exit</string>
-    <string name="editor_dont_save">Don\'t save</string>
-    <string name="editor_md_preview">Preview Markdown</string>
-    <string name="editor_md_show_source">Show source</string>
-    <string name="editor_indent">Indent</string>
-    <string name="editor_cursor_left">Move cursor left</string>
-    <string name="editor_cursor_right">Move cursor right</string>
-    <string name="editor_settings">Editor settings</string>
-    <string name="editor_font_size">Font size</string>
-    <string name="editor_word_wrap">Word wrap</string>
-    <string name="editor_show_indent_guide">Show indent guides</string>
-    <string name="editor_show_wrap_arrow">Show word-wrap arrows</string>
-    <string name="editor_show_whitespace">Show whitespace</string>
-    <string name="editor_font_size_value">%1$d sp</string>
-    <string name="editor_file_too_large">File too large (%1$d MB) to open</string>
-    <string name="editor_load_failed">Failed to open file</string>
-    <string name="editor_binary_unsupported">Binary file, opening not supported</string>
 
     <!-- Chat Input Bar -->
     <string name="chat_input_placeholder">Type a message to chat with AI…</string>
@@ -520,10 +496,11 @@
     <string name="credential_toast_saved">Credential saved</string>
     <string name="credential_toast_save_failed">Save failed: %1$s</string>
     <string name="credential_toast_deleted">Credential deleted</string>
-    <string name="credential_toast_identity_saved">Identity and repository URL saved</string>
 
     <!-- Credential List -->
     <string name="credential_empty_hint">No credentials yet, tap + to add</string>
+    <string name="credential_page_title">Credentials</string>
+    <string name="credential_count">Credentials (%1$d)</string>
 
     <!-- Credential Prompt -->
     <string name="credential_prompt_title">Login credentials needed for %1$s</string>
@@ -538,130 +515,10 @@
     <string name="diff_file_too_large_desc">Files over 2000 lines or with extremely long lines are not diffed line-by-line, to avoid rendering and memory pressure.</string>
 
     <!-- Git -->
-    <string name="git_credentials_and_identity">Credentials &amp; Identity</string>
-    <string name="git_title">Git</string>
-    <string name="git_refresh">Refresh</string>
-    <string name="git_tab_status">Status</string>
-    <string name="git_tab_branches">Branches</string>
-    <string name="git_tab_commits">Commits</string>
-    <string name="git_computing_diff">Computing diff...</string>
-    <string name="git_status_clean">Working tree clean, no changes</string>
-    <string name="git_commit_needs_identity">No commit identity configured. Set your name and email in “Credentials &amp; Identity”.</string>
-    <string name="git_staged_count">Staged (%1$s)</string>
-    <string name="git_unstage">Unstage</string>
-    <string name="git_modified_count">Modified (%1$s)</string>
-    <string name="git_stage">Stage</string>
-    <string name="git_untracked_count">Untracked (%1$s)</string>
-    <string name="git_clean">Working tree clean</string>
-    <string name="git_has_changes">Working tree has changes</string>
-    <string name="git_no_branch">(no branch)</string>
-    <string name="git_staged_label">Staged</string>
-    <string name="git_modified_label">Modified</string>
-    <string name="git_untracked_label">Untracked</string>
-    <string name="git_commit_changes">Commit Changes</string>
-    <string name="git_no_identity">No identity configured, cannot commit. Please fill in user.name / user.email in the "Credentials" page.</string>
-    <string name="git_stage_all">Stage All</string>
-    <string name="git_pull">Pull</string>
-    <string name="git_push">Push</string>
-    <string name="git_loading_branches">Loading branch list…</string>
-    <string name="git_no_branches">No branches</string>
-    <string name="git_no_checked_out_branch">No branch checked out</string>
-    <string name="git_switch_branch">Switch Branch</string>
-    <string name="git_detached_head_warning">Switching to tag %1$s will enter detached HEAD state — not on any branch, new commits won\'t belong to any branch. Continue?</string>
-    <string name="git_create_tracking_branch">Create a local tracking branch from remote branch %1$s and switch?</string>
-    <string name="git_switch_confirm">Switch to %1$s?</string>
-    <string name="git_new_branch">New Branch</string>
-    <string name="git_branch_name">Branch name</string>
-    <string name="git_base_branch">Base branch</string>
-    <string name="git_create_and_switch">Create and Switch</string>
-    <string name="git_delete_remote_branch">Delete Remote Branch</string>
-    <string name="git_delete_branch">Delete Branch</string>
-    <string name="git_delete_remote_branch_confirm">Delete remote branch %1$s? This action cannot be undone.</string>
-    <string name="git_delete_local_branch_confirm">Delete local branch %1$s?</string>
-    <string name="git_rename_branch">Rename Branch</string>
-    <string name="git_rename_to">Rename %1$s to:</string>
-    <string name="git_new_branch_name">New branch name</string>    <string name="git_create_tag_desc">Create lightweight tag from current HEAD (%1$s)</string>
-    <string name="git_tag_name">Tag name</string>
-    <string name="git_delete_tag">Delete Tag</string>
-    <string name="git_delete_tag_confirm">Delete local tag %1$s?</string>
-    <string name="git_checked_out">Checked out</string>
-    <string name="git_current_branch">Current branch</string>
-    <string name="git_remote">Remote</string>
-    <string name="git_tags">Tags</string>
-    <string name="git_new">New</string>
-    <string name="git_no_commits">No commits yet</string>
-    <string name="git_commit_count">Commits (%1$s)</string>
-    <string name="git_credentials_count">Credentials (%1$d)</string>
-    <string name="git_load_more_commits">Pull up to load more commits</string>
-    <string name="git_no_more_commits">No more commits</string>
-    <string name="git_latest_commit">Latest commit</string>
-    <string name="git_recent_commit">Recent commit</string>
-    <string name="git_expanded">Expanded</string>
-    <string name="git_latest_date">Latest date</string>
-    <string name="git_files_changed">%1$s files changed</string>
-    <string name="git_no_files_changed">No files changed in this commit</string>
-    <string name="git_loading_files">Loading changed files...</string>
-    <string name="git_not_a_repo">Current workspace is not a Git repository</string>
-    <string name="git_init_desc">Initialization will create .git here, after which you can stage, commit, and link remotes.</string>
-    <string name="git_init_repo">Initialize Git Repository</string>
-    <string name="git_commit_dialog_title">Commit Changes</string>
-    <string name="git_commit_message">Commit message</string>
-    <string name="git_tracking_branch">Tracking %1$s</string>
-    <string name="git_no_upstream">No upstream set</string>
-    <string name="git_detached_head_label">detached HEAD: not on any branch</string>
-    <string name="git_ahead_count">%1$s to push</string>
-    <string name="git_behind_count">%1$s to pull</string>
-    <string name="git_copy_short_hash">Copy short hash</string>
-    <string name="git_copy_full_hash">Copy full hash</string>
-    <string name="git_branch_synced">Synced</string>
-    <string name="git_merge_commit">Merge commit</string>
-    <string name="git_unstage_all_confirm">All files will be unstaged, but their contents will not be deleted. Continue?</string>
-    <string name="git_pull_dirty_confirm">The working tree has uncommitted changes. Pulling may cause conflicts. Commit or stage them first if possible. Continue pulling?</string>
-    <string name="git_pull_continue">Continue Pull</string>
 
     <!-- Git Toast Messages -->
-    <string name="git_toast_load_branches_failed">Failed to load branches: %1$s</string>
-    <string name="git_toast_refresh_failed">Refresh failed: %1$s</string>
-    <string name="git_toast_action_refresh_failed">%1$s (refresh failed)</string>
-    <string name="git_toast_no_remote_pull">No remote repository configured, cannot pull</string>
-    <string name="git_toast_no_remote_push">No remote repository configured, cannot push</string>
-    <string name="git_toast_load_more_failed">Failed to load more: %1$s</string>
-    <string name="git_toast_action_success">%1$s successful</string>
-    <string name="git_toast_action_failed">%1$s failed: %2$s</string>
-    <string name="git_toast_checkout_success">Switched to %1$s</string>
-    <string name="git_toast_checkout_failed">Switch failed: %1$s</string>
-    <string name="git_toast_diff_failed">Failed to load diff</string>
-    <string name="git_toast_path_copied">Path copied</string>
-    <string name="git_action_stage_all">Stage all</string>
-    <string name="git_action_unstage_all">Unstage all</string>
-    <string name="git_action_commit">Commit</string>
-    <string name="git_action_init">Initialize</string>
-    <string name="git_action_create_branch">Create branch</string>
-    <string name="git_action_delete_branch">Delete branch</string>
-    <string name="git_action_delete_remote_branch">Delete remote branch</string>
-    <string name="git_action_rename_branch">Rename branch</string>
-    <string name="git_action_create_tag">Create tag</string>
-    <string name="git_action_delete_tag">Delete tag</string>
-    <string name="git_action_view_diff">View diff</string>
-    <string name="git_action_revert">Revert changes</string>
-    <string name="git_action_restore_file">Restore file</string>
-    <string name="git_action_revert_all">Revert all</string>
-    <string name="git_action_delete_file">Delete file</string>
-    <string name="git_action_delete_dir">Delete folder</string>
-    <string name="git_action_copy_path">Copy path</string>
-    <string name="git_revert_confirm_worktree">Restore %1$s to its last staged or committed content? Unstaged changes will be lost and cannot be recovered.</string>
-    <string name="git_revert_confirm_head">Restore %1$s to its last committed content? Both staged and unstaged changes to this file will be lost and cannot be recovered.</string>
-    <string name="git_restore_file_confirm">Restore the deleted %1$s? The file will be brought back from the last commit.</string>
-    <string name="git_revert_all_confirm">Discard all unstaged changes (%1$d files) and restore them to the last staged or committed content? Staged content is unaffected, but discarded changes cannot be recovered.</string>
-    <string name="git_delete_untracked_confirm">Delete %1$s? It has never been committed, so Git cannot recover it after deletion.</string>
 
     <!-- Git Identity -->
-    <string name="git_tab_identity">Identity</string>
-    <string name="git_tab_credentials">Credentials</string>
-    <string name="git_identity_title">Commit Identity</string>
-    <string name="git_identity_desc">Used as author for every commit. Applies globally in the container, shared across all workspaces.</string>
-    <string name="git_repo_url_title">Repository URL</string>
-    <string name="git_remote_url">remote.origin.url</string>
     <!-- Main Activity -->
 
     <!-- MCP Editor -->
@@ -1101,7 +958,6 @@
     <string name="crash_screen_chat">Chat</string>
     <string name="crash_screen_settings">Settings</string>
     <string name="crash_screen_terminal">Terminal</string>
-    <string name="crash_screen_git">Git</string>
     <string name="crash_screen_unknown">Unknown</string>
 
     <!-- Provider balance bar -->
@@ -1124,7 +980,6 @@
     <string name="token_stats_hour_suffix">h</string>
 
     <!-- Git -->
-    <string name="git_create_tag_title">New Tag</string>
 
     <!-- Remote server delete confirmation -->
     <string name="remote_delete_connection_confirm">Delete connection “%1$s”? Sync configurations using it will become unavailable.</string>

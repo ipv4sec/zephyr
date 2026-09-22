@@ -116,7 +116,6 @@ fun ChatDrawerContent(
     browseState: FileBrowseState,
     expandedPaths: Set<String>,
     onToggleExpand: (String) -> Unit,
-    onOpenFile: (String) -> Unit,
     onRefreshBrowse: () -> Unit,
     onCreateFile: (String, String) -> Unit,
     onCreateFolder: (String, String) -> Unit,
@@ -180,7 +179,6 @@ fun ChatDrawerContent(
                     state = browseState,
                     expandedPaths = expandedPaths,
                     onToggleExpand = onToggleExpand,
-                    onOpenFile = onOpenFile,
                     onRefresh = onRefreshBrowse,
                     onCreateFile = onCreateFile,
                     onCreateFolder = onCreateFolder,
@@ -419,7 +417,6 @@ private fun FileBrowserTab(
     state: FileBrowseState,
     expandedPaths: Set<String>,
     onToggleExpand: (String) -> Unit,
-    onOpenFile: (String) -> Unit,
     onRefresh: () -> Unit,
     onCreateFile: (String, String) -> Unit,
     onCreateFolder: (String, String) -> Unit,
@@ -488,8 +485,8 @@ private fun FileBrowserTab(
                                 node = node,
                                 rowWidth = rowWidth,
                                 onClick = {
+                                    // 目录点击展开/收起；文件点击无动作（编辑器已退役，长按菜单仍可重命名/删除）
                                     if (node.entry.isDirectory) onToggleExpand(node.path)
-                                    else onOpenFile(node.path)
                                 },
                                 onLongClick = { menuNode = node }
                             )

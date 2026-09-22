@@ -37,7 +37,6 @@ import com.aicode.core.theme.Spacing
 import com.aicode.feature.agent.domain.model.AgentMode
 import com.aicode.feature.settings.presentation.component.ModelLogoIcon
 import compose.icons.FeatherIcons
-import compose.icons.feathericons.GitBranch
 import compose.icons.feathericons.Menu
 import compose.icons.feathericons.Plus
 import compose.icons.feathericons.Terminal
@@ -51,13 +50,11 @@ internal fun ChatHeader(
     onOpenDrawer: () -> Unit,
     onNewChat: () -> Unit,
     onNavigateToTerminal: () -> Unit,
-    onNavigateToGit: () -> Unit,
     currentMode: AgentMode,
     onToggleMode: (AgentMode) -> Unit,
     connectionState: com.aicode.core.container.ConnectionState? = null,
     showMenuButton: Boolean = true,
-    terminalActive: Boolean = false,
-    gitActive: Boolean = false
+    terminalActive: Boolean = false
 ) {
     Surface(
         color = MaterialTheme.colorScheme.background
@@ -114,12 +111,6 @@ internal fun ChatHeader(
                         contentDescription = stringResource(R.string.chat_new_session),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                WorkbenchIconButton(
-                    icon = FeatherIcons.GitBranch,
-                    contentDescription = stringResource(R.string.chat_open_git),
-                    active = gitActive,
-                    onClick = onNavigateToGit
-                )
                 WorkbenchIconButton(
                     icon = FeatherIcons.Terminal,
                     contentDescription = stringResource(R.string.chat_open_terminal),

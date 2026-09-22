@@ -9,7 +9,6 @@ import com.aicode.core.container.RemoteSshConnection
 import com.aicode.feature.credentials.data.CredentialInjectSettingsRepository
 import com.aicode.feature.credentials.domain.model.GitCredential
 import com.aicode.feature.credentials.domain.repository.CredentialRepository
-import com.aicode.feature.git.domain.GitRepository
 import com.aicode.feature.workspace.data.repository.WorkspaceRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -24,16 +23,14 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * 凭据页 UI 编排：凭据 CRUD + 提交署名(user.name/email) 配置。
+ * 凭据页 UI 编排：凭据 CRUD + 远程自动注入开关。
  *
- * 提交署名读写走 `git config`（[GitRepository.setUserIdentity] / [getUserName] / [getUserEmail]）：
- * **优先项目级**（当前工作区 ~/workspace/.git/config），无则退全局（持久挂载 /root/.aicode/.gitconfig）。
- * UI 与终端敲 `git config user.name` 读到的是同一份署名——优先项目级、无则退全局，无两套源头竞争。
+ * 原有的 git 提交署名（user.name/email）配置页随 git 模块退役一并移除——
+ * CLI agent 时代直接在终端 `git config` 即可，不再需要 GUI 包装。
  */
 @HiltViewModel
 class CredentialViewModel @Inject constructor(
     private val credentialRepository: CredentialRepository,
-    private val gitRepository: GitRepository,
     private val injectSettings: CredentialInjectSettingsRepository,
     private val remoteSshConnection: RemoteSshConnection,
     private val workspaceRepository: WorkspaceRepository,
@@ -44,14 +41,6 @@ class CredentialViewModel @Inject constructor(
 
     data class UiState(
         val credentials: List<GitCredential> = emptyList(),
-        /** 容器 git config 当前 user.name，作编辑框初值。 */
-        val userName: String = "",
-        /** 容器 git config 当前 user.email，作编辑框初值。 */
-        val userEmail: String = "",
-        /** 容器 `git config --global` 实际 user.name，回显「git 实际值」（与 userName 同源）。 */
-        val globalUserName: String = "",
-        /** 容器 git config 当前 remote.origin.url，作仓库地址编辑框初值。 */
-        val repoUrl: String = "",
         /** 远程模式下「自动注入凭证到远程服务器」开关状态（按服务器独立记忆）。 */
         val autoInjectEnabled: Boolean = false,
         /** 远程模式下该服务器是否首次进入（未询问过），UI 据此弹确认框。 */
@@ -61,13 +50,9 @@ class CredentialViewModel @Inject constructor(
         val toast: String? = null
     )
 
-    // 非反应式来源的状态：git config 读出的署名、仓库地址、注入开关、toast。credentials 走文件仓储 Flow。
+    // 非反应式来源的状态：注入开关、toast。credentials 走文件仓储 Flow。
     private val _extra = MutableStateFlow(Extra())
     private data class Extra(
-        val userName: String = "",
-        val userEmail: String = "",
-        val globalUserName: String = "",
-        val repoUrl: String = "",
         val autoInjectEnabled: Boolean = false,
         val showAutoInjectPrompt: Boolean = false,
         val isRemote: Boolean = false,
@@ -77,10 +62,6 @@ class CredentialViewModel @Inject constructor(
     val state: StateFlow<UiState> = combine(credentialRepository.getAll(), _extra) { creds, extra ->
         UiState(
             credentials = creds,
-            userName = extra.userName,
-            userEmail = extra.userEmail,
-            globalUserName = extra.globalUserName,
-            repoUrl = extra.repoUrl,
             autoInjectEnabled = extra.autoInjectEnabled,
             showAutoInjectPrompt = extra.showAutoInjectPrompt,
             isRemote = extra.isRemote,
@@ -89,24 +70,7 @@ class CredentialViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.Eagerly, UiState())
 
     init {
-        refreshIdentity()
         refreshAutoInjectState()
-    }
-
-    /** 从容器 git config 读取当前署名与仓库地址刷新 UI（编辑框初值 + 实际值回显）。可重入，进凭据页时调一次兜住终端改动。 */
-    fun refreshIdentity() {
-        viewModelScope.launch {
-            runCatching {
-                _extra.update {
-                    it.copy(
-                        userName = gitRepository.getUserName(),
-                        userEmail = gitRepository.getUserEmail(),
-                        globalUserName = gitRepository.getUserName(),
-                        repoUrl = gitRepository.getRepoUrl()
-                    )
-                }
-            }.onFailure { FileLogger.w(TAG, "读取 git 全局署名失败: ${it.message}") }
-        }
     }
 
     fun saveCredential(credential: GitCredential) {
@@ -188,21 +152,6 @@ class CredentialViewModel @Inject constructor(
     private suspend fun syncInjectionIfEnabled() {
         val key = currentServerKey() ?: return
         if (injectSettings.isAutoInjectEnabled(key)) applyInjection(key, true)
-    }
-
-    /** 保存提交署名与仓库地址：跑 `git config` 写入对应 key 真源 + 刷新回显。UI 与命令行同一文件。 */
-    fun saveUserIdentity(name: String, email: String, repoUrl: String) {
-        viewModelScope.launch {
-            try {
-                gitRepository.setUserIdentity(name, email)
-                gitRepository.setRepoUrl(repoUrl)
-                refreshIdentity()
-                toast(context.getString(R.string.credential_toast_identity_saved))
-            } catch (e: Exception) {
-                FileLogger.e(TAG, "保存署名失败", e)
-                toast(context.getString(R.string.credential_toast_save_failed, e.message))
-            }
-        }
     }
 
     fun consumeToast() = _extra.update { it.copy(toast = null) }

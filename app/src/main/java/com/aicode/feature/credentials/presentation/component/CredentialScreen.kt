@@ -9,17 +9,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -35,37 +30,30 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicode.R
 import com.aicode.core.theme.Radius
 import com.aicode.core.theme.Spacing
 import com.aicode.core.theme.semanticColors
-import com.aicode.core.ui.FloatingTabBar
-import com.aicode.core.ui.FloatingTabItem
 import com.aicode.core.ui.SwipeToDeleteRow
 import com.aicode.feature.credentials.domain.model.GitCredential
 import com.aicode.feature.credentials.presentation.CredentialViewModel
-import com.aicode.feature.git.presentation.component.SectionHeader
 import com.aicode.feature.settings.presentation.component.SettingsDivider
 import com.aicode.feature.settings.presentation.component.SettingsGroup
-import com.aicode.feature.settings.presentation.component.SettingsGroup
 import com.aicode.feature.settings.presentation.component.SettingsRow
-import com.aicode.feature.settings.presentation.component.settingsLightMode
 import com.aicode.feature.settings.presentation.component.settingsPageBackground
 import compose.icons.FeatherIcons
 import compose.icons.feathericons.ArrowLeft
@@ -73,10 +61,10 @@ import compose.icons.feathericons.ChevronRight
 import compose.icons.feathericons.Github
 import compose.icons.feathericons.Key
 import compose.icons.feathericons.Plus
-import compose.icons.feathericons.User
 
 /**
- * 凭据与署名独立页：底部悬浮 tab 切换「署名」与「凭据」两个标签页。
+ * 凭据独立页：托管平台凭据 CRUD，远程模式下附带「自动注入到远程服务器」开关。
+ * 原来的「署名」标签页随 git 模块退役移除（终端 `git config` 直配）。
  * 顶栏「+」新增凭据，编辑/新增态用 [CredentialEditorSheet] 弹出。
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -87,25 +75,13 @@ fun CredentialScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-
-    // 每次进入重新读署名：用户可能在终端改过项目级/全局署名，避免回显陈旧空值。
-    LaunchedEffect(Unit) { viewModel.refreshIdentity() }
+    val credentialListState = rememberLazyListState()
 
     // toast → Snackbar 一次性消费。
     LaunchedEffect(state.toast) {
         state.toast?.let {
             snackbarHostState.showSnackbar(it)
             viewModel.consumeToast()
-        }
-    }
-
-    // 两个标签页的滚动状态提升到页面层，聚合出「是否正在滚动」用于底部 tab 栏滚动弱化。
-    val identityScrollState = rememberScrollState()
-    val credentialListState = rememberLazyListState()
-    val pagerState = rememberPagerState(initialPage = 0) { 2 }
-    val tabsScrolling by remember {
-        derivedStateOf {
-            identityScrollState.isScrollInProgress || credentialListState.isScrollInProgress
         }
     }
 
@@ -117,7 +93,7 @@ fun CredentialScreen(
         containerColor = settingsPageBackground(),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.git_credentials_and_identity)) },
+                title = { Text(stringResource(R.string.credential_page_title)) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = settingsPageBackground(),
                     titleContentColor = MaterialTheme.colorScheme.onBackground
@@ -137,29 +113,29 @@ fun CredentialScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
-            HorizontalPager(
-                state = pagerState,
-                modifier = Modifier.fillMaxSize()
-            ) { tab ->
-                when (tab) {
-                    0 -> Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(identityScrollState)
-                            .padding(horizontal = Spacing.lg)
-                            // 底部留出悬浮 tab 栏高度：滚动时内容可滚过 tab 区域被蒙版渐隐，
-                            // 滚到底时最后一项停在 tab 上方不被遮挡。
-                            .padding(bottom = 70.dp)
-                    ) {
-                        GitUserIdentityCard(
-                            initialName = state.userName,
-                            initialEmail = state.userEmail,
-                            initialRepoUrl = state.repoUrl,
-                            globalHint = state.globalUserName,
-                            onSave = viewModel::saveUserIdentity
-                        )
-                        if (state.isRemote) {
-                            Spacer(Modifier.height(Spacing.md))
+            if (state.credentials.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(Spacing.lg),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = stringResource(R.string.credential_empty_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    state = credentialListState,
+                    contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, top = Spacing.lg),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.md)
+                ) {
+                    if (state.isRemote) {
+                        item(key = "auto-inject") {
                             SettingsGroup {
                                 SettingsRow(
                                     icon = FeatherIcons.Key,
@@ -175,57 +151,42 @@ fun CredentialScreen(
                             }
                         }
                     }
-                    1 -> if (state.credentials.isEmpty()) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(Spacing.lg),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = stringResource(R.string.credential_empty_hint),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center
-                            )
-                        }
-                    } else {
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            state = credentialListState,
-                            contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, bottom = 70.dp),
-                            verticalArrangement = Arrangement.spacedBy(Spacing.md)
-                        ) {
-                            item(key = "header") {
-                                SectionHeader(stringResource(R.string.git_credentials_count, state.credentials.size))
-                            }
-                            item(key = "credential-group") {
-                                SettingsGroup {
-                                    state.credentials.forEachIndexed { index, cred ->
-                                        if (index > 0) SettingsDivider()
-                                        CredentialItem(
-                                            credential = cred,
-                                            onEdit = { editingCredential = cred },
-                                            onDelete = { viewModel.deleteCredential(cred.id) }
-                                        )
-                                    }
-                                }
+                    item(key = "header") {
+                        SectionHeader(stringResource(R.string.credential_count, state.credentials.size))
+                    }
+                    item(key = "credential-group") {
+                        SettingsGroup {
+                            state.credentials.forEachIndexed { index, cred ->
+                                if (index > 0) SettingsDivider()
+                                CredentialItem(
+                                    credential = cred,
+                                    onEdit = { editingCredential = cred },
+                                    onDelete = { viewModel.deleteCredential(cred.id) }
+                                )
                             }
                         }
                     }
                 }
             }
 
-            FloatingTabBar(
-                pagerState = pagerState,
-                items = listOf(
-                    FloatingTabItem(FeatherIcons.User, stringResource(R.string.git_tab_identity)),
-                    FloatingTabItem(FeatherIcons.Key, stringResource(R.string.git_tab_credentials))
-                ),
-                maskColor = settingsPageBackground(),
-                isScrolling = tabsScrolling,
-                modifier = Modifier.align(Alignment.BottomCenter)
-            )
+            // 远程模式下首次进入该服务器：询问是否需要自动注入凭证
+            if (state.showAutoInjectPrompt) {
+                AlertDialog(
+                    onDismissRequest = { viewModel.dismissAutoInjectPrompt(false) },
+                    title = { Text(stringResource(R.string.credential_auto_inject_prompt_title)) },
+                    text = { Text(stringResource(R.string.credential_auto_inject_prompt_body)) },
+                    confirmButton = {
+                        TextButton(onClick = { viewModel.dismissAutoInjectPrompt(true) }) {
+                            Text(stringResource(R.string.credential_auto_inject_enable))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { viewModel.dismissAutoInjectPrompt(false) }) {
+                            Text(stringResource(R.string.common_cancel))
+                        }
+                    }
+                )
+            }
         }
     }
 
@@ -243,25 +204,6 @@ fun CredentialScreen(
             initial = null,
             onDismiss = { isAddingCredential = false },
             onSave = { viewModel.saveCredential(it); isAddingCredential = false }
-        )
-    }
-
-    // 远程模式下首次进入该服务器：询问是否需要 aicode 自动注入凭证
-    if (state.showAutoInjectPrompt) {
-        AlertDialog(
-            onDismissRequest = { viewModel.dismissAutoInjectPrompt(false) },
-            title = { Text(stringResource(R.string.credential_auto_inject_prompt_title)) },
-            text = { Text(stringResource(R.string.credential_auto_inject_prompt_body)) },
-            confirmButton = {
-                TextButton(onClick = { viewModel.dismissAutoInjectPrompt(true) }) {
-                    Text(stringResource(R.string.credential_auto_inject_enable))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { viewModel.dismissAutoInjectPrompt(false) }) {
-                    Text(stringResource(R.string.common_cancel))
-                }
-            }
         )
     }
 }
@@ -326,6 +268,23 @@ private fun CredentialItem(
                 modifier = Modifier.size(18.dp)
             )
         }
+    }
+}
+
+/** 列表分组小标题（原 git 模块 SectionHeader 的内联副本，git 退役后归凭据页私有）。 */
+@Composable
+private fun SectionHeader(text: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(start = Spacing.lg, top = Spacing.lg, end = Spacing.lg, bottom = Spacing.xs),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
+            fontWeight = FontWeight.Normal,
+            color = MaterialTheme.semanticColors.subtleText,
+            modifier = Modifier.weight(1f)
+        )
     }
 }
 

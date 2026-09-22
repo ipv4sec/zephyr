@@ -195,7 +195,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-        // sora-editor 的 language-textmate 在 API 33 以下设备必须依赖核心库脱糖（minSdk 26）。
+        // java.time / java.util.stream 在低版本设备（minSdk 26）上必须依赖核心库脱糖。
         isCoreLibraryDesugaringEnabled = true
     }
 
@@ -356,11 +356,8 @@ dependencies {
     // LaTeX 数学公式渲染（纯 JVM，无 .so；jlatexmath-android 内置字体资源）
     implementation("ru.noties:jlatexmath-android:0.2.0")
 
-    // 代码编辑器（独立编辑器页）。只取纯 JVM 模块：language-treesitter 与 oniguruma-native 含 .so，
-    // 会与 ABI flavor 拆分和 F-Droid 可复现构建冲突，故不引入。
-    implementation(platform("io.github.rosemoe:editor-bom:0.24.6"))
-    implementation("io.github.rosemoe:editor")
-    implementation("io.github.rosemoe:language-textmate")
+    // 核心库脱糖：java.time / java.util.stream 等新 API 在低版本设备（minSdk 26）上运行所需
+    // （原由 sora-editor language-textmate 引入，编辑器退役后因 FileLogger 等仍使用 java.time 而保留）。
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 
     // WorkManager — 保活兜底：周期检查 TerminalKeepaliveService 存活并拉起（KeepaliveWorker）

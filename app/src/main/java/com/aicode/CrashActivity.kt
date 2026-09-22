@@ -129,7 +129,6 @@ class CrashActivity : ComponentActivity() {
         "chat" -> getString(R.string.crash_screen_chat)
         "settings" -> getString(R.string.crash_screen_settings)
         "terminal" -> getString(R.string.crash_screen_terminal)
-        "git" -> getString(R.string.crash_screen_git)
         null -> getString(R.string.crash_screen_unknown)
         else -> route
     }

@@ -53,12 +53,10 @@ import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
 import com.aicode.core.theme.AIEditorTheme
 import com.aicode.core.theme.AppThemePreset
 import com.aicode.core.ui.PAGE_MOTION_MS
@@ -70,10 +68,7 @@ import com.aicode.core.ui.pageExit
 import com.aicode.feature.agent.presentation.AIAgentViewModel
 import com.aicode.feature.agent.presentation.component.AIChatPanel
 import com.aicode.feature.agent.presentation.component.ChatDrawerContent
-import com.aicode.feature.editor.presentation.CodeEditorScreen
-import com.aicode.feature.git.presentation.GitViewModel
 import com.aicode.feature.credentials.presentation.component.CredentialScreen
-import com.aicode.feature.git.presentation.component.GitScreen
 import com.aicode.feature.settings.data.repository.KeepaliveSettingsRepository
 import com.aicode.feature.settings.data.repository.AppThemeMode
 import com.aicode.feature.settings.data.repository.BackgroundSettingsRepository
@@ -354,10 +349,8 @@ fun AppNavigation() {
         if (sidebarVisible) agentViewModel.refreshBrowse()
     }
 
-    // 右栏工作台：大屏下编辑器 / 终端 / Git 与聊天并排，窄窗仍走全屏路由。
+    // 右栏工作台：大屏下终端与聊天并排，窄窗仍走全屏路由。
     var paneKind by rememberSaveable { mutableStateOf(WorkbenchPaneKind.NONE) }
-    var paneEditorPath by rememberSaveable { mutableStateOf("") }
-    var paneEditorLine by rememberSaveable { mutableIntStateOf(0) }
     var paneSplit by rememberSaveable { mutableFloatStateOf(DEFAULT_PANE_SPLIT) }
 
     // 右栏打开时返回键先收起它。限定聊天页：其他页面右栏不渲染，不能在那里吞掉返回事件。
@@ -368,28 +361,12 @@ fun AppNavigation() {
         paneKind = WorkbenchPaneKind.NONE
     }
 
-    // 打开文件：大屏进右栏，窄窗跳全屏编辑器页。
-    val openFile: (String, Int, Boolean) -> Unit = { filePath, line, fromDrawer ->
-        if (expanded) {
-            paneEditorPath = filePath
-            paneEditorLine = line
-            paneKind = WorkbenchPaneKind.EDITOR
-            // 常驻侧栏不需要关；平板竖屏等仍用 modal 抽屉的情况下选完文件要收起。
-            if (!permanentDrawer) scope.launch { drawerState.close() }
-        } else {
-            scope.launch { drawerState.close() }
-            navController.navigate(
-                "editor?path=${android.net.Uri.encode(filePath)}&line=$line&drawer=$fromDrawer"
-            )
-        }
-    }
-
-    // 终端 / Git：大屏在右栏内开合切换，窄窗跳全屏页。
+    // 终端：大屏在右栏内开合切换，窄窗跳全屏页。
     val openWorkbench: (WorkbenchPaneKind) -> Unit = { target ->
         if (expanded) {
             paneKind = if (paneKind == target) WorkbenchPaneKind.NONE else target
         } else {
-            navController.navigate(if (target == WorkbenchPaneKind.TERMINAL) "terminal" else "git")
+            navController.navigate("terminal")
         }
     }
 
@@ -404,7 +381,6 @@ fun AppNavigation() {
             browseState = browseState,
             expandedPaths = expandedPaths,
             onToggleExpand = { agentViewModel.toggleExpand(it) },
-            onOpenFile = { filePath -> openFile(filePath, 0, true) },
             onRefreshBrowse = { agentViewModel.refreshBrowse() },
             onCreateFile = { parent, name ->
                 agentViewModel.createBrowseFile(parent, name) { ok ->
@@ -454,11 +430,17 @@ fun AppNavigation() {
         ) {
             composable("chat") {
                 // 聊天区内覆盖 LocalUriHandler：Markdown 链接点击默认经此 handler 派发。
-                // 文件路径类链接（无 scheme 或 file://）拦下来跳编辑器，其余（http/https 等）仍走系统浏览器。
+                // 文件路径类链接（无 scheme 或 file://）拦下来提示去终端查看（编辑器已退役），
+                // 其余（http/https 等）仍走系统浏览器。拦截不可省：无 scheme 路径直接交给
+                // 系统 UriHandler 会因找不到可处理 Activity 抛异常导致崩溃。
                 val defaultUriHandler = androidx.compose.ui.platform.LocalUriHandler.current
-                val fileUriHandler = remember(defaultUriHandler, expanded) {
-                    FileAwareUriHandler(defaultUriHandler) { filePath, line ->
-                        openFile(filePath, line, false)
+                val fileUriHandler = remember(defaultUriHandler) {
+                    FileAwareUriHandler(defaultUriHandler) { _ ->
+                        Toast.makeText(
+                            context,
+                            context.getString(R.string.chat_file_link_hint),
+                            Toast.LENGTH_SHORT
+                        ).show()
                     }
                 }
                 val paneOpen = expanded && paneKind != WorkbenchPaneKind.NONE
@@ -480,9 +462,7 @@ fun AppNavigation() {
                                 onOpenDrawer = { scope.launch { drawerState.open() } },
                                 showMenuButton = !permanentDrawer,
                                 onNavigateToTerminal = { openWorkbench(WorkbenchPaneKind.TERMINAL) },
-                                onNavigateToGit = { openWorkbench(WorkbenchPaneKind.GIT) },
-                                terminalActive = paneOpen && paneKind == WorkbenchPaneKind.TERMINAL,
-                                gitActive = paneOpen && paneKind == WorkbenchPaneKind.GIT
+                                terminalActive = paneOpen && paneKind == WorkbenchPaneKind.TERMINAL
                             )
                         }
                     }
@@ -497,8 +477,6 @@ fun AppNavigation() {
                         )
                         WorkbenchPaneContent(
                             kind = paneKind,
-                            editorPath = paneEditorPath,
-                            editorLine = paneEditorLine,
                             onClose = { paneKind = WorkbenchPaneKind.NONE },
                             modifier = Modifier.weight(1f - paneSplit)
                         )
@@ -526,48 +504,11 @@ fun AppNavigation() {
                     onNavigateBack = { navController.popBackStack() }
                 )
             }
-            composable("git") {
-                val gitViewModel: GitViewModel = hiltViewModel()
-                GitScreen(
-                    viewModel = gitViewModel,
-                    onNavigateToCredentials = { navController.navigate("credentials") },
-                    onNavigateBack = { navController.popBackStack() }
-                )
-            }
             composable("credentials") {
                 val credentialViewModel: com.aicode.feature.credentials.presentation.CredentialViewModel = hiltViewModel()
                 CredentialScreen(
                     viewModel = credentialViewModel,
                     onNavigateBack = { navController.popBackStack() }
-                )
-            }
-            composable(
-                route = "editor?path={path}&line={line}&drawer={drawer}",
-                arguments = listOf(
-                    navArgument("path") {
-                        type = NavType.StringType
-                        defaultValue = ""
-                    },
-                    navArgument("line") {
-                        type = NavType.IntType
-                        defaultValue = 0
-                    },
-                    navArgument("drawer") {
-                        type = NavType.BoolType
-                        defaultValue = false
-                    }
-                )
-            ) { entry ->
-                // 从侧边栏文件页进入时返回要重新弹出抽屉（否则看完一个文件就得重新拉开抽屉进目录）；
-                // 从聊天区链接进入时返回应回到聊天，不弹抽屉。
-                val openDrawerOnBack = entry.arguments?.getBoolean("drawer") ?: false
-                CodeEditorScreen(
-                    path = entry.arguments?.getString("path").orEmpty(),
-                    initialLine = entry.arguments?.getInt("line") ?: 0,
-                    onBack = {
-                        navController.popBackStack()
-                        if (openDrawerOnBack && !expanded) scope.launch { drawerState.open() }
-                    }
                 )
             }
         }
@@ -657,14 +598,15 @@ private fun toastFileOpFailed(context: android.content.Context, messageRes: Int)
 }
 
 /**
- * 聊天区 Markdown 链接处理：把「容器文件路径」链接拦下来交给 [onOpenFile] 打开编辑器，
- * 其余（http/https/mailto 等网址）委托给系统默认 [delegate]（浏览器）。
+ * 聊天区 Markdown 链接处理：把「容器文件路径」链接拦下来交给 [onOpenFile]（现为 Toast 提示，
+ * 编辑器退役后暂无应用内跳转目标），其余（http/https/mailto 等网址）委托给系统默认 [delegate]（浏览器）。
  *
  * 约定：AI 用 `[显示文本](路径)` 输出可点击路径，路径可带 `:行号` 后缀（如 `~/workspace/a.kt:42`）。
+ * agent 引擎退役时本类连同 Markdown 链接渲染一并移除。
  */
 private class FileAwareUriHandler(
     private val delegate: androidx.compose.ui.platform.UriHandler,
-    private val onOpenFile: (path: String, line: Int) -> Unit
+    private val onOpenFile: (path: String) -> Unit
 ) : androidx.compose.ui.platform.UriHandler {
     override fun openUri(uri: String) {
         val filePath = asChatFilePath(uri)
@@ -672,8 +614,7 @@ private class FileAwareUriHandler(
             delegate.openUri(uri)
             return
         }
-        val (path, line) = splitPathAndLine(filePath)
-        onOpenFile(path, line)
+        onOpenFile(splitPathAndLine(filePath).first)
     }
 }
 

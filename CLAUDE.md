@@ -12,7 +12,8 @@ Sivir 是从 AiCode `v1.11.0` 整仓复制而来的**轻量化改造项目**，�
 ### 改造边界（重要）
 
 - **核心资产，只许维护不许破坏**：PRoot 容器链路（`core/container/` 的 `LinuxContainerEngine`、`ContainerInstaller`、`CommandEngine` 及 SSH 执行链路、`_armJniLibs` / `_x86JniLibs` 的 proot 全套、`container-images.json` + `ContainerImageDownloader` 镜像下载）、`:terminal-emulator` / `:terminal-view` 模块、`credentials` 凭据注入、`core/` 基础设施（theme / ui / util / db / net）。
-- **待退役**（删除式改造，每删一刀一个 commit）：`feature/agent` 的引擎部分（provider 适配、工具系统、MCP、workflow、子代理、技能、记忆、检查点）、`feature/settings` 的 agent 管理页、`onboarding` / `browser`。~~backup~~（已删）。
+- **待退役**（删除式改造，每删一刀一个 commit）：`feature/agent` 的引擎部分（provider 适配、工具系统、MCP、workflow、子代理、技能、记忆、检查点）、`feature/settings` 的 agent 管理页。~~backup~~、~~git / editor~~（已删，v1.11.0 中无 onboarding / browser）。
+  - git/editor 删除时保留：`credentials` 凭据 CRUD 与远程自动注入（署名页随删，终端 `git config` 直配）、聊天区 `FileAwareUriHandler`（无 scheme 路径链接直交系统会崩溃，拦下后 Toast 提示）、`highlights-jvm` 依赖（agent 的 MarkdownContent 在用）、核心库脱糖（FileLogger 等用 java.time）。
 - ~~删除顺序硬规则~~（已完成）：容器执行链路原住在 `feature/agent/domain/container/`，已于剥离刀 `refactor(core)` 中整体迁至 `core/container/`，此后删 `feature/agent` 不再牵连容器。
 - **每删一刀同步更新本文档对应小节**：文档描述不存在的模块会误导 AI；模块没删时提前删文档同样有害。
 
@@ -54,8 +55,8 @@ feature-based 分层 + DDD。入口 `AIEditorApp` 初始化 `FileLogger`、`Term
   - `agent`：AI agent 核心 —— 提示词、工具注册与权限、MCP、provider 适配（`data/remote/` 下 `anthropic` / `openai` / `gemini`）。**（待退役，见〈改造边界〉）**
   - `terminal`：终端与会话。本地模式 Termux 组件 + PRoot（引擎在 `core/container/`）；远程模式 sshj。
   - `workspace`：工作区与 DocumentsProvider，远程走 `RemoteSftpFileAccess`。
-  - `editor`：sora-editor 编辑器。`git`：Git 操作。`settings`：provider、日志、保活等设置。
-  - `credentials`：凭据管理与注入容器。
+  - `settings`：provider、日志、保活等设置。
+  - `credentials`：凭据 CRUD 与远程自动注入（git 署名页已随 git 模块删除）。
 - **远程 SSH 链路**：`RemoteSshConnection`（共享 sshj client）+ `RemoteSshEngine`（执行命令）+ `RemoteSftpFileAccess`（文件）+ `RemoteTerminalSessionManager`（终端）。
 - **工具系统**：`feature/agent/domain/tool/` 下各工具经 `ToolRegistry` 注册，执行权限由 `ToolPermissionManager` 与 `ToolPermissionPolicyEngine` 管控。
 - **MCP**：`feature/agent/domain/mcp/`，连接远端 server 并动态注册其工具。**DI**：Hilt，各 feature 自带 DI 模块。
@@ -85,7 +86,7 @@ Room（`feature/agent/data/local/database/AgentDatabase.kt` + 各 DAO），迁�
 Conventional Commits（`.githooks/commit-msg` 可选本地校验），格式 `<type>(<scope>): <subject>`，正文空行隔开。
 
 - **type** ∈ `feat | fix | refactor | docs | style | chore | ci | build | perf | test`
-- **scope** 可选，用功能模块：`agent | settings | terminal | workspace | git | ui | mcp | db | core | docs | build | deps`
+- **scope** 可选，用功能模块：`agent | settings | terminal | workspace | ui | mcp | db | core | docs | build | deps`
 - **subject** 一行简述，中英文均可，句末不加句号。例：`fix(terminal): 修复会话保活失效`
 
 ## 分支工作流

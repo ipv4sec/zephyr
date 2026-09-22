@@ -48,8 +48,7 @@ export default defineConfig({
             { text: '聊天界面导览', link: '/guide/chat' },
             { text: '三种模式（Build / Plan / Auto）', link: '/guide/modes' },
             { text: '检查点与撤销', link: '/guide/checkpoint' },
-            { text: '文件浏览与代码编辑', link: '/guide/files' },
-            { text: 'Git 版本管理', link: '/guide/git' },
+            { text: '文件浏览', link: '/guide/files' },
             { text: '平板与大屏适配', link: '/guide/tablet' }
           ]
         },
