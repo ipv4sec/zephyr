@@ -1,7 +1,6 @@
 package com.aicode.core.container
 
 import android.content.ContextWrapper
-import com.aicode.feature.settings.data.repository.ExecutionMode
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -65,23 +64,6 @@ class ContainerInstallerResetTest {
         assertFalse(customRootfs.exists())
         assertTrue("不能连带动到内置 rootfs", builtinRootfs.exists())
         assertNull("rootfs 已删，系统识别缓存要一起失效", osDetector.cachedOs("custom-1"))
-    }
-
-    @Test
-    fun resetRootfs_远程SSH容器_不碰同名本地目录() = runBlocking {
-        val remote = ContainerProfile(
-            id = "custom-2",
-            name = "远程",
-            rootfsSource = RootfsSource.RemoteSsh("conn-1", "/home/u/workspace"),
-            shellPath = null,
-            isBuiltin = false,
-            mode = ExecutionMode.REMOTE_SSH
-        )
-        val strayDir = fakeRootfs(File(filesDir, "rootfs_custom-2"), ".installed_custom")
-
-        installer.resetRootfs(remote)
-
-        assertTrue("远程 profile 无本地 rootfs，不应删任何本地目录", strayDir.exists())
     }
 
     @Test

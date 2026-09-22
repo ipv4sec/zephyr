@@ -5,10 +5,8 @@ import kotlinx.coroutines.flow.SharedFlow
 /**
  * 终端会话后端抽象：把"终端会话在哪运行"从硬编码的本地 Termux PTY 解耦。
  *
- * [TerminalSessionTool]（AI 的 terminal 工具）依赖本接口而非具体实现，
- * 由 DI 委托层按当前执行模式转发到对应实现：
- * - [TerminalSessionManager]：本地 Termux PTY（fork proot 进程）；
- * - `RemoteTerminalSessionManager`：远程 SSH shell channel。
+ * 实现是 [TerminalSessionManager]（本地 Termux PTY，fork proot 进程）；
+ * 上层依赖本接口而非具体实现。
  */
 interface TerminalSessionProvider {
 

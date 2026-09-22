@@ -20,16 +20,11 @@ data class FileEntry(
 /**
  * 文件读写后端抽象：把"在哪读写文件"从硬编码的本地 java.io.File 解耦。
  *
- * 两套实现：
- * - `LocalFileAccess`：包一层 [WorkspacePathMapper]，走 java.io.File 直读（本地模式原行为不变）；
- * - `RemoteSftpFileAccess`：用 SFTP 读写远程文件。
+ * 实现是 `LocalFileAccess`：包一层 [WorkspacePathMapper]，走 java.io.File 直读。
+ * 路径入参统一为 AI 给的"容器路径"（`~/workspace/...`），由实现内部映射到本地宿主路径。
+ * 工具层依赖本接口而非具体实现。
  *
- * 路径入参统一为 AI 给的"容器路径"（`~/workspace/...`），由实现内部映射到本地宿主路径或远程路径。
- * 工具层（FileTools/ImageTools/ListFilesTool/EditFileTool）依赖本接口而非具体实现，
- * 由 DI 按当前执行模式注入对应实例。
- *
- * 需要本地文件路径的能力（如 [android.graphics.BitmapFactory.decodeFile]）用 [readBytes] 或
- * [copyToLocal] 拿到本地临时文件再处理——远程模式下会 SFTP 下载到临时目录。
+ * 需要本地文件路径的能力（如 [android.graphics.BitmapFactory.decodeFile]）直接用 [readBytes] 拿字节。
  */
 interface FileAccessProvider {
 

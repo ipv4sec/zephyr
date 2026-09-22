@@ -23,7 +23,7 @@ private val Context.keepaliveDataStore by preferencesDataStore(
  *
  * 开启后由 [com.aicode.AIEditorApp] 监听本开关，启动
  * [com.aicode.feature.terminal.domain.TerminalKeepaliveService] 的常驻前台通知，
- * 使 App 进程在后台保持存活。DataStore 用法与 [LogSettingsRepository] 一致。
+ * 使 App 进程在后台保持存活。DataStore 用法：构造注入即可，无需 DI module。
  */
 @Singleton
 class KeepaliveSettingsRepository @Inject constructor(

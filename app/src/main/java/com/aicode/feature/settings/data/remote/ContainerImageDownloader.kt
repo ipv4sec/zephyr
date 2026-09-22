@@ -28,9 +28,7 @@ class ContainerImageDownloader @Inject constructor(
     @param:ApplicationContext private val context: Context
 ) {
     private val client by lazy {
-        OkHttpClient.Builder()
-            .proxyAuthenticator(com.aicode.core.net.AppProxy.okHttpAuthenticator)
-            .build()
+        OkHttpClient.Builder().build()
     }
 
     suspend fun download(

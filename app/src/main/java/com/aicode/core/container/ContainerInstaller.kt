@@ -260,19 +260,17 @@ class ContainerInstaller @Inject constructor(
     private fun customInstalledMarker(profile: ContainerProfile): File =
         File(rootfsDirFor(profile), ".installed_custom")
 
-    /** 按 [profile] 判断是否已安装就绪：内置走现有版本校验，自定义本地看目录与标记，远程 SSH 恒就绪。 */
+    /** 按 [profile] 判断是否已安装就绪：内置走现有版本校验，自定义本地看目录与标记。 */
     fun isInstalledFor(profile: ContainerProfile): Boolean =
         when {
             profile.isBuiltin -> isInstalled()
-            profile.rootfsSource is RootfsSource.RemoteSsh -> true
             else -> rootfsDirFor(profile).isDirectory && customInstalledMarker(profile).exists()
         }
 
     /**
      * 按 [profile] 解压安装 rootfs。内置走 assets 全流程（rootfs/resolv/apk 源）；自定义本地镜像只解压
      * tar.gz + 写 DNS（不写 apk 源）。两者都不自动装包——基础工具由进入终端时的
-     * 初始化菜单（assets/aicode/provision.sh）引导用户选择安装。远程 SSH profile 无本地 rootfs，直接返回
-     * （命令执行走 [RemoteSshEngine]，不需本地 rootfs）。
+     * 初始化菜单（assets/aicode/provision.sh）引导用户选择安装。
      */
     suspend fun installRootfsIfNeed(
         profile: ContainerProfile,
@@ -287,9 +285,6 @@ class ContainerInstaller @Inject constructor(
             installRootfsIfNeed(onProgress)
             return@withContext
         }
-
-        // 远程 SSH profile：无本地 rootfs 可解压，视为就绪。
-        if (profile.rootfsSource is RootfsSource.RemoteSsh) return@withContext
 
         val dest = rootfsDirFor(profile)
         FileLogger.i(TAG, "安装自定义容器 rootfs：${profile.id} -> ${dest.absolutePath}")
@@ -308,7 +303,6 @@ class ContainerInstaller @Inject constructor(
                     extractRootfsTo(dest, it, format, onProgress)
                 } ?: FileLogger.w(TAG, "打开导入的 rootfs uri 失败: ${src.uri}")
             }
-            is RootfsSource.RemoteSsh -> { /* 无本地 rootfs，上面已提前 return */ }
         }
         configureResolvConf(dest)
         prootTmpDirFor(profile).mkdirs()
@@ -383,7 +377,6 @@ class ContainerInstaller @Inject constructor(
         // profile 被删除或换镜像，缓存随之作废（重新运行时重新检测）。
         containerOsDetector.clear(profile.id)
         if (profile.isBuiltin) return@withContext
-        if (profile.rootfsSource is RootfsSource.RemoteSsh) return@withContext
         purgeRootfs(rootfsDirFor(profile), customInstalledMarker(profile), onProgress)
     }
 

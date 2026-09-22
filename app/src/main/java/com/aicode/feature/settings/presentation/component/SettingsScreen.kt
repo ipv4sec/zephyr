@@ -8,7 +8,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,20 +24,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
@@ -52,43 +45,28 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.aicode.core.theme.AppThemePreset
 import com.aicode.core.theme.Spacing
-import com.aicode.core.theme.isDynamicColorSupported
 import com.aicode.core.theme.semanticColors
 import com.aicode.core.ui.pageEnter
 import com.aicode.core.ui.pageExit
-import com.aicode.core.util.LogLevel
 import com.aicode.R
 import com.aicode.core.ui.markdown.MarkdownContent
-import com.aicode.feature.settings.data.repository.AppThemeMode
-import com.aicode.feature.settings.data.repository.BackgroundSettingsRepository
 import com.aicode.feature.settings.presentation.SettingsViewModel
 import compose.icons.FeatherIcons
 import compose.icons.feathericons.ArrowLeft
 import compose.icons.feathericons.BookOpen
 import compose.icons.feathericons.Download
-import compose.icons.feathericons.FileText
 import compose.icons.feathericons.Globe
 import compose.icons.feathericons.HardDrive
-import compose.icons.feathericons.Image
 import compose.icons.feathericons.Info
-import compose.icons.feathericons.Moon
 import compose.icons.feathericons.Plus
-import compose.icons.feathericons.RefreshCw
-import compose.icons.feathericons.Server
 import compose.icons.feathericons.Shield
-import compose.icons.feathericons.Terminal
-import com.aicode.feature.terminal.data.repository.TerminalSettings
-import com.aicode.feature.terminal.presentation.component.TerminalSettingsSheet
 
 /** 使用手册在线文档站地址。 */
 private const val USER_GUIDE_DOCS_URL = "https://aicode.murk.top"
@@ -109,23 +87,18 @@ internal enum class SettingsSection(@param:StringRes val titleRes: Int) {
     Menu(R.string.settings_title),
     Container(R.string.settings_container),
     ContainerDownloads(R.string.container_download_image),
-    Proxy(R.string.proxy_title),
-    Log(R.string.settings_log),
     AppPermissions(R.string.settings_app_permissions),
-    RemoteServers(R.string.settings_remote_servers),
     About(R.string.settings_about)
 }
 
 /**
- * 分区层级：0 首页菜单，1 一级分区，2 分区里再翻一层的详情 / 编辑页，3 详情页之上的编辑页。
+ * 分区层级：0 首页菜单，1 一级分区，2 分区里再翻一层的详情页。
  *
- * 只用于判定切换方向（变浅算返回）。[SettingsSection.Log] 的上一层是动态的（见 logReturnSection），
- * 统一当二级算：从菜单直接进它仍是 0 → 2 的「前进」，方向不会反。
+ * 只用于判定切换方向（变浅算返回）。
  */
 private fun SettingsSection.depth(): Int = when (this) {
     SettingsSection.Menu -> 0
-    SettingsSection.ContainerDownloads,
-    SettingsSection.Log -> 2
+    SettingsSection.ContainerDownloads -> 2
     else -> 1
 }
 
@@ -135,21 +108,11 @@ fun SettingsScreen(
     viewModel: SettingsViewModel,
     onNavigateBack: () -> Unit
 ) {
-    val logLevel by viewModel.logLevel.collectAsStateWithLifecycle()
-    val logViewerState by viewModel.logViewerState.collectAsStateWithLifecycle()
     val keepaliveEnabled by viewModel.keepaliveEnabled.collectAsStateWithLifecycle()
     val screenOnEnabled by viewModel.screenOnEnabled.collectAsStateWithLifecycle()
-    val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
-    val themePresetId by viewModel.themePresetId.collectAsStateWithLifecycle()
-    val dynamicColorEnabled by viewModel.dynamicColorEnabled.collectAsStateWithLifecycle()
-    val backgroundImagePath by viewModel.backgroundImagePath.collectAsStateWithLifecycle()
-    val backgroundAlpha by viewModel.backgroundAlpha.collectAsStateWithLifecycle()
-    val languageTag by viewModel.languageTag.collectAsStateWithLifecycle()
     val containerProfiles by viewModel.profiles.collectAsStateWithLifecycle()
     val activeProfileId by viewModel.activeProfileId.collectAsStateWithLifecycle()
-    val defaultContainerId by viewModel.defaultContainerId.collectAsStateWithLifecycle()
     val containerOsMap by viewModel.containerOsMap.collectAsStateWithLifecycle()
-    val remoteConnections by viewModel.remoteConnections.collectAsStateWithLifecycle()
     val updateCheckEnabled by viewModel.updateCheckEnabled.collectAsStateWithLifecycle()
     val updateCheckChannel by viewModel.updateCheckChannel.collectAsStateWithLifecycle()
     val containerAnnouncementText by viewModel.containerAnnouncementText.collectAsStateWithLifecycle()
@@ -161,37 +124,21 @@ fun SettingsScreen(
     val selectedImageSource by viewModel.selectedImageSource.collectAsStateWithLifecycle()
     val downloadedImages by viewModel.downloadedImages.collectAsStateWithLifecycle()
     val sourceUnavailableIds by viewModel.sourceUnavailableIds.collectAsStateWithLifecycle()
-    val terminalSettings by viewModel.terminalSettings.collectAsStateWithLifecycle()
-    val proxyConfig by viewModel.proxyConfig.collectAsStateWithLifecycle()
-    val proxyTestState by viewModel.proxyTestState.collectAsStateWithLifecycle()
-    var showTerminalSettingsSheet by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
-    val currentLanguageDisplayName = if (languageTag.isNullOrBlank()) {
-        stringResource(R.string.language_follow_system)
-    } else {
-        com.aicode.core.util.LanguageRegistry.languages.firstOrNull { it.tag == languageTag }?.displayName
-            ?: stringResource(R.string.language_follow_system)
-    }
-
 
     var section by remember { mutableStateOf(SettingsSection.Menu) }
-    var logReturnSection by remember { mutableStateOf(SettingsSection.Menu) }
     var showContainerAddSheet by remember { mutableStateOf(false) }
     var showContainerAnnouncement by remember { mutableStateOf(false) }
     var showImageSourceSheet by remember { mutableStateOf(false) }
-    var showThemeSheet by remember { mutableStateOf(false) }
-    var showBackgroundSheet by remember { mutableStateOf(false) }
-    var showLanguageSheet by remember { mutableStateOf(false) }
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
     val expanded = maxWidth >= SettingsTwoPaneMinWidth
 
     // 返回目标：null 表示没有上一层，返回动作交还上层导航（退出设置页）。
     // 大屏左菜单常驻，一级分区页没有「上一层」——回菜单只会得到一个空占位。
-    // 返回键与顶栏返回箭头共用这一份判定，不再各写一套（之前两处不一致，镜像下载页返回会直接跳回菜单）。
+    // 返回键与顶栏返回箭头共用这一份判定，不再各写一套。
     val parentSection: SettingsSection? = when (section) {
         SettingsSection.Menu -> null
-        SettingsSection.Log -> logReturnSection.takeUnless { expanded && it == SettingsSection.Menu }
         SettingsSection.ContainerDownloads -> SettingsSection.Container
         else -> if (expanded) null else SettingsSection.Menu
     }
@@ -215,29 +162,12 @@ fun SettingsScreen(
     val menuBody: @Composable () -> Unit = {
         SettingsMenu(
             scrollState = menuScrollState,
-            themeMode = themeMode,
-            themePresetId = themePresetId,
-            dynamicColorEnabled = dynamicColorEnabled,
-            terminalSettings = terminalSettings,
-            currentLanguageDisplayName = currentLanguageDisplayName,
-            backgroundImagePath = backgroundImagePath,
-            backgroundAlpha = backgroundAlpha,
-            onOpenThemeSheet = { showThemeSheet = true },
-            onOpenTerminalSettingsSheet = { showTerminalSettingsSheet = true },
-            onOpenBackgroundSheet = { showBackgroundSheet = true },
-            onOpenLanguageSheet = { showLanguageSheet = true },
             onOpenManual = {
                 context.startActivity(
                     Intent(Intent.ACTION_VIEW, Uri.parse(USER_GUIDE_DOCS_URL))
                 )
             },
-            onOpen = {
-                if (it == SettingsSection.Log) {
-                    logReturnSection = SettingsSection.Menu
-                    viewModel.refreshLogs(filterServerName = null)
-                }
-                section = it
-            }
+            onOpen = { section = it }
         )
     }
 
@@ -284,14 +214,7 @@ fun SettingsScreen(
             },
             label = "settings-section"
         ) { current ->
-        when {
-            // 这两页自带顶栏，不能嵌进下面的 Scaffold（会双层顶栏）：窄窗占整屏，大屏占右栏。
-            current == SettingsSection.RemoteServers ->
-                com.aicode.feature.workspace.presentation.remote.RemoteServerScreen(
-                    onNavigateBack = { section = SettingsSection.Menu }
-                )
-
-            else -> Scaffold(
+        Scaffold(
         containerColor = settingsPageBackground(),
         topBar = {
             TopAppBar(
@@ -353,11 +276,6 @@ fun SettingsScreen(
                                 )
                             }
                         }
-                        SettingsSection.Log -> {
-                            IconButton(onClick = { viewModel.refreshLogs() }) {
-                                Icon(FeatherIcons.RefreshCw, contentDescription = stringResource(R.string.settings_refresh_logs))
-                            }
-                        }
                         else -> {}
                     }
                 }
@@ -375,12 +293,10 @@ fun SettingsScreen(
                 SettingsSection.Container -> ContainerSection(
                     profiles = containerProfiles,
                     activeProfileId = activeProfileId,
-                    defaultContainerId = defaultContainerId,
                     osMap = containerOsMap,
                     showAddSheetExternal = showContainerAddSheet,
                     onDismissAddSheet = { showContainerAddSheet = false },
                     onSelect = { viewModel.setActiveContainerProfile(it) },
-                    onSetDefaultContainer = { viewModel.setDefaultContainerId(it) },
                     onSaveCustom = { viewModel.saveCustomContainerProfile(it) },
                     onEditCustom = { viewModel.editCustomContainerProfile(it) },
                     onDeleteProfile = { viewModel.deleteContainerProfile(it) },
@@ -392,39 +308,18 @@ fun SettingsScreen(
                         viewModel.resetContainer(profile)
                     },
                     resetState = containerReset,
-                    onRestoreBuiltin = { viewModel.restoreBuiltinAlpine() },
-                    remoteConnections = remoteConnections
+                    onRestoreBuiltin = { viewModel.restoreBuiltinAlpine() }
                 )
                 SettingsSection.ContainerDownloads -> ContainerImageDownloadSection(
                     catalog = imageCatalog,
                     state = imageDownload,
                     downloadedImages = downloadedImages,
                     sourceUnavailableIds = sourceUnavailableIds,
-                    selectedSourceName = viewModel.sourceDisplayName(selectedImageSource, languageTag),
+                    selectedSourceName = viewModel.sourceDisplayName(selectedImageSource),
                     onDownload = { entry -> viewModel.startContainerImageDownload(entry, selectedImageSource) },
                     onCancel = { viewModel.cancelContainerImageDownload() },
                     onImport = { entryId, fileUri -> viewModel.importDownloadedImage(entryId, fileUri) },
                     onDelete = { entryId -> viewModel.deleteDownloadedImage(entryId) }
-                )
-                SettingsSection.Proxy -> ProxySection(
-                    config = proxyConfig,
-                    testState = proxyTestState,
-                    onTestProxy = viewModel::testProxy,
-                    onSetEnabled = viewModel::setProxyEnabled,
-                    onSetType = viewModel::setProxyType,
-                    onSetHost = viewModel::setProxyHost,
-                    onSetPort = viewModel::setProxyPort,
-                    onSetUsername = viewModel::setProxyUsername,
-                    onSetPassword = viewModel::setProxyPassword,
-                    onSetNoProxy = viewModel::setProxyNoProxy
-                )
-                SettingsSection.Log -> LogSection(
-                    current = logLevel,
-                    onSelect = { viewModel.setLogLevel(it) },
-                    state = logViewerState,
-                    onSelectFile = { viewModel.selectLogFile(it) },
-                    onClearFilter = { viewModel.refreshLogs(filterServerName = null) },
-                    onRefresh = { viewModel.refreshLogs(silent = true) }
                 )
                 SettingsSection.AppPermissions -> AppPermissionsSection(
                     keepaliveEnabled = keepaliveEnabled,
@@ -432,7 +327,6 @@ fun SettingsScreen(
                     screenOnEnabled = screenOnEnabled,
                     onToggleScreenOn = { viewModel.setScreenOnEnabled(it) }
                 )
-                SettingsSection.RemoteServers -> {} // 已在上方 early return 处理
                 SettingsSection.About -> AboutSection(
                     updateCheckEnabled = updateCheckEnabled,
                     updateCheckChannel = updateCheckChannel,
@@ -443,56 +337,13 @@ fun SettingsScreen(
             }
         }
     }
-        } // 详情区 when 结束
         } // AnimatedContent 结束
-        } // 右栏结束
+        } // 右栏 Box 结束
     } // Row 结束
-
-    if (showThemeSheet) {
-        ThemeSelectionSheet(
-            selected = themeMode,
-            selectedPresetId = themePresetId,
-            dynamicColorEnabled = dynamicColorEnabled,
-            onSelected = { viewModel.setThemeMode(it) },
-            onPresetSelected = { viewModel.setThemePreset(it) },
-            onDynamicColorChanged = { viewModel.setDynamicColorEnabled(it) },
-            onDismiss = { showThemeSheet = false }
-        )
-    }
-
-    if (showTerminalSettingsSheet) {
-        TerminalSettingsSheet(
-            settings = terminalSettings,
-            onDismiss = { showTerminalSettingsSheet = false },
-            onSelectTheme = { viewModel.setTerminalTheme(it) },
-            onChangeFontSize = { viewModel.setTerminalFontSize(it) },
-            onChangeCursorStyle = { viewModel.setTerminalCursorStyle(it) },
-            onChangeFontPath = { viewModel.setTerminalFontPath(it) }
-        )
-    }
-
-    if (showBackgroundSheet) {
-        BackgroundImageSheet(
-            imagePath = backgroundImagePath,
-            alpha = backgroundAlpha,
-            onPickImage = { viewModel.setBackgroundImage(it) },
-            onAlphaChange = { viewModel.setBackgroundAlpha(it) },
-            onRemove = { viewModel.clearBackgroundImage() },
-            onDismiss = { showBackgroundSheet = false }
-        )
-    }
-
-    if (showLanguageSheet) {
-        LanguageSelectionSheet(
-            currentTag = languageTag,
-            onSelect = { viewModel.setLanguage(it) },
-            onDismiss = { showLanguageSheet = false }
-        )
-    }
 
     if (showImageSourceSheet) {
         SourceSelectionSheet(
-            options = imageSourceOptions.map { it to viewModel.sourceDisplayName(it, languageTag) },
+            options = imageSourceOptions.map { it to viewModel.sourceDisplayName(it) },
             selected = selectedImageSource,
             onSelected = { viewModel.setImageSource(it) },
             onDismiss = { showImageSourceSheet = false }
@@ -585,17 +436,6 @@ private fun SettingsDetailPlaceholder() {
 @Composable
 internal fun SettingsMenu(
     scrollState: ScrollState,
-    themeMode: AppThemeMode,
-    themePresetId: String?,
-    dynamicColorEnabled: Boolean,
-    terminalSettings: TerminalSettings,
-    currentLanguageDisplayName: String,
-    backgroundImagePath: String?,
-    backgroundAlpha: Float,
-    onOpenThemeSheet: () -> Unit,
-    onOpenTerminalSettingsSheet: () -> Unit,
-    onOpenBackgroundSheet: () -> Unit,
-    onOpenLanguageSheet: () -> Unit,
     onOpenManual: () -> Unit,
     onOpen: (SettingsSection) -> Unit
 ) {
@@ -615,18 +455,6 @@ internal fun SettingsMenu(
                 title = stringResource(SettingsSection.Container.titleRes),
                 onClick = { onOpen(SettingsSection.Container) }
             )
-            SettingsDivider()
-            SettingsRow(
-                icon = FeatherIcons.Globe,
-                title = stringResource(SettingsSection.Proxy.titleRes),
-                onClick = { onOpen(SettingsSection.Proxy) }
-            )
-            SettingsDivider()
-            SettingsRow(
-                icon = FeatherIcons.Server,
-                title = stringResource(SettingsSection.RemoteServers.titleRes),
-                onClick = { onOpen(SettingsSection.RemoteServers) }
-            )
         }
 
         // ── 工具与权限 ──
@@ -636,74 +464,6 @@ internal fun SettingsMenu(
                 icon = FeatherIcons.Shield,
                 title = stringResource(SettingsSection.AppPermissions.titleRes),
                 onClick = { onOpen(SettingsSection.AppPermissions) }
-            )
-            SettingsDivider()
-            SettingsRow(
-                icon = FeatherIcons.FileText,
-                title = stringResource(SettingsSection.Log.titleRes),
-                onClick = { onOpen(SettingsSection.Log) }
-            )
-        }
-
-        // ── 外观与语言 ──
-        SettingsGroupHeader(text = stringResource(R.string.settings_category_appearance))
-        SettingsGroup {
-            SettingsRow(
-                icon = FeatherIcons.Moon,
-                title = stringResource(R.string.settings_theme_title),
-                onClick = onOpenThemeSheet,
-                trailing = {
-                    val colorLabel = if (dynamicColorEnabled && isDynamicColorSupported) {
-                        stringResource(R.string.theme_dynamic_color)
-                    } else {
-                        stringResource(AppThemePreset.findById(themePresetId).nameRes)
-                    }
-                    Text(
-                        text = "${stringResource(themeMode.labelRes)} · $colorLabel",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.semanticColors.subtleText
-                    )
-                }
-            )
-            SettingsDivider()
-            SettingsRow(
-                icon = FeatherIcons.Terminal,
-                title = stringResource(R.string.terminal_settings_title),
-                onClick = onOpenTerminalSettingsSheet,
-                trailing = {
-                    Text(
-                        text = stringResource(terminalSettings.theme.nameRes),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.semanticColors.subtleText
-                    )
-                }
-            )
-            SettingsDivider()
-            SettingsRow(
-                icon = FeatherIcons.Image,
-                title = stringResource(R.string.settings_background_image),
-                onClick = onOpenBackgroundSheet,
-                trailing = {
-                    Text(
-                        text = if (backgroundImagePath != null) "${BackgroundSettingsRepository.alphaToSlider(backgroundAlpha).toInt()}%"
-                        else stringResource(R.string.settings_background_image_none),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.semanticColors.subtleText
-                    )
-                }
-            )
-            SettingsDivider()
-            SettingsRow(
-                icon = FeatherIcons.Globe,
-                title = stringResource(R.string.settings_language),
-                onClick = onOpenLanguageSheet,
-                trailing = {
-                    Text(
-                        text = currentLanguageDisplayName,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.semanticColors.subtleText
-                    )
-                }
             )
         }
 

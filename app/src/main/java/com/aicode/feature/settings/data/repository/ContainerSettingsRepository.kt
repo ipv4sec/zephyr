@@ -32,7 +32,7 @@ data class DownloadedImageRecord(
 /**
  * 持久化当前选中的容器 profile 与用户自定义 profile 列表。
  *
- * DataStore 用法与 [ThemeSettingsRepository] 一致（构造注入即可，无需 DI module）。
+ * DataStore 用法：构造注入即可，无需 DI module。
  * 无 [ACTIVE_PROFILE_ID_KEY] 时返回 [ContainerProfile.BUILTIN_ID]，等同改动前——默认内置 Alpine。
  */
 @Singleton
@@ -42,8 +42,6 @@ class ContainerSettingsRepository @Inject constructor(
     private companion object {
         val ACTIVE_PROFILE_ID_KEY = stringPreferencesKey("active_profile_id")
         val CUSTOM_PROFILES_KEY = stringPreferencesKey("custom_profiles_json")
-        /** 远程工作区模式下本地 MCP stdio 等服务的运行容器；无值时默认内置 Alpine。 */
-        val DEFAULT_CONTAINER_ID_KEY = stringPreferencesKey("default_container_profile_id")
         /** 首次启动是否已写入内置 Alpine 默认项；置位后用户删光列表不再自动补回。 */
         val INITIALIZED_KEY = booleanPreferencesKey("initialized")
         /** 「容器与镜像」页使用说明公告已展示内容的哈希；无值或与当前内容哈希不一致时重新弹出。 */
@@ -60,11 +58,6 @@ class ContainerSettingsRepository @Inject constructor(
         prefs[ACTIVE_PROFILE_ID_KEY]?.takeIf { it.isNotBlank() } ?: ContainerProfile.BUILTIN_ID
     }
 
-    /** 远程模式下的默认容器 id；无值时默认内置 Alpine。 */
-    val defaultContainerIdFlow: Flow<String> = context.containerDataStore.data.map { prefs ->
-        prefs[DEFAULT_CONTAINER_ID_KEY]?.takeIf { it.isNotBlank() } ?: ContainerProfile.BUILTIN_ID
-    }
-
     /** 用户自定义 profile 列表（不含内置）。解析失败回退空列表。 */
     val customProfilesFlow: Flow<List<ContainerProfile>> = context.containerDataStore.data.map { prefs ->
         prefs[CUSTOM_PROFILES_KEY]?.let { raw ->
@@ -74,10 +67,6 @@ class ContainerSettingsRepository @Inject constructor(
 
     suspend fun setActiveProfile(id: String) {
         context.containerDataStore.edit { it[ACTIVE_PROFILE_ID_KEY] = id }
-    }
-
-    suspend fun setDefaultContainerId(id: String) {
-        context.containerDataStore.edit { it[DEFAULT_CONTAINER_ID_KEY] = id }
     }
 
     /**

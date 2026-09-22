@@ -6,36 +6,17 @@
     <string name="settings_title">设置</string>
     <string name="settings_select_section_hint">从左侧选择一个设置项</string>
     <string name="settings_container">容器与镜像</string>
-    <string name="settings_log_no_files">还没有日志文件</string>
-    <string name="settings_log_read_failed">读取日志失败: %1$s</string>
-    <string name="settings_log">日志</string>
-    <string name="settings_remote_servers">远程连接</string>
     <string name="settings_about">关于</string>
-    <string name="settings_language">语言</string>
 
 
     <!-- 语言设置页 -->
-    <string name="language_follow_system">跟随系统</string>
 
     <!-- SettingsScreen 通用 -->
     <string name="common_back">返回</string>
-    <string name="settings_refresh_logs">刷新日志</string>    <string name="settings_theme_title">外观主题</string>    <string name="theme_auto">自动</string>
-    <string name="theme_dark">深色</string>
-    <string name="theme_light">浅色</string>
-    <string name="theme_mode_section">明暗模式</string>
-    <string name="theme_preset_section">配色方案</string>
     <string name="theme_preset_default">默认蓝</string>
     <string name="theme_preset_coffee">咖啡</string>
     <string name="theme_preset_graphite">石墨</string>
     <string name="theme_preset_forest">森林</string>
-    <string name="theme_dynamic_color">莫奈取色</string>
-    <string name="theme_dynamic_color_desc">从系统壁纸提取配色，开启后配色方案不再生效</string>
-    <string name="theme_dynamic_color_unsupported">需要 Android 12 及以上系统</string>
-    <string name="settings_background_image">背景图</string>
-    <string name="settings_background_image_none">未设置</string>
-    <string name="settings_background_image_alpha">透明度</string>
-    <string name="settings_background_image_pick">选择图片</string>
-    <string name="settings_background_image_remove">移除背景</string>
     <string name="settings_keepalive_title">后台运行保活</string>
     <string name="settings_keepalive_subtitle">显示前台通知，防止后台被杀</string>
     <string name="settings_screen_on_title">屏幕常亮</string>
@@ -59,7 +40,6 @@
     <!-- Settings category titles -->
     <string name="settings_category_environment">运行环境</string>
     <string name="settings_category_tools">工具与权限</string>
-    <string name="settings_category_appearance">外观与语言</string>
     <string name="settings_category_system">系统</string>
     <string name="settings_category_background">后台运行</string>
     <string name="settings_category_system_permissions">系统权限</string>
@@ -84,29 +64,9 @@
     <string name="common_got_it">知道了</string>
     <string name="common_edit">编辑</string>
     <string name="credential_token">访问令牌 Token / PAT</string>
-    <string name="credential_auto_inject_title">自动注入凭证</string>
-    <string name="credential_auto_inject_hint">把 App 里保存的 git 凭据同步到远程服务器，仅对当前工作区根目录下的仓库生效，不影响你在服务器上手动使用 git</string>
-    <string name="credential_auto_inject_prompt_title">自动注入 git 凭证？</string>
-    <string name="credential_auto_inject_prompt_body">是否让 aicode 把 App 中保存的 git 凭据同步到该远程服务器？仅对当前工作区根目录下的仓库生效，不会改动服务器的全局 git 配置。</string>
-    <string name="credential_auto_inject_enable">开启</string>
     <string name="common_hide">隐藏</string>
 
     <!-- Log -->
-    <string name="log_files">日志文件</string>
-    <string name="log_mcp_prefix">MCP 日志：%1$s</string>
-    <string name="log_no_match">当前筛选条件下没有日志</string>
-    <string name="log_search_hint">搜索日志</string>
-    <string name="log_search_results">匹配 %1$s 行</string>
-    <string name="log_show_last_lines">显示最后 %1$s/%2$s 行</string>
-    <string name="log_show_lines">显示 %1$s 行</string>
-    <string name="log_copy">复制</string>
-    <string name="log_copied">已复制</string>
-    <string name="log_clear_filter">清除筛选</string>
-    <string name="log_copy_menu_title">复制日志</string>
-    <string name="log_copy_line">复制本条日志</string>
-    <string name="log_copy_with_stack">复制本条及堆栈</string>
-    <string name="log_copy_message">复制消息内容</string>
-    <string name="log_follow_latest">实时滚动</string>
 
     <!-- ? -->
 
@@ -147,7 +107,6 @@
     <!-- Container Settings -->
     <string name="container_reset">重置</string>
     <string name="container_add_image">添加镜像</string>
-    <string name="container_remote_ssh">远程 SSH</string>
     <string name="container_custom_image">自定义镜像</string>
     <string name="container_delete_config">删除镜像配置</string>
     <string name="container_delete_confirm">确定删除「%1$s」？%2$s</string>
@@ -161,17 +120,12 @@
     <string name="container_reset_confirm">将删除「%1$s」的 rootfs 目录（含已安装的工具与配置），下次使用时重新解压并初始化。是否继续？</string>
     <string name="container_builtin_badge">内置</string>
     <string name="container_custom_badge">自定义</string>
-    <string name="container_ssh_badge">SSH</string>
     <string name="container_empty">暂无容器与镜像</string>
     <string name="container_empty_desc">添加一个自定义镜像，或恢复内置 Alpine。</string>
     <string name="container_restore_builtin">恢复内置 Alpine</string>
     <string name="container_active">当前使用中</string>
-    <string name="container_set_as_default">设为默认容器</string>
-    <string name="container_default_badge">默认</string>
-    <string name="container_default_desc">远程工作区模式下，本地 MCP 服务运行在此容器上</string>
     <string name="container_shell_desc">shell: %1$s</string>
     <string name="container_edit_image">编辑镜像</string>
-    <string name="container_local_image">本地镜像</string>
     <string name="container_shell_path">Shell</string>
     <string name="container_extra_bindings">挂载</string>
     <string name="container_extra_proot_args">proot 参数</string>
@@ -191,10 +145,6 @@
     <string name="container_env_value">变量值</string>
     <string name="container_no_env_vars">无自定义环境变量</string>
     <string name="container_add_env_var">添加环境变量</string>
-    <string name="container_no_sftp_channel">暂无可用的 SFTP 连接，请先在「远程连接」页添加一个。</string>
-    <string name="container_select_ssh_channel">选择 SSH 通道</string>
-    <string name="container_ssh_channel">SSH 连接通道</string>
-    <string name="container_remote_workspace_path">远程工作区路径</string>
     <string name="container_announcement_title">常见问题</string>
     <string name="container_announcement_got_it">知道了</string>
     <string name="container_download_image">下载镜像</string>
@@ -247,49 +197,13 @@
 
 
     <!-- Providers & Log -->
-    <string name="log_level">日志等级</string>
-    <string name="log_level_desc">记录低于该等级的日志将被忽略。开发期建议 VERBOSE（全部记录）；NONE 关闭日志。</string>
-    <string name="log_file_location">日志文件位于 Android/data/&lt;包名&gt;/files/logs/。</string>
     <!-- Remote Dialogs -->
-    <string name="remote_edit_connection">编辑连接通道</string>
-    <string name="remote_add_connection">添加连接通道</string>
-    <string name="remote_connection_name_hint">连接名称</string>
-    <string name="remote_host_address">主机地址</string>
-    <string name="remote_port">端口</string>
-    <string name="remote_password">密码</string>
-    <string name="remote_auth_password">密码</string>
-    <string name="remote_auth_key">密钥</string>
-    <string name="remote_login_key">登录密钥</string>
-    <string name="remote_select_key">选择密钥</string>
-    <string name="remote_no_keys_hint">暂无密钥，请先到「SSH 密钥」页添加</string>
-    <string name="remote_key_passphrase">口令（可选）</string>
-    <string name="remote_toggle_password">切换密码可见性</string>
-    <string name="remote_test_connection">测试连通性</string>
 
     <!-- Remote Connections -->
 
     <!-- Remote Server -->
-    <string name="remote_workspace_title">远程连接</string>
-    <string name="remote_no_connections">暂无连接配置</string>
-    <string name="remote_no_connections_desc">添加一个 SFTP 连接</string>
 
     <!-- Remote Server ViewModel -->
-    <string name="remote_connect_success">连接成功！</string>
-    <string name="remote_connect_failed">连接失败: %1$s</string>
-    <string name="ssh_host_key_settings_title">SSH 主机密钥</string>
-    <string name="ssh_host_key_tab_keys">密钥</string>
-    <string name="ssh_host_key_tab_fingerprints">指纹</string>
-    <string name="ssh_login_key_add">添加密钥</string>
-    <string name="ssh_login_key_empty">暂无已保存的登录密钥</string>
-    <string name="ssh_login_key_fingerprint_value">公钥指纹：%1$s</string>
-    <string name="ssh_login_key_encrypted">加密密钥（需口令）</string>
-    <string name="ssh_host_key_confirm_title">确认 SSH 主机密钥</string>
-    <string name="ssh_host_key_changed_title">SSH 主机密钥已变化</string>
-    <string name="ssh_host_key_trust">信任并连接</string>
-    <string name="ssh_host_key_reject">拒绝</string>
-    <string name="ssh_host_key_empty">暂无已保存的主机指纹</string>
-    <string name="ssh_host_key_fingerprint_value">指纹：%1$s</string>
-    <string name="ssh_host_key_detail">已保存的服务器主机指纹：\n%1$s</string>
 
     <!-- Remote Sync -->
 
@@ -307,19 +221,6 @@
     <string name="terminal_preparing_env_first_run">正在准备容器环境…\n首次运行会解压容器，请稍候</string>
 
     <!-- Terminal Settings & Themes -->
-    <string name="terminal_settings_title">终端设置</string>
-    <string name="terminal_theme_title">配色主题</string>
-    <string name="terminal_font_size_title">字体大小</string>
-    <string name="terminal_cursor_style_title">光标样式</string>
-    <string name="terminal_cursor_block">方块</string>
-    <string name="terminal_cursor_underline">下划线</string>
-    <string name="terminal_cursor_bar">竖线</string>
-    <string name="terminal_font_title">终端字体</string>
-    <string name="terminal_font_import">导入</string>
-    <string name="terminal_font_default">系统等宽</string>
-    <string name="terminal_font_builtin">JetBrains Mono</string>
-    <string name="terminal_font_delete">删除该字体</string>
-    <string name="terminal_font_import_failed">导入失败，请选择有效的 ttf / otf / ttc 字体文件</string>
     <string name="terminal_theme_termius_dark">Termius Dark</string>
     <string name="terminal_theme_dracula">Dracula</string>
     <string name="terminal_theme_one_dark">One Dark</string>
@@ -334,7 +235,6 @@
     <!-- Workspace Picker -->
 
     <!-- Helper Strings -->
-    <string name="container_channel_deleted">通道已删除</string>
 
     <!-- 崩溃错误页 -->
     <string name="crash_title">应用遇到未知错误</string>
@@ -361,31 +261,7 @@
 
 
     <!-- 远程服务器删除确认 -->
-    <string name="remote_delete_connection_confirm">确定删除连接「%1$s」吗？使用该连接的远程 SSH 容器配置将不可用。</string>
 
     <!-- 代理设置 -->
-    <string name="proxy_title">网络代理</string>
-    <string name="proxy_enable">启用代理</string>
-    <string name="proxy_enable_subtitle">开启后 App 网络请求与容器内命令统一走代理</string>
-    <string name="proxy_type">代理类型</string>
-    <string name="proxy_type_http">HTTP</string>
-    <string name="proxy_type_socks5">SOCKS5</string>
-    <string name="proxy_test_title">连通性测试</string>
-    <string name="proxy_test">测试代理</string>
-    <string name="proxy_testing">测试中…</string>
-    <string name="proxy_test_ok">代理可用（HTTP %1$d）</string>
-    <string name="proxy_test_http_error">代理返回异常状态 HTTP %1$d：%2$s</string>
-    <string name="proxy_test_connect_failed">连接代理失败：%1$s</string>
-    <string name="proxy_test_invalid_config">请先填写有效的服务器地址与端口（1-65535）</string>
-    <string name="proxy_test_url_label">测试地址</string>
-    <string name="proxy_test_url_placeholder">https://www.google.com</string>
-    <string name="proxy_host">服务器地址</string>
-    <string name="proxy_host_placeholder">如 127.0.0.1</string>
-    <string name="proxy_port">端口</string>
-    <string name="proxy_port_placeholder">如 7890</string>
-    <string name="proxy_username">账号（可选）</string>
-    <string name="proxy_password">密码（可选）</string>
-    <string name="proxy_no_proxy">不走代理的地址</string>
-    <string name="proxy_no_proxy_hint">逗号分隔；支持通配符 *、host:port、CIDR 网段</string>
 
 </resources>

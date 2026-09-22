@@ -134,23 +134,6 @@ fun CredentialScreen(
                     contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, top = Spacing.lg),
                     verticalArrangement = Arrangement.spacedBy(Spacing.md)
                 ) {
-                    if (state.isRemote) {
-                        item(key = "auto-inject") {
-                            SettingsGroup {
-                                SettingsRow(
-                                    icon = FeatherIcons.Key,
-                                    title = stringResource(R.string.credential_auto_inject_title),
-                                    subtitle = stringResource(R.string.credential_auto_inject_hint),
-                                    trailing = {
-                                        AppSwitch(
-                                            checked = state.autoInjectEnabled,
-                                            onCheckedChange = viewModel::setAutoInject
-                                        )
-                                    }
-                                )
-                            }
-                        }
-                    }
                     item(key = "header") {
                         SectionHeader(stringResource(R.string.credential_count, state.credentials.size))
                     }
@@ -167,25 +150,6 @@ fun CredentialScreen(
                         }
                     }
                 }
-            }
-
-            // 远程模式下首次进入该服务器：询问是否需要自动注入凭证
-            if (state.showAutoInjectPrompt) {
-                AlertDialog(
-                    onDismissRequest = { viewModel.dismissAutoInjectPrompt(false) },
-                    title = { Text(stringResource(R.string.credential_auto_inject_prompt_title)) },
-                    text = { Text(stringResource(R.string.credential_auto_inject_prompt_body)) },
-                    confirmButton = {
-                        TextButton(onClick = { viewModel.dismissAutoInjectPrompt(true) }) {
-                            Text(stringResource(R.string.credential_auto_inject_enable))
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { viewModel.dismissAutoInjectPrompt(false) }) {
-                            Text(stringResource(R.string.common_cancel))
-                        }
-                    }
-                )
             }
         }
     }

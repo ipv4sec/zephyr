@@ -6,36 +6,17 @@
     <string name="settings_title">Settings</string>
     <string name="settings_select_section_hint">Pick a setting from the list</string>
     <string name="settings_container">Container &amp; Images</string>
-    <string name="settings_log_no_files">No log files yet</string>
-    <string name="settings_log_read_failed">Failed to read log: %1$s</string>
-    <string name="settings_log">Log</string>
-    <string name="settings_remote_servers">Remote Connections</string>
     <string name="settings_about">About</string>
-    <string name="settings_language">Language</string>
 
 
     <!-- Language settings -->
-    <string name="language_follow_system">Follow System</string>
 
     <!-- SettingsScreen common -->
     <string name="common_back">Back</string>
-    <string name="settings_refresh_logs">Refresh logs</string>    <string name="settings_theme_title">Appearance</string>    <string name="theme_auto">Auto</string>
-    <string name="theme_dark">Dark</string>
-    <string name="theme_light">Light</string>
-    <string name="theme_mode_section">Appearance mode</string>
-    <string name="theme_preset_section">Color theme</string>
     <string name="theme_preset_default">Default Blue</string>
     <string name="theme_preset_coffee">Coffee</string>
     <string name="theme_preset_graphite">Graphite</string>
     <string name="theme_preset_forest">Forest</string>
-    <string name="theme_dynamic_color">Dynamic color</string>
-    <string name="theme_dynamic_color_desc">Derive colors from your wallpaper. Overrides the color theme above.</string>
-    <string name="theme_dynamic_color_unsupported">Requires Android 12 or newer</string>
-    <string name="settings_background_image">Background image</string>
-    <string name="settings_background_image_none">None</string>
-    <string name="settings_background_image_alpha">Opacity</string>
-    <string name="settings_background_image_pick">Pick image</string>
-    <string name="settings_background_image_remove">Remove background</string>
     <string name="settings_keepalive_title">Background keepalive</string>
     <string name="settings_keepalive_subtitle">Foreground notification prevents background kill</string>
     <string name="settings_screen_on_title">Keep screen on</string>
@@ -59,7 +40,6 @@
     <!-- Settings category titles -->
     <string name="settings_category_environment">Environment</string>
     <string name="settings_category_tools">Tools  &amp; Permissions</string>
-    <string name="settings_category_appearance">Appearance  &amp; Language</string>
     <string name="settings_category_system">System</string>
     <string name="settings_category_background">Background</string>
     <string name="settings_category_system_permissions">System permissions</string>
@@ -84,29 +64,9 @@
     <string name="common_got_it">Got it</string>
     <string name="common_edit">Edit</string>
     <string name="credential_token">Access Token / PAT</string>
-    <string name="credential_auto_inject_title">Auto-inject credentials</string>
-    <string name="credential_auto_inject_hint">Sync git credentials saved in the app to this remote server, effective only for repositories under the current workspace root. Does not affect your manual git usage on the server.</string>
-    <string name="credential_auto_inject_prompt_title">Auto-inject git credentials?</string>
-    <string name="credential_auto_inject_prompt_body">Allow aicode to sync git credentials saved in the app to this remote server? It only applies to repositories under the current workspace root and will not modify the server\'s global git config.</string>
-    <string name="credential_auto_inject_enable">Enable</string>
     <string name="common_hide">Hide</string>
 
     <!-- Log -->
-    <string name="log_files">Log Files</string>
-    <string name="log_mcp_prefix">MCP Log: %1$s</string>
-    <string name="log_no_match">No logs match the current filter</string>
-    <string name="log_search_hint">Search logs</string>
-    <string name="log_search_results">%1$s matches</string>
-    <string name="log_show_last_lines">Showing last %1$s/%2$s lines</string>
-    <string name="log_show_lines">Showing %1$s lines</string>
-    <string name="log_copy">Copy</string>
-    <string name="log_copied">Copied</string>
-    <string name="log_clear_filter">Clear filter</string>
-    <string name="log_copy_menu_title">Copy Log</string>
-    <string name="log_copy_line">Copy this line</string>
-    <string name="log_copy_with_stack">Copy with stack trace</string>
-    <string name="log_copy_message">Copy message</string>
-    <string name="log_follow_latest">Live</string>
 
     <!-- ? -->
 
@@ -147,7 +107,6 @@
     <!-- Container Settings -->
     <string name="container_reset">Reset</string>
     <string name="container_add_image">Add Image</string>
-    <string name="container_remote_ssh">Remote SSH</string>
     <string name="container_custom_image">Custom Image</string>
     <string name="container_delete_config">Delete Image Config</string>
     <string name="container_delete_confirm">Delete "%1$s"? %2$s</string>
@@ -161,17 +120,12 @@
     <string name="container_reset_confirm">This will delete the rootfs directory of "%1$s" (including installed tools and configs). It will be re-extracted and initialized on next use. Continue?</string>
     <string name="container_builtin_badge">Built-in</string>
     <string name="container_custom_badge">Custom</string>
-    <string name="container_ssh_badge">SSH</string>
     <string name="container_empty">No containers or images</string>
     <string name="container_empty_desc">Add a custom image, or restore the built-in Alpine.</string>
     <string name="container_restore_builtin">Restore Built-in Alpine</string>
     <string name="container_active">Currently in use</string>
-    <string name="container_set_as_default">Set as default container</string>
-    <string name="container_default_badge">Default</string>
-    <string name="container_default_desc">In remote workspace mode, local MCP services run in this container</string>
     <string name="container_shell_desc">Shell: %1$s</string>
     <string name="container_edit_image">Edit Image</string>
-    <string name="container_local_image">Local Image</string>
     <string name="container_shell_path">Shell</string>
     <string name="container_extra_bindings">Mounts</string>
     <string name="container_extra_proot_args">Proot args</string>
@@ -191,10 +145,6 @@
     <string name="container_env_value">Variable value</string>
     <string name="container_no_env_vars">No custom environment variables</string>
     <string name="container_add_env_var">Add environment variable</string>
-    <string name="container_no_sftp_channel">No SFTP connection yet. Add one on the "Remote Connections" page first.</string>
-    <string name="container_select_ssh_channel">Select SSH Channel</string>
-    <string name="container_ssh_channel">SSH Channel</string>
-    <string name="container_remote_workspace_path">Remote Workspace Path</string>
     <string name="container_announcement_title">FAQ</string>
     <string name="container_announcement_got_it">Got it</string>
     <string name="container_download_image">Download Images</string>
@@ -247,49 +197,13 @@
 
 
     <!-- Providers & Log -->
-    <string name="log_level">Log Level</string>
-    <string name="log_level_desc">Logs below this level will be ignored. Use VERBOSE during development (log all); NONE to disable logging.</string>
-    <string name="log_file_location">Log files are located at Android/data/&lt;package&gt;/files/logs/.</string>
     <!-- Remote Dialogs -->
-    <string name="remote_edit_connection">Edit Connection Channel</string>
-    <string name="remote_add_connection">Add Connection Channel</string>
-    <string name="remote_connection_name_hint">Connection name</string>
-    <string name="remote_host_address">Host</string>
-    <string name="remote_port">Port</string>
-    <string name="remote_password">Password</string>
-    <string name="remote_auth_password">Password</string>
-    <string name="remote_auth_key">Key</string>
-    <string name="remote_login_key">Login key</string>
-    <string name="remote_select_key">Select key</string>
-    <string name="remote_no_keys_hint">No keys yet, add one in the SSH Keys page</string>
-    <string name="remote_key_passphrase">Passphrase (optional)</string>
-    <string name="remote_toggle_password">Toggle password visibility</string>
-    <string name="remote_test_connection">Test Connection</string>
 
     <!-- Remote Connections -->
 
     <!-- Remote Server -->
-    <string name="remote_workspace_title">Remote Connections</string>
-    <string name="remote_no_connections">No connections yet</string>
-    <string name="remote_no_connections_desc">Add an SFTP connection</string>
 
     <!-- Remote Server ViewModel -->
-    <string name="remote_connect_success">Connection successful!</string>
-    <string name="remote_connect_failed">Connection failed: %1$s</string>
-    <string name="ssh_host_key_settings_title">SSH Host Keys</string>
-    <string name="ssh_host_key_tab_keys">Keys</string>
-    <string name="ssh_host_key_tab_fingerprints">Fingerprints</string>
-    <string name="ssh_login_key_add">Add key</string>
-    <string name="ssh_login_key_empty">No saved login keys</string>
-    <string name="ssh_login_key_fingerprint_value">Public key fingerprint: %1$s</string>
-    <string name="ssh_login_key_encrypted">Encrypted (passphrase required)</string>
-    <string name="ssh_host_key_confirm_title">Confirm SSH Host Key</string>
-    <string name="ssh_host_key_changed_title">SSH Host Key Changed</string>
-    <string name="ssh_host_key_trust">Trust and connect</string>
-    <string name="ssh_host_key_reject">Reject</string>
-    <string name="ssh_host_key_empty">No saved host fingerprints</string>
-    <string name="ssh_host_key_fingerprint_value">Fingerprint: %1$s</string>
-    <string name="ssh_host_key_detail">Saved server host fingerprint:\n%1$s</string>
 
     <!-- Remote Sync -->
 
@@ -307,19 +221,6 @@
     <string name="terminal_preparing_env_first_run">Preparing container environment…\nFirst run will extract the container, please wait</string>
 
     <!-- Terminal Settings & Themes -->
-    <string name="terminal_settings_title">Terminal Settings</string>
-    <string name="terminal_theme_title">Color Theme</string>
-    <string name="terminal_font_size_title">Font Size</string>
-    <string name="terminal_cursor_style_title">Cursor Style</string>
-    <string name="terminal_cursor_block">Block</string>
-    <string name="terminal_cursor_underline">Underline</string>
-    <string name="terminal_cursor_bar">Bar</string>
-    <string name="terminal_font_title">Terminal Font</string>
-    <string name="terminal_font_import">Import</string>
-    <string name="terminal_font_default">System Monospace</string>
-    <string name="terminal_font_builtin">JetBrains Mono</string>
-    <string name="terminal_font_delete">Delete this font</string>
-    <string name="terminal_font_import_failed">Import failed. Please pick a valid ttf / otf / ttc font file</string>
     <string name="terminal_theme_termius_dark">Termius Dark</string>
     <string name="terminal_theme_dracula">Dracula</string>
     <string name="terminal_theme_one_dark">One Dark</string>
@@ -334,7 +235,6 @@
     <!-- Workspace Picker -->
 
     <!-- Helper Strings -->
-    <string name="container_channel_deleted">Channel deleted</string>
 
     <!-- Crash page -->
     <string name="crash_title">App encountered an unexpected error</string>
@@ -361,31 +261,7 @@
 
 
     <!-- Remote server delete confirmation -->
-    <string name="remote_delete_connection_confirm">Delete connection “%1$s”? Remote SSH container profiles using it will become unavailable.</string>
 
     <!-- Proxy settings -->
-    <string name="proxy_title">Network Proxy</string>
-    <string name="proxy_enable">Enable proxy</string>
-    <string name="proxy_enable_subtitle">Route App network requests and container commands through the proxy</string>
-    <string name="proxy_type">Proxy type</string>
-    <string name="proxy_type_http">HTTP</string>
-    <string name="proxy_type_socks5">SOCKS5</string>
-    <string name="proxy_test_title">Connectivity test</string>
-    <string name="proxy_test">Test proxy</string>
-    <string name="proxy_testing">Testing…</string>
-    <string name="proxy_test_ok">Proxy works (HTTP %1$d)</string>
-    <string name="proxy_test_http_error">Proxy returned unexpected status HTTP %1$d: %2$s</string>
-    <string name="proxy_test_connect_failed">Failed to connect to proxy: %1$s</string>
-    <string name="proxy_test_invalid_config">Enter a valid server address and port (1-65535) first</string>
-    <string name="proxy_test_url_label">Test URL</string>
-    <string name="proxy_test_url_placeholder">https://www.google.com</string>
-    <string name="proxy_host">Server address</string>
-    <string name="proxy_host_placeholder">e.g. 127.0.0.1</string>
-    <string name="proxy_port">Port</string>
-    <string name="proxy_port_placeholder">e.g. 7890</string>
-    <string name="proxy_username">Account (optional)</string>
-    <string name="proxy_password">Password (optional)</string>
-    <string name="proxy_no_proxy">No-proxy addresses</string>
-    <string name="proxy_no_proxy_hint">Comma-separated; supports wildcards, host:port and CIDR ranges</string>
 
 </resources>

@@ -27,9 +27,8 @@ enum class LogLevel {
  * `/storage/emulated/0/Android/data/<包名>/files/logs/` 直接查看，无需 root。
  * 所有写入都串行化到单线程后台执行，避免阻塞主线程与多线程交错。同时镜像一份到 [android.util.Log]。
  *
- * 支持按等级过滤：低于 [minLevel] 的日志（含 logcat 镜像与落盘）一律跳过。等级由
- * `LogSettingsRepository` 持久化、`AIEditorApp` 在启动与设置变更时通过 [setMinLevel] 同步。
- * 开发期默认 [LogLevel.VERBOSE]（全量记录）。
+ * 支持按等级过滤：低于 [minLevel] 的日志（含 logcat 镜像与落盘）一律跳过。
+ * 等级设置项已随轻量化退役，固定 [LogLevel.VERBOSE]（全量记录）。
  *
  * 使用前需在 [Application.onCreate] 调用一次 [init]。
  */

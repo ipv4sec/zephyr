@@ -21,16 +21,11 @@ data class CommandResult(val output: String, val exitCode: Int?, val outputTrunc
 /**
  * 命令执行后端抽象：把"在哪执行命令"从硬编码的本地 PRoot 解耦。
  *
- * 两套实现：
- * - [LinuxContainerEngine]：本地 PRoot 容器，原有逻辑零变化；
- * - `RemoteSshEngine`：远程 SSH 服务器，用 sshj exec channel 执行。
- *
- * 上层业务（终端会话、文件同步等）依赖本接口而非具体实现，
- * 由 DI 按当前执行模式注入对应实例。
+ * 实现：[LinuxContainerEngine]（本地 PRoot 容器）。上层业务依赖本接口而非具体实现。
  *
  * PRoot 专属方法（[LinuxContainerEngine.startStdioProcess]、
  * [LinuxContainerEngine.buildProotInvocation]、[LinuxContainerEngine.incPromptInFlight] 等）
- * 不属于本接口——它们仅供本地 MCP stdio / 凭据 helper / 终端 PTY 使用，远程模式下仍走本地。
+ * 不属于本接口——它们仅供本地 MCP stdio / 凭据 helper / 终端 PTY 使用。
  */
 interface CommandEngine {
 

@@ -5,7 +5,7 @@ export default defineConfig({
   lang: 'zh-Hans',
   title: 'AiCode',
   titleTemplate: ':title | AiCode - 手机端 AI 编程工具与终端',
-  description: 'AiCode 是一款开源的 Android 端 AI 编程与移动工作站工具。内置 Linux 容器与终端环境，AI Agent 可自主读写文件、执行 Shell 命令与运行构建，深度集成 MCP 协议、Git 版本控制与远程 SSH 开发。',
+  description: 'AiCode 是一款开源的 Android 端 AI 编程与移动工作站工具。内置 Linux 容器与终端环境，AI Agent 可自主读写文件、执行 Shell 命令与运行构建，深度集成 MCP 协议与 Git 版本控制。',
   cleanUrls: true,
   lastUpdated: true,
   sitemap: {
@@ -14,17 +14,17 @@ export default defineConfig({
   head: [
     ['link', { rel: 'icon', href: '/logo.png', type: 'image/png' }],
     ['meta', { name: 'theme-color', content: '#3c8772' }],
-    ['meta', { name: 'keywords', content: 'AiCode, Android AI 编程, 手机编程, 移动端开发, Linux 终端, PRoot, Termux, AI Agent, MCP 协议, 手机代码编辑器, Git 客户端, 移动工作站, 手机跑终端, 远程 SSH 开发' }],
+    ['meta', { name: 'keywords', content: 'AiCode, Android AI 编程, 手机编程, 移动端开发, Linux 终端, PRoot, Termux, AI Agent, MCP 协议, 手机代码编辑器, Git 客户端, 移动工作站, 手机跑终端' }],
     ['meta', { name: 'author', content: 'AiCode Team' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'AiCode' }],
     ['meta', { property: 'og:title', content: 'AiCode - 手机端 AI 编程工具与内置 Linux 终端' }],
-    ['meta', { property: 'og:description', content: 'Android 端全功能 AI 编程工具：内置 Linux 容器与终端、AI Agent 自动修改代码与执行命令、MCP 工具扩展、Git 版本管理与远程 SSH 连接。' }],
+    ['meta', { property: 'og:description', content: 'Android 端全功能 AI 编程工具：内置 Linux 容器与终端、AI Agent 自动修改代码与执行命令、MCP 工具扩展与 Git 版本管理。' }],
     ['meta', { property: 'og:image', content: 'https://aicode.murk.top/logo.png' }],
     ['meta', { property: 'og:url', content: 'https://aicode.murk.top/' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ['meta', { name: 'twitter:title', content: 'AiCode - 手机端 AI 编程工具与内置 Linux 终端' }],
-    ['meta', { name: 'twitter:description', content: 'Android 端全功能 AI 编程工具：内置 Linux 容器与终端、AI Agent 自动修改代码与执行命令、MCP 工具扩展、Git 版本管理与远程 SSH 连接。' }],
+    ['meta', { name: 'twitter:description', content: 'Android 端全功能 AI 编程工具：内置 Linux 容器与终端、AI Agent 自动修改代码与执行命令、MCP 工具扩展与 Git 版本管理。' }],
     ['meta', { name: 'twitter:image', content: 'https://aicode.murk.top/logo.png' }]
   ],
   themeConfig: {
@@ -52,18 +52,13 @@ export default defineConfig({
           text: '执行环境',
           items: [
             { text: '容器与镜像', link: '/guide/container' },
-            { text: '终端', link: '/guide/terminal' },
-            { text: '远程 SSH 模式', link: '/guide/remote-ssh' },
-            { text: '远程连接', link: '/guide/connections' },
-            { text: '网络代理', link: '/guide/proxy' }
+            { text: '终端', link: '/guide/terminal' }
           ]
         },
         {
           text: '设置与维护',
           items: [
             { text: '软件权限', link: '/guide/app-permissions' },
-            { text: '外观与语言', link: '/guide/appearance' },
-            { text: '日志与故障排查', link: '/guide/logs' },
             { text: '关于与更新', link: '/guide/about' }
           ]
         }

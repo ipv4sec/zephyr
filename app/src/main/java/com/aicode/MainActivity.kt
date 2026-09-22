@@ -6,7 +6,6 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,17 +13,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -34,32 +26,23 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.aicode.core.theme.AIEditorTheme
-import com.aicode.core.theme.AppThemePreset
 import com.aicode.core.ui.PAGE_MOTION_MS
 import com.aicode.core.ui.pageEnter
 import com.aicode.core.ui.pageExit
 import com.aicode.feature.credentials.presentation.component.CredentialScreen
 import com.aicode.feature.settings.data.repository.KeepaliveSettingsRepository
-import com.aicode.feature.settings.data.repository.AppThemeMode
-import com.aicode.feature.settings.data.repository.BackgroundSettingsRepository
 import com.aicode.feature.settings.data.repository.ScreenOnSettingsRepository
-import com.aicode.feature.settings.data.repository.ThemeSettingsRepository
 import com.aicode.feature.settings.presentation.SettingsViewModel
 import com.aicode.feature.settings.presentation.UpdateCheckUiState
 import com.aicode.feature.settings.presentation.component.githubReleaseUrl
 import com.aicode.feature.settings.presentation.component.SettingsScreen
 import com.aicode.feature.settings.presentation.component.UpdateCheckDialog
-import com.aicode.feature.settings.presentation.component.decodeBackgroundBitmap
 import com.aicode.feature.settings.presentation.component.openUrl
 import com.aicode.feature.terminal.domain.TerminalKeepaliveService
 import com.aicode.feature.terminal.presentation.TerminalViewModel
 import com.aicode.feature.terminal.presentation.component.TerminalScreen
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import com.aicode.R
 
@@ -70,72 +53,21 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var keepaliveSettings: KeepaliveSettingsRepository
 
-    @Inject
-    lateinit var themeSettings: ThemeSettingsRepository
-
-    @Inject
-    lateinit var backgroundSettings: BackgroundSettingsRepository
-
     /** 屏幕常亮开关：只在 App 前台约束屏幕，切后台由系统自动失效。 */
     @Inject
     lateinit var screenOnSettings: ScreenOnSettingsRepository
-
-    /** 语言偏好：attachBaseContext 时同步读取以应用 locale，变化时 recreate。 */
-    @Inject
-    lateinit var languageSettings: com.aicode.feature.settings.data.repository.LanguageSettingsRepository
-
-    /** App 回到前台时，远程模式下若 SSH 断了触发重连。 */
-    @Inject
-    lateinit var remoteSshConnection: com.aicode.core.container.RemoteSshConnection
-
-    @Inject
-    lateinit var executionModeHolder: com.aicode.feature.settings.data.repository.ExecutionModeHolder
 
     /** 终端跑 git 等命令缺凭据时的统一弹窗桥：在 AIEditorApp 启动后监听 helper 的文件 IPC 请求。 */
     @Inject
     lateinit var credentialRequestBridge: com.aicode.feature.credentials.data.CredentialRequestBridge
 
-    override fun attachBaseContext(newBase: android.content.Context) {
-        // 在 Activity 创建前同步应用用户选择的语言，确保冷启动也生效。
-        // Hilt 尚未注入，直接从 SharedPreferences 同步读取。
-        val tag = newBase.getSharedPreferences("language_prefs_sync", android.content.Context.MODE_PRIVATE)
-            .getString("language_tag", null)
-        val context = if (tag.isNullOrBlank()) {
-            newBase
-        } else {
-            val config = android.content.res.Configuration(newBase.resources.configuration)
-            config.setLocale(java.util.Locale.forLanguageTag(tag))
-            newBase.createConfigurationContext(config)
-        }
-        super.attachBaseContext(context)
-    }
-
-    @Suppress("DEPRECATION") // 全局更新 application resources locale，createConfigurationContext 无法替代
+    @Suppress("DEPRECATION")
     override fun onCreate(savedInstanceState: Bundle?) {
         // 从冷启动闪屏主题恢复为应用主主题
         setTheme(R.style.Theme_AICode)
         // 绘制到系统状态栏/导航栏之下，让应用背景与系统栏融为一体（消除割裂的色块）。
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        // 监听语言偏好变化，更新 Application/Activity locale 后重建。
-        lifecycleScope.launch {
-            languageSettings.languageFlow.drop(1).distinctUntilChanged().collect { tag ->
-                // 同步更新 Application context 的 Configuration，确保非 Activity 来源的
-                // Resources（如 ViewModel 中 context.getString）也能拿到正确 locale。
-                val app = applicationContext
-                if (tag.isNullOrBlank()) {
-                    // 跟随系统：重置为系统默认 Configuration
-                    val sysConfig = android.content.res.Configuration(resources.configuration)
-                    sysConfig.setLocale(java.util.Locale.getDefault())
-                    app.resources.updateConfiguration(sysConfig, app.resources.displayMetrics)
-                } else {
-                    val config = android.content.res.Configuration(app.resources.configuration)
-                    config.setLocale(java.util.Locale.forLanguageTag(tag))
-                    app.resources.updateConfiguration(config, app.resources.displayMetrics)
-                }
-                recreate()
-            }
-        }
         // 屏幕常亮：窗口标志只在 Activity 可见时约束屏幕，退到后台系统自动放开，无需手动释放。
         lifecycleScope.launch {
             screenOnSettings.enabledFlow.collect { enabled ->
@@ -153,63 +85,26 @@ class MainActivity : ComponentActivity() {
             window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING)
         }
         setContent {
-            val themeMode by themeSettings.themeModeFlow.collectAsStateWithLifecycle(initialValue = AppThemeMode.AUTO)
-            val themePresetId by themeSettings.themePresetIdFlow.collectAsStateWithLifecycle(initialValue = null)
-            val dynamicColor by themeSettings.dynamicColorFlow.collectAsStateWithLifecycle(initialValue = false)
-            val systemDarkTheme = isSystemInDarkTheme()
-            val darkTheme = when (themeMode) {
-                AppThemeMode.AUTO -> systemDarkTheme
-                AppThemeMode.DARK -> true
-                AppThemeMode.LIGHT -> false
-            }
+            // 主题设置项已随轻量化退役：跟随系统深浅色，用默认配色。
+            val darkTheme = isSystemInDarkTheme()
             val view = LocalView.current
-            SideEffect {
+            androidx.compose.runtime.SideEffect {
                 val controller = WindowCompat.getInsetsController(window, view)
                 controller.isAppearanceLightStatusBars = !darkTheme
                 controller.isAppearanceLightNavigationBars = !darkTheme
             }
 
-            AIEditorTheme(
-                darkTheme = darkTheme,
-                dynamicColor = dynamicColor,
-                preset = AppThemePreset.findById(themePresetId)
-            ) {
+            AIEditorTheme(darkTheme = darkTheme) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    // 全局自定义背景图：叠加在所有页面内容之上（水印效果），透明度可调。
-                    // 不拦截触摸事件；弹窗（Dialog 独立窗口）不受层级影响。
-                    val bgPath by backgroundSettings.imagePathFlow.collectAsStateWithLifecycle(initialValue = null)
-                    val bgAlpha by backgroundSettings.alphaFlow.collectAsStateWithLifecycle(initialValue = BackgroundSettingsRepository.DEFAULT_ALPHA)
                     Box(modifier = Modifier.fillMaxSize()) {
                         AppNavigation()
                         // 全局凭据弹窗：覆盖所有页面，命令行 git 缺凭据在任意页面都能弹。
                         com.aicode.feature.credentials.presentation.component.GlobalCredentialDialogHost(
                             bridge = credentialRequestBridge
                         )
-                        if (bgPath != null && bgAlpha > 0f) {
-                            val screen = LocalView.current
-                            val bitmap by produceState<ImageBitmap?>(initialValue = null, bgPath) {
-                                value = kotlinx.coroutines.withContext(Dispatchers.IO) {
-                                    decodeBackgroundBitmap(
-                                        bgPath!!,
-                                        screen.width.coerceAtLeast(1),
-                                        screen.height.coerceAtLeast(1)
-                                    )
-                                }
-                            }
-                            bitmap?.let {
-                                Image(
-                                    bitmap = it,
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .alpha(bgAlpha)
-                                )
-                            }
-                        }
                     }
                 }
             }
@@ -219,16 +114,6 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             if (keepaliveSettings.isEnabled()) {
                 TerminalKeepaliveService.enablePersistent(this@MainActivity)
-            }
-        }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        // 远程模式回到前台时，若 SSH 断了立即触发重连，不等 supervisor 轮询
-        if (executionModeHolder.currentMode() == com.aicode.feature.settings.data.repository.ExecutionMode.REMOTE_SSH) {
-            lifecycleScope.launch {
-                runCatching { remoteSshConnection.tryReconnectIfDisconnected() }
             }
         }
     }

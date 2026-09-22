@@ -4,7 +4,6 @@ import com.aicode.core.util.BoundedLineReader
 import com.aicode.core.util.FileLogger
 import com.aicode.core.util.LINE_TRUNCATED_NOTE
 import com.aicode.R
-import com.aicode.feature.settings.data.repository.ExecutionMode
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -566,10 +565,9 @@ class LinuxContainerEngine @Inject constructor(
 
     /**
      * 容器首次运行后识别系统类型（读 /etc/os-release 的 ID 字段）并写入缓存；
-     * 已有缓存或识别失败跳过，下次运行再试。远程 SSH 无本地 rootfs，不检测。
+     * 已有缓存或识别失败跳过，下次运行再试。
      */
     private suspend fun detectAndCacheOsIfNeeded(profile: ContainerProfile) {
-        if (profile.mode == ExecutionMode.REMOTE_SSH) return
         if (containerOsDetector.cachedOs(profile.id) != null) return
         runCatching {
             val result = execCaptured(
@@ -742,9 +740,7 @@ class LinuxContainerEngine @Inject constructor(
             "GIT_CONFIG_VALUE_0" to "*",
             "TERM" to "xterm-256color",
             "LANG" to "C.UTF-8"
-            // 全局 HTTP 代理：开启时注入 HTTP_PROXY/HTTPS_PROXY/ALL_PROXY/NO_PROXY，
-            // 容器内 curl/git/npm/pip 等一律走代理；关闭或配置不完整时为空 map 不影响直连。
-        ) + com.aicode.core.net.AppProxy.proxyEnv(context)
+        )
     }
 
     private fun buildProcessBuilder(invocation: ProotInvocation): ProcessBuilder {

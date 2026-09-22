@@ -127,9 +127,7 @@ class UpdateCheckService @Inject constructor(
     private companion object {
         const val GITHUB_RELEASES_API = "https://api.github.com/repos/jieapi/aicode/releases"
         val SHARED_CLIENT by lazy {
-            okhttp3.OkHttpClient.Builder()
-                .proxyAuthenticator(com.aicode.core.net.AppProxy.okHttpAuthenticator)
-                .build()
+            okhttp3.OkHttpClient.Builder().build()
         }
     }
 }

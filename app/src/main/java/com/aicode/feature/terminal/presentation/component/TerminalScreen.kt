@@ -102,7 +102,7 @@ fun TerminalScreen(
     val tabs by viewModel.tabs.collectAsStateWithLifecycle()
     val activeTabId by viewModel.activeTabId.collectAsStateWithLifecycle()
     val revision by viewModel.revision.collectAsStateWithLifecycle()
-    val terminalSettings by viewModel.terminalSettings.collectAsStateWithLifecycle()
+    val terminalSettings = viewModel.terminalSettings
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -127,7 +127,7 @@ fun TerminalScreen(
                     }
                 },
                 actions = {
-                    // 滑杆：跳全局设置页（终端自身设置在「设置 → 外观与语言 → 终端设置」打开同一抽屉）。
+                    // 滑杆：跳全局设置页（容器与镜像 / 软件权限 / 关于等）。
                     IconButton(onClick = onNavigateToSettings) {
                         Icon(FeatherIcons.Sliders, contentDescription = stringResource(R.string.settings_title))
                     }

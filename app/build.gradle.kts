@@ -234,7 +234,6 @@ android {
             excludes += "META-INF/NOTICE.txt"
             excludes += "META-INF/notice.txt"
             excludes += "META-INF/INDEX.LIST"
-            excludes += "/sshj.properties"
             excludes += "/kotlin-tooling-metadata.json"
             excludes += "/DebugProbesKt.bin"
         }
@@ -290,11 +289,6 @@ dependencies {
     ksp("com.google.dagger:hilt-compiler:2.56.1")
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
 
-    // Room 数据库
-    implementation("androidx.room:room-runtime:2.7.1")
-    implementation("androidx.room:room-ktx:2.7.1")
-    ksp("androidx.room:room-compiler:2.7.1")
-
     // DataStore
     implementation("androidx.datastore:datastore-preferences:1.1.4")
 
@@ -316,12 +310,6 @@ dependencies {
 
     // YAML 解析 (用于 Skill Frontmatter)
     implementation("org.yaml:snakeyaml:2.2")
-
-    // 远程 SSH/SFTP 链路（终端远程模式、连接管理与连通性测试）
-    implementation("com.hierynomus:sshj:0.38.0")
-    // BouncyCastle：sshj 0.38.0 用 X25519 密钥交换，Android 自带裁剪版 BC 不含该算法，
-    // 需显式引入完整版并注册替换（见 AIEditorApp.registerBouncyCastle）。版本与 sshj 传递依赖一致。
-    implementation("org.bouncycastle:bcprov-jdk18on:1.75")
 
     // 容器：解压 Alpine rootfs tar.gz（正确处理 symlink/hardlink/权限位）
     implementation("org.apache.commons:commons-compress:1.26.2")
@@ -373,10 +361,6 @@ dependencies {
     androidTestImplementation(composeBom)
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
-}
-
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 // assets 合并前必须先生成文档，否则首次构建（或 clean 后）APK 里会没有 docs/。

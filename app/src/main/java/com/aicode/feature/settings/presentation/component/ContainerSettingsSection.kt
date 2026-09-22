@@ -31,18 +31,12 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
-import com.aicode.core.ui.AppSwitch
-import com.aicode.core.ui.SegmentedTabs
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -77,16 +71,13 @@ import com.aicode.core.theme.Spacing
 import com.aicode.core.theme.semanticColors
 import com.aicode.core.container.ContainerProfile
 import com.aicode.core.container.RootfsSource
-import com.aicode.feature.settings.data.repository.ExecutionMode
 import com.aicode.feature.settings.presentation.ContainerResetUiState
-import com.aicode.feature.workspace.domain.model.RemoteConnection
 import compose.icons.FeatherIcons
 import compose.icons.feathericons.Check
 import compose.icons.feathericons.Edit3
 import compose.icons.feathericons.HardDrive
 import compose.icons.feathericons.Plus
 import compose.icons.feathericons.RefreshCw
-import compose.icons.feathericons.Server
 import compose.icons.feathericons.Trash2
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -96,20 +87,15 @@ import kotlinx.coroutines.withContext
 /**
  * 容器镜像二级页：所有容器（含内置 Alpine）统一管理——列表单选切换、编辑、重置、左滑删除；
  * 删光后空态可一键恢复内置 Alpine。内置 Alpine 首次启动自动写入列表，不享受特殊待遇。
- *
- * 选中某个 profile 时按其 [ContainerProfile.mode] 同步切全局执行模式——本地镜像走 PRoot 容器，
- * 远程 SSH 镜像走 SSH exec/SFTP。
  */
 @Composable
 internal fun ContainerSection(
     profiles: List<ContainerProfile>,
     activeProfileId: String,
-    defaultContainerId: String = ContainerProfile.BUILTIN_ID,
     osMap: Map<String, String> = emptyMap(),
     showAddSheetExternal: Boolean = false,
     onDismissAddSheet: () -> Unit = {},
     onSelect: (String) -> Unit,
-    onSetDefaultContainer: (String) -> Unit = {},
     onSaveCustom: (ContainerProfile) -> Unit,
     onEditCustom: (ContainerProfile) -> Unit,
     onDeleteProfile: (ContainerProfile) -> Unit,
@@ -117,8 +103,7 @@ internal fun ContainerSection(
     onResetProfile: (ContainerProfile) -> Unit = {},
     /** 非 null 说明正在重置，界面弹不可取消的进度框直到删完。 */
     resetState: ContainerResetUiState? = null,
-    onRestoreBuiltin: () -> Unit = {},
-    remoteConnections: List<RemoteConnection> = emptyList()
+    onRestoreBuiltin: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var showAddSheetInternal by remember { mutableStateOf(false) }
@@ -167,9 +152,8 @@ internal fun ContainerSection(
                     ContainerRow(
                         profile = profile,
                         active = profile.id == activeProfileId,
-                        defaultContainerId = defaultContainerId,
                         osId = osMap[profile.id],
-                        subtitle = profileSubtitle(context, profile, remoteConnections),
+                        subtitle = profileSubtitle(context, profile),
                         onSelect = { if (profile.id != activeProfileId) pendingSwitch = profile },
                         onEdit = { editingProfile = profile },
                         onDelete = { deletingProfile = profile }
@@ -182,21 +166,15 @@ internal fun ContainerSection(
     if (showAddSheet) {
         ProfileEditSheet(
             initial = null,
-            defaultContainerId = defaultContainerId,
-            remoteConnections = remoteConnections,
             onDismiss = {
                 showAddSheetInternal = false
                 onDismissAddSheet()
             },
-            onConfirm = { profile, setDefault ->
+            onConfirm = { profile ->
                 val id = "custom-${System.currentTimeMillis()}"
-                val final = if (profile.mode == ExecutionMode.REMOTE_SSH) {
-                    profile.copy(id = id, name = profile.name.ifBlank { context.getString(R.string.container_remote_ssh) })
-                } else {
+                onSaveCustom(
                     profile.copy(id = id, name = profile.name.ifBlank { context.getString(R.string.container_custom_image) })
-                }
-                onSaveCustom(final)
-                if (setDefault) onSetDefaultContainer(final.id)
+                )
                 showAddSheetInternal = false
                 onDismissAddSheet()
             }
@@ -206,20 +184,10 @@ internal fun ContainerSection(
     editingProfile?.let { editing ->
         ProfileEditSheet(
             initial = editing,
-            defaultContainerId = defaultContainerId,
-            remoteConnections = remoteConnections,
             onDismiss = { editingProfile = null },
             onReset = { pendingReset = editing },
-            onConfirm = { profile, setDefault ->
+            onConfirm = { profile ->
                 onEditCustom(profile.copy(id = editing.id))
-                // 本地镜像才可作默认容器；关闭默认时若原本就是默认则回退内置 Alpine。
-                if (profile.mode == ExecutionMode.LOCAL_PROOT) {
-                    if (setDefault) {
-                        onSetDefaultContainer(editing.id)
-                    } else if (editing.id == defaultContainerId) {
-                        onSetDefaultContainer(ContainerProfile.BUILTIN_ID)
-                    }
-                }
                 editingProfile = null
             }
         )
@@ -290,10 +258,9 @@ internal fun ContainerSection(
     }
 }
 
-/** 删除确认的补充说明：内置可恢复、自定义本地清 rootfs、远程 SSH 无额外说明。 */
+/** 删除确认的补充说明：内置可恢复、自定义本地清 rootfs。 */
 private fun deleteHint(context: Context, profile: ContainerProfile): String = when {
     profile.isBuiltin -> context.getString(R.string.container_builtin_restorable)
-    profile.mode == ExecutionMode.REMOTE_SSH -> ""
     else -> context.getString(R.string.container_rootfs_will_be_cleared)
 }
 
@@ -315,7 +282,6 @@ private fun osLogo(osId: String?): Painter? = when (osId) {
 private fun ContainerRow(
     profile: ContainerProfile,
     active: Boolean,
-    defaultContainerId: String = ContainerProfile.BUILTIN_ID,
     osId: String?,
     subtitle: String,
     onSelect: () -> Unit,
@@ -355,7 +321,7 @@ private fun ContainerRow(
                     )
                 } else {
                     Icon(
-                        imageVector = if (profile.mode == ExecutionMode.REMOTE_SSH) FeatherIcons.Server else FeatherIcons.HardDrive,
+                        imageVector = FeatherIcons.HardDrive,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
@@ -385,24 +351,11 @@ private fun ContainerRow(
                             text = stringResource(R.string.container_builtin_badge),
                             color = MaterialTheme.colorScheme.primary
                         )
-                    } else if (profile.mode == ExecutionMode.REMOTE_SSH) {
-                        Spacer(modifier = Modifier.width(Spacing.xs))
-                        SourceBadge(
-                            text = stringResource(R.string.container_ssh_badge),
-                            color = MaterialTheme.colorScheme.secondary
-                        )
                     } else {
                         Spacer(modifier = Modifier.width(Spacing.xs))
                         SourceBadge(
                             text = stringResource(R.string.container_custom_badge),
                             color = MaterialTheme.colorScheme.tertiary
-                        )
-                    }
-                    if (profile.id == defaultContainerId) {
-                        Spacer(modifier = Modifier.width(Spacing.xs))
-                        SourceBadge(
-                            text = stringResource(R.string.container_default_badge),
-                            color = MaterialTheme.semanticColors.warning
                         )
                     }
                 }
@@ -454,32 +407,23 @@ private fun SourceBadge(text: String, color: Color) {
     }
 }
 
-/** 镜像列表项副标题：本地镜像（内置/自定义）统一显示生效 shell，不区分来源；远程 SSH 显示通道名。 */
-private fun profileSubtitle(context: Context, profile: ContainerProfile, connections: List<RemoteConnection>): String {
-    if (profile.mode == ExecutionMode.REMOTE_SSH) {
-        val ssh = profile.rootfsSource as? RootfsSource.RemoteSsh
-        val connName = ssh?.connectionId?.let { cid -> connections.firstOrNull { it.id == cid }?.name }
-        return connName ?: context.getString(R.string.container_channel_deleted)
-    }
+/** 镜像列表项副标题：统一显示生效 shell。 */
+private fun profileSubtitle(context: Context, profile: ContainerProfile): String {
     val shellDesc = profile.shellPath?.ifBlank { null } ?: "/bin/sh"
     return context.getString(R.string.container_shell_desc, shellDesc)
 }
 
 /**
- * 添加/编辑镜像的 ModalBottomSheet：顶部标签切换本地镜像 / 远程 SSH。
- * 本地镜像分支：名称、shell 路径、额外绑定、额外参数、选 tar.gz 文件。
- * 远程 SSH 分支：名称、下拉选工作区已配置的 SFTP 通道、远程工作区路径。
+ * 添加/编辑镜像的 ModalBottomSheet：名称、shell 路径、额外绑定、额外参数、环境变量、选 tar.gz 文件。
  * 编辑内置 Alpine 时镜像来源保持内置（可选导入新文件覆盖，导入后转为自定义容器）。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ProfileEditSheet(
     initial: ContainerProfile?,
-    defaultContainerId: String = ContainerProfile.BUILTIN_ID,
-    remoteConnections: List<RemoteConnection>,
     onDismiss: () -> Unit,
     onReset: (() -> Unit)? = null,
-    onConfirm: (ContainerProfile, Boolean) -> Unit
+    onConfirm: (ContainerProfile) -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val configuration = LocalConfiguration.current
@@ -487,15 +431,10 @@ private fun ProfileEditSheet(
     val flingFix = rememberSheetFlingFix(sheetState)
     val scope = rememberCoroutineScope()
     var importing by remember { mutableStateOf(false) }
-    // 连接通道均为 SFTP（sshj exec），可直接作为远程 SSH 镜像来源
-    val sshConnections = remoteConnections
     // 编辑内置 Alpine 时保持 Asset 来源（可选导入覆盖）
     val initialAsset = initial?.rootfsSource as? RootfsSource.Asset
 
-    var mode by remember { mutableStateOf(initial?.mode ?: ExecutionMode.LOCAL_PROOT) }
     var name by remember { mutableStateOf(initial?.name ?: "") }
-    // 是否设为默认容器（仅本地镜像生效；默认容器是远程模式下本地 MCP 等服务的运行容器）
-    var setAsDefault by remember { mutableStateOf(initial?.id == defaultContainerId) }
     // 本地镜像字段
     var shellPath by remember { mutableStateOf(initial?.shellPath ?: "/bin/sh") }
     val bindingsList = remember {
@@ -524,11 +463,6 @@ private fun ProfileEditSheet(
     val pickLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri -> if (uri != null) pickedUri = uri.toString() }
-    // 远程 SSH 字段
-    val initialSsh = (initial?.rootfsSource as? RootfsSource.RemoteSsh)
-    var selectedConnId by remember { mutableStateOf(initialSsh?.connectionId ?: sshConnections.firstOrNull()?.id ?: "") }
-    var remotePath by remember { mutableStateOf(initialSsh?.remoteWorkspacePath ?: "") }
-    var connExpanded by remember { mutableStateOf(false) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -581,163 +515,74 @@ private fun ProfileEditSheet(
                 }
             }
 
-            // 本地镜像 / 远程 SSH 切换：与侧边栏共用同一份滑块分段控件
-            val modes = listOf(ExecutionMode.LOCAL_PROOT, ExecutionMode.REMOTE_SSH)
-            SegmentedTabs(
-                selected = modes.indexOf(mode).coerceAtLeast(0),
-                labels = listOf(
-                    stringResource(R.string.container_local_image),
-                    stringResource(R.string.container_remote_ssh)
-                ),
-                onSelect = { mode = modes[it] }
-            )
-
             ContainerField(
                 value = name,
                 onValueChange = { name = it },
                 label = stringResource(R.string.common_name)
             )
 
-            if (mode == ExecutionMode.LOCAL_PROOT) {
-                ContainerField(
-                    value = shellPath,
-                    onValueChange = { shellPath = it },
-                    label = stringResource(R.string.container_shell_path)
-                )
+            ContainerField(
+                value = shellPath,
+                onValueChange = { shellPath = it },
+                label = stringResource(R.string.container_shell_path)
+            )
 
-                MountListEditor(
-                    title = stringResource(R.string.container_extra_bindings),
-                    items = bindingsList,
-                    emptyText = stringResource(R.string.container_no_bindings),
-                    addText = stringResource(R.string.container_add_binding)
-                )
+            MountListEditor(
+                title = stringResource(R.string.container_extra_bindings),
+                items = bindingsList,
+                emptyText = stringResource(R.string.container_no_bindings),
+                addText = stringResource(R.string.container_add_binding)
+            )
 
-                StringListEditor(
-                    title = stringResource(R.string.container_extra_proot_args),
-                    items = argsList,
-                    itemLabel = stringResource(R.string.container_arg_value),
-                    itemHint = "-k",
-                    emptyText = stringResource(R.string.container_no_args),
-                    addText = stringResource(R.string.container_add_arg)
-                )
+            StringListEditor(
+                title = stringResource(R.string.container_extra_proot_args),
+                items = argsList,
+                itemLabel = stringResource(R.string.container_arg_value),
+                itemHint = "-k",
+                emptyText = stringResource(R.string.container_no_args),
+                addText = stringResource(R.string.container_add_arg)
+            )
 
-                PairListEditor(
-                    title = stringResource(R.string.container_env_vars),
-                    items = envList,
-                    keyLabel = stringResource(R.string.container_env_name),
-                    keyHint = "MY_VAR",
-                    valueLabel = stringResource(R.string.container_env_value),
-                    valueHint = "value",
-                    emptyText = stringResource(R.string.container_no_env_vars),
-                    addText = stringResource(R.string.container_add_env_var)
-                )
+            PairListEditor(
+                title = stringResource(R.string.container_env_vars),
+                items = envList,
+                keyLabel = stringResource(R.string.container_env_name),
+                keyHint = "MY_VAR",
+                valueLabel = stringResource(R.string.container_env_value),
+                valueHint = "value",
+                emptyText = stringResource(R.string.container_no_env_vars),
+                addText = stringResource(R.string.container_add_env_var)
+            )
 
-                // 内置镜像固定为内置来源，不支持导入覆盖，隐藏文件选择
-                if (initial?.rootfsSource !is RootfsSource.Asset) {
-                    Spacer(modifier = Modifier.size(Spacing.xs))
-                    Surface(
-                        onClick = { pickLauncher.launch(arrayOf("*/*")) },
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                FeatherIcons.HardDrive,
-                                contentDescription = null,
-                                modifier = Modifier.size(14.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                text = pickedName
-                                    ?: if (pickedUri != null) stringResource(R.string.container_file_selected)
-                                    else stringResource(R.string.container_select_image_file),
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                }
-
-                // 设为默认容器：远程工作区模式下本地 MCP 等服务的运行容器
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(
-                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-                            RoundedCornerShape(12.dp)
-                        )
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
+            // 内置镜像固定为内置来源，不支持导入覆盖，隐藏文件选择
+            if (initial?.rootfsSource !is RootfsSource.Asset) {
+                Spacer(modifier = Modifier.size(Spacing.xs))
+                Surface(
+                    onClick = { pickLauncher.launch(arrayOf("*/*")) },
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            FeatherIcons.HardDrive,
+                            contentDescription = null,
+                            modifier = Modifier.size(14.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                         Text(
-                            text = stringResource(R.string.container_set_as_default),
+                            text = pickedName
+                                ?: if (pickedUri != null) stringResource(R.string.container_file_selected)
+                                else stringResource(R.string.container_select_image_file),
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = stringResource(R.string.container_default_desc),
-                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 2.dp)
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
-                    AppSwitch(
-                        checked = setAsDefault,
-                        onCheckedChange = { setAsDefault = it }
-                    )
                 }
-            } else {
-                ExposedDropdownMenuBox(
-                    expanded = connExpanded,
-                    onExpandedChange = { connExpanded = !connExpanded }
-                ) {
-                    val selectedName = sshConnections.firstOrNull { it.id == selectedConnId }?.name
-                        ?: stringResource(R.string.container_select_ssh_channel)
-                    ContainerField(
-                        value = selectedName,
-                        onValueChange = {},
-                        readOnly = true,
-                        label = stringResource(R.string.container_ssh_channel),
-                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = connExpanded) },
-                        modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                    )
-                    ExposedDropdownMenu(
-                        expanded = connExpanded,
-                        onDismissRequest = { connExpanded = false }
-                    ) {
-                        if (sshConnections.isEmpty()) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.container_no_sftp_channel)) },
-                                onClick = { connExpanded = false }
-                            )
-                        } else {
-                            sshConnections.forEach { conn ->
-                                DropdownMenuItem(
-                                    text = { Text("${conn.name} (${conn.host}:${conn.port})") },
-                                    onClick = {
-                                        selectedConnId = conn.id
-                                        if (remotePath.isBlank()) {
-                                            remotePath = "/home/${conn.username}/workspace"
-                                        }
-                                        connExpanded = false
-                                    }
-                                )
-                            }
-                        }
-                    }
-                }
-                ContainerField(
-                    value = remotePath,
-                    onValueChange = { remotePath = it },
-                    label = stringResource(R.string.container_remote_workspace_path),
-                    placeholder = "/home/user/workspace"
-                )
             }
 
             Spacer(modifier = Modifier.size(Spacing.xs))
@@ -752,7 +597,6 @@ private fun ProfileEditSheet(
                         importing = false
                         val profile = buildProfile(
                             initial = initial,
-                            mode = mode,
                             name = name,
                             shellPath = shellPath,
                             bindings = bindingsList
@@ -763,16 +607,14 @@ private fun ProfileEditSheet(
                                 .map { it.first.trim() to it.second }
                                 .filter { it.first.isNotEmpty() }
                                 .toMap(),
-                            pickedUri = finalUri,
-                            selectedConnId = selectedConnId,
-                            remotePath = remotePath
+                            pickedUri = finalUri
                         )
                         if (profile != null) {
-                            onConfirm(profile, setAsDefault && profile.mode == ExecutionMode.LOCAL_PROOT)
+                            onConfirm(profile)
                         }
                     }
                 },
-                enabled = !importing && canConfirm(mode, pickedUri, initialAsset, selectedConnId, sshConnections),
+                enabled = !importing && canConfirm(pickedUri, initialAsset),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(44.dp),
@@ -1070,64 +912,38 @@ private fun PairListEditor(
 
 /**
  * 据表单状态构造 ContainerProfile；校验不通过返回 null（按钮已 disabled，此处再兜底）。
- * 本地镜像：选了文件 → 导入的自定义容器（isBuiltin=false）；未选文件且原为内置 → 保持内置 Asset 来源（isBuiltin=true）。
+ * 选了文件 → 导入的自定义容器（isBuiltin=false）；未选文件且原为内置 → 保持内置 Asset 来源（isBuiltin=true）。
  */
 private fun buildProfile(
     initial: ContainerProfile?,
-    mode: ExecutionMode,
     name: String,
     shellPath: String,
     bindings: List<String>,
     args: List<String>,
     env: Map<String, String>,
-    pickedUri: String?,
-    selectedConnId: String,
-    remotePath: String
+    pickedUri: String?
 ): ContainerProfile? {
-    return when (mode) {
-        ExecutionMode.LOCAL_PROOT -> {
-            val assetSource = initial?.rootfsSource as? RootfsSource.Asset
-            val rootfsSource = if (pickedUri != null) RootfsSource.LocalFile(pickedUri) else assetSource ?: return null
-            ContainerProfile(
-                id = "", // 由调用方覆写
-                name = name,
-                rootfsSource = rootfsSource,
-                shellPath = shellPath.ifBlank { null },
-                extraBindings = bindings,
-                // 与下载导入一致：本地导入默认带 --link2symlink（Android 宿主不支持硬链接时
-                // PRoot 用符号链接模拟，Debian/Ubuntu 系镜像的 apt/dpkg 依赖它，否则安装即失败）
-                extraArgs = if (args.isEmpty() && rootfsSource is RootfsSource.LocalFile) listOf("--link2symlink") else args,
-                env = env,
-                isBuiltin = rootfsSource is RootfsSource.Asset,
-                mode = ExecutionMode.LOCAL_PROOT
-            )
-        }
-
-        ExecutionMode.REMOTE_SSH -> {
-            if (selectedConnId.isBlank()) return null
-            ContainerProfile(
-                id = "", // 由调用方覆写
-                name = name,
-                rootfsSource = RootfsSource.RemoteSsh(selectedConnId, remotePath),
-                shellPath = null,
-                isBuiltin = false,
-                mode = ExecutionMode.REMOTE_SSH
-            )
-        }
-    }
+    val assetSource = initial?.rootfsSource as? RootfsSource.Asset
+    val rootfsSource = if (pickedUri != null) RootfsSource.LocalFile(pickedUri) else assetSource ?: return null
+    return ContainerProfile(
+        id = "", // 由调用方覆写
+        name = name,
+        rootfsSource = rootfsSource,
+        shellPath = shellPath.ifBlank { null },
+        extraBindings = bindings,
+        // 与下载导入一致：本地导入默认带 --link2symlink（Android 宿主不支持硬链接时
+        // PRoot 用符号链接模拟，Debian/Ubuntu 系镜像的 apt/dpkg 依赖它，否则安装即失败）
+        extraArgs = if (args.isEmpty() && rootfsSource is RootfsSource.LocalFile) listOf("--link2symlink") else args,
+        env = env,
+        isBuiltin = rootfsSource is RootfsSource.Asset
+    )
 }
 
-/** 保存按钮可用条件：本地镜像需选了文件（编辑内置时保持内置也可保存），远程 SSH 需选了通道。 */
+/** 保存按钮可用条件：选了文件（编辑内置时保持内置也可保存）。 */
 private fun canConfirm(
-    mode: ExecutionMode,
     pickedUri: String?,
-    initialAsset: RootfsSource.Asset?,
-    selectedConnId: String,
-    sshConnections: List<RemoteConnection>
-): Boolean = when (mode) {
-    ExecutionMode.LOCAL_PROOT -> pickedUri != null || initialAsset != null
-    ExecutionMode.REMOTE_SSH -> sshConnections.isNotEmpty() && selectedConnId.isNotBlank()
-}
+    initialAsset: RootfsSource.Asset?
+): Boolean = pickedUri != null || initialAsset != null
 
 /**
  * 把所选镜像文件复制一份到 App 私有目录（rootfs_images/）保存副本，返回副本 file uri；

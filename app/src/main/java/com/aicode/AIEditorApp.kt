@@ -8,23 +8,17 @@ import android.os.Build
 import android.os.Process
 import androidx.work.Configuration
 import androidx.hilt.work.HiltWorkerFactory
-import com.aicode.core.net.AppProxy
 import com.aicode.core.util.AILogger
 import com.aicode.core.util.FileLogger
-import net.schmizz.sshj.common.SecurityUtils
 import com.aicode.core.container.ContainerInstaller
 import com.aicode.feature.settings.data.repository.KeepaliveSettingsRepository
-import com.aicode.feature.settings.data.repository.LanguageSettingsRepository
-import com.aicode.feature.settings.data.repository.LogSettingsRepository
 import com.aicode.feature.terminal.domain.KeepaliveWorker
 import com.aicode.feature.terminal.domain.TerminalKeepaliveService
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -33,8 +27,6 @@ class AIEditorApp : Application(), Configuration.Provider {
 
     companion object {
         const val TAG = "AIEditorApp"
-        const val LANG_PREFS = "language_prefs_sync"
-        const val LANG_KEY = "language_tag"
         /** 崩溃堆栈经 Intent extra 传递，超出 Binder 上限会抛异常，需截断。 */
         const val MAX_CRASH_STACK_CHARS = 50_000
         private const val CRASH_PREFS = "crash_state"
@@ -58,25 +50,10 @@ class AIEditorApp : Application(), Configuration.Provider {
         FileLogger.init(base)
         AILogger.init(base)
         installCrashHandler()
-        // 全局代理入口：必须在任何 Hilt 注入 / OkHttpClient 构建之前设置，
-        // 使 App 侧全部 HTTP 链路（更新检查、镜像下载等）按需走全局代理。
-        // 用 base 而非下文才定义的局部 context：attachBaseContext 阶段 base 即合法 Context。
-        AppProxy.applyGlobal(base)
-        val tag = base.getSharedPreferences(LANG_PREFS, android.content.Context.MODE_PRIVATE)
-            .getString(LANG_KEY, null)
-        val context = if (tag.isNullOrBlank()) {
-            base
-        } else {
-            val config = android.content.res.Configuration(base.resources.configuration)
-            config.setLocale(java.util.Locale.forLanguageTag(tag))
-            base.createConfigurationContext(config)
-        }
-        super.attachBaseContext(context)
+        super.attachBaseContext(base)
     }
 
     /** Hilt 字段注入：在 [onCreate] 的 super 调用后即可用。 */
-    @Inject
-    lateinit var logSettings: LogSettingsRepository
 
     /** 后台保活开关持久化。 */
     @Inject
@@ -95,36 +72,11 @@ class AIEditorApp : Application(), Configuration.Provider {
     @Inject
     lateinit var credentialRequestBridge: com.aicode.feature.credentials.data.CredentialRequestBridge
 
-    /** 执行模式仓库（本地 PRoot / 远程 SSH）。 */
-    @Inject
-    lateinit var executionModeRepository: com.aicode.feature.settings.data.repository.ExecutionModeRepository
-
-    /** 应用语言偏好仓库：持久化用户选择的语言，供 attachBaseContext 同步读取。 */
-    @Inject
-    lateinit var languageSettings: LanguageSettingsRepository
-
-    /** 执行模式同步缓存：启动时从 DataStore 读首帧注入 DI。 */
-    @Inject
-    lateinit var executionModeHolder: com.aicode.feature.settings.data.repository.ExecutionModeHolder
-
-    /** 远程 SSH 连接管理器：远程模式下启动即用配置建立连接。 */
-    @Inject
-    lateinit var remoteSshConnection: com.aicode.core.container.RemoteSshConnection
-
-    /** 工作区仓库：SSH 重连成功后重新加载工作区。 */
-    @Inject
-    lateinit var workspaceRepository: com.aicode.feature.workspace.data.repository.WorkspaceRepository
-
-    /** 长驻作用域：持续把持久化的日志等级同步到 FileLogger。 */
+    /** 长驻作用域。 */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onCreate() {
         super.onCreate()
-        // 注册完整版 BouncyCastle 放后台 IO 协程，避免在主线程加载大量密码学类阻塞首屏；
-        // 远程 SSH 连接在 appScope 中执行，使用前完成注册即可。
-        appScope.launch(Dispatchers.IO) {
-            registerBouncyCastle()
-        }
         createNotificationChannels()
         // 主线程启动凭据请求监听（FileObserver 必须主线程创建与 startWatching），
         // 监听容器内 credential helper 写来的 cred-req-* → 全局弹窗回填 → 回喂 git 续跑。
@@ -136,42 +88,6 @@ class AIEditorApp : Application(), Configuration.Provider {
         // 启动即把旧 Room git 凭据一次性迁移到 git-credentials 文件（真源已迁到文件，删表由迁移器完成）。
         appScope.launch {
             legacyCredentialMigrator.migrateIfNeeded()
-        }
-        // 启动即加载持久化等级，并随设置页改动实时生效（唯一同步点）。
-        appScope.launch {
-            logSettings.levelFlow.collectLatest { FileLogger.setMinLevel(it) }
-        }
-        // 启动即同步从 DataStore 读首帧执行模式缓存到 ExecutionModeHolder，供 DI @Provides 同步读取。
-        // 异步读首帧模式写入 ExecutionModeHolder。委托层（DelegatingCommandEngine/DelegatingFileAccess）
-        // 每次方法调用时才按 holder.currentMode() 转发，不依赖注入时机，故 holder 晚几毫秒写入无妨——
-        // 首次命令/文件操作一定在 UI 启动之后，那时 holder 早已就绪。
-        // SSH 连接放后台，失败不阻塞 UI（连接失败时首次命令会触发 ensureInstalled 重试）。
-        appScope.launch {
-            val mode = executionModeRepository.executionModeFlow.first()
-            executionModeHolder.setMode(mode)
-            if (mode == com.aicode.feature.settings.data.repository.ExecutionMode.REMOTE_SSH) {
-                executionModeRepository.remoteConnectionFlow.first()?.let { settings ->
-                    runCatching {
-                        remoteSshConnection.connect(
-                            com.aicode.core.container.RemoteConnectionConfig(
-                                host = settings.host,
-                                port = settings.port,
-                                username = settings.username,
-                                auth = com.aicode.feature.workspace.domain.remote.RemoteAuth.Password(settings.password),
-                                remoteWorkspacePath = settings.remoteWorkspacePath
-                            )
-                        )
-                        // 连接成功后同步内置文档到远程 ~/.aicode/docs/，供 AI 查阅。
-                        syncDocsToRemote()
-                    }.onFailure { FileLogger.e(TAG, "启动时 SSH 连接失败，将在首次命令时重试", it) }
-                }
-                // 启动 SSH 连接监督：定期探活、断线自动重连、重连成功后重新加载工作区与同步文档。
-                remoteSshConnection.startSupervisor(appScope) {
-                    runCatching { workspaceRepository.initialize() }
-                        .onFailure { FileLogger.w(TAG, "SSH 重连后重新加载工作区失败", it) }
-                    syncDocsToRemote()
-                }
-            }
         }
         // 后台保活常驻通知的唯一反应器：监听开关，启停 TerminalKeepaliveService 的常驻模式。
         // 既覆盖设置页实时切换，也覆盖冷启动恢复。仅在「由开变关」时发 disable，
@@ -190,10 +106,6 @@ class AIEditorApp : Application(), Configuration.Provider {
                 last = enabled
             }
         }
-        // 语言切换由 MainActivity 的 attachBaseContext + recreate() 统一管理。
-        // MainActivity 继承 ComponentActivity（非 AppCompatActivity），
-        // AppCompatDelegate.setApplicationLocales 的自动 recreate 不生效，
-        // 且两者同时设置 locale 会竞争导致偶发语言错乱。
     }
 
     /** HiltWorkerFactory：@HiltWorker 的 Worker 经此工厂创建，才能注入 Repository。 */
@@ -201,50 +113,6 @@ class AIEditorApp : Application(), Configuration.Provider {
         get() = Configuration.Builder()
             .setWorkerFactory(workerFactory)
             .build()
-
-    /**
-     * 读取 assets/docs 下所有内置文档（含 guide/ advanced/ 等分类子目录），通过 SSH exec 同步到远程 ~/.aicode/docs/。
-     * 远程模式下 AI 查阅 ~/.aicode/docs/ 的设置说明文档时，需要这些文件存在于远程服务器。
-     * 连接成功与重连成功后调用，保证远程文档随 App 升级更新。失败仅记日志，不阻断流程。
-     */
-    private suspend fun syncDocsToRemote() {
-        runCatching {
-            val docs = linkedMapOf<String, String>()
-            collectAssetDocs("docs", "", docs)
-            remoteSshConnection.uploadDocs(docs)
-        }.onFailure { FileLogger.w(TAG, "同步内置文档到远程失败", it) }
-    }
-
-    /** 递归收集 assets 文档，key 为相对 docs/ 的路径（如 guide/terminal.md）。 */
-    private fun collectAssetDocs(assetDir: String, relativePrefix: String, out: MutableMap<String, String>) {
-        val entries = assets.list(assetDir) ?: return
-        for (entry in entries) {
-            val assetPath = "$assetDir/$entry"
-            val relativePath = if (relativePrefix.isEmpty()) entry else "$relativePrefix/$entry"
-            try {
-                out[relativePath] = assets.open(assetPath).bufferedReader().use { it.readText() }
-            } catch (e: java.io.IOException) {
-                // 目录项：assets.open 对目录抛 IOException，递归处理
-                collectAssetDocs(assetPath, relativePath, out)
-            }
-        }
-    }
-
-    /** 注册完整版 BouncyCastle 取代 Android 自带的裁剪版。
-     *  sshj 0.38.0 用 X25519 做密钥交换，Android 自带的 BC provider 不含 X25519 算法，
-     *  需先移除裁剪版再注册 bcprov-jdk18on（sshj 传递依赖）的完整版，并告诉 sshj 使用它。
-     *  必须在任何 sshj 调用之前完成。 */
-    private fun registerBouncyCastle() {
-        // 先移除 Android 自带的裁剪版 BC，再注册完整版 bcprov-jdk18on。
-        // 用 addProvider 而非 insertProviderAt(…, 1)：BC 只需存在于 Provider 列表中供 sshj
-        // 通过 SecurityUtils.setSecurityProvider("BC") 按名查到即可，无需排到最高优先级。
-        // 若抬到第 1 位，会抢占 OkHttp/Conscrypt 初始化默认 SSLContext 时的 KeyStore 查找，
-        // BC 注册了 BKS 类型却没有配套默认 truststore，导致抛 KeyStoreException: BKS not found
-        // （表现为检测更新等 HTTPS 请求崩溃）。放末尾让系统自带 provider 继续负责 TLS。
-        java.security.Security.removeProvider("BC")
-        java.security.Security.addProvider(org.bouncycastle.jce.provider.BouncyCastleProvider())
-        SecurityUtils.setSecurityProvider("BC")
-    }
 
     /**
      * 捕获未处理异常：落盘后拉起全屏错误页（展示崩溃详情、支持复制），
