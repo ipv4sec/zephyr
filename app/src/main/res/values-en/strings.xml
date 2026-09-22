@@ -9,7 +9,7 @@
     <string name="settings_log_no_files">No log files yet</string>
     <string name="settings_log_read_failed">Failed to read log: %1$s</string>
     <string name="settings_log">Log</string>
-    <string name="settings_remote_servers">Connections &amp; Sync</string>
+    <string name="settings_remote_servers">Remote Connections</string>
     <string name="settings_about">About</string>
     <string name="settings_language">Language</string>
 
@@ -70,17 +70,14 @@
     <string name="common_close">Close</string>
     <string name="workbench_split_handle">Drag to resize panes</string>
     <string name="common_switch">Switch</string>
-    <string name="common_create">Create</string>
     <string name="common_delete">Delete</string>
     <string name="common_cancel">Cancel</string>
     <string name="common_go_to_settings">Go to Settings</string>
     <string name="common_name">Name</string>
     <string name="common_image_preview">Image Preview</string>
     <string name="common_image_load_failed">Failed to load image; the file may have been moved or deleted</string>
-    <string name="common_workspace">Workspace</string>
     <string name="common_new_tab">New Tab</string>
     <string name="common_show">Show</string>
-    <string name="common_local">Local</string>
     <string name="common_add">Add</string>
     <string name="credential_add">Add Credential</string>
     <string name="common_username">Username</string>
@@ -112,7 +109,6 @@
     <string name="log_follow_latest">Live</string>
 
     <!-- ? -->
-    <string name="sync_unknown_connection">Unknown connection</string>
 
 
     <!-- About -->
@@ -257,11 +253,8 @@
     <!-- Remote Dialogs -->
     <string name="remote_edit_connection">Edit Connection Channel</string>
     <string name="remote_add_connection">Add Connection Channel</string>
-    <string name="remote_channel_name_hint">Channel name</string>
     <string name="remote_connection_name_hint">Connection name</string>
-    <string name="remote_internal_dir">Internal Storage Target Directory</string>
     <string name="remote_host_address">Host</string>
-    <string name="remote_select_dir">Select Directory</string>
     <string name="remote_port">Port</string>
     <string name="remote_password">Password</string>
     <string name="remote_auth_password">Password</string>
@@ -271,70 +264,18 @@
     <string name="remote_no_keys_hint">No keys yet, add one in the SSH Keys page</string>
     <string name="remote_key_passphrase">Passphrase (optional)</string>
     <string name="remote_toggle_password">Toggle password visibility</string>
-    <string name="remote_test_dir">Test Directory</string>
     <string name="remote_test_connection">Test Connection</string>
-    <string name="remote_edit_workspace">Edit Mount</string>
-    <string name="remote_add_workspace">Add Mount</string>
-    <string name="remote_select_channel">Select Remote Channel</string>
-    <string name="remote_link_channel">Link Remote Connection Channel</string>
-    <string name="remote_mount_subdir">Mount Target Subdirectory</string>
-    <string name="remote_target_dir">Remote Target Directory</string>
-    <string name="remote_browse_dir">Browse Directory</string>
-    <string name="remote_local_channel_subdir_desc">The local channel\'s image root comes from the connection config; fill in a subdirectory under the root, usually just /.</string>
-    <string name="remote_select_local_workspace">Select Local Workspace</string>
-    <string name="remote_mount_already_exists">This mount already exists: same channel, remote directory and workspace combination</string>
-    <string name="remote_map_to_local">Map to Local Workspace</string>
-    <string name="remote_no_local_workspace">No local workspaces, please create one in the sidebar first.</string>
-    <string name="remote_auto_connect_on_start">Auto-connect on app start</string>
-    <string name="remote_auto_connect_and_sync">Auto-connect and sync this workspace on boot</string>
-    <string name="remote_select_remote_dir">Select Remote Directory</string>
-    <string name="remote_current_path">Current path: %1$s</string>
-    <string name="remote_load_failed">Load failed: %1$s</string>
-    <string name="remote_parent_dir">.. (parent)</string>
-    <string name="remote_confirm_select">Confirm Selection</string>
 
     <!-- Remote FTP -->
-    <string name="ftp_usage_title">Usage Guide</string>
-    <string name="ftp_usage_item_1">Phone and computer on the same WiFi</string>
-    <string name="ftp_usage_item_2">Enter the address below in the computer\'s file explorer</string>
-    <string name="ftp_usage_item_3">Manage projects in the phone\'s workspace</string>
-    <string name="ftp_running">Running: %1$s</string>
-    <string name="ftp_not_running">Service not running</string>
-    <string name="ftp_error">Error: %1$s</string>
-    <string name="ftp_config_title">Service Configuration</string>
-    <string name="ftp_listen_port">Listen Port</string>
-    <string name="ftp_login_username">Login Username</string>
-    <string name="ftp_login_password">Login Password</string>
-    <string name="ftp_allow_anonymous">Allow Anonymous</string>
-    <string name="ftp_anonymous_desc">Connect without username and password</string>
-    <string name="ftp_auto_start">Auto-start on boot</string>
-    <string name="ftp_auto_start_desc">Automatically start FTP service in background on app launch</string>
-    <string name="ftp_config_saved">Configuration saved</string>
-    <string name="ftp_save_config">Save Configuration</string>
-    <string name="ftp_copy_address">Copy address</string>
-    <string name="ftp_address_copied">Address copied</string>
 
     <!-- Remote Server -->
-    <string name="remote_workspace_title">Connections &amp; Sync</string>
-    <string name="remote_tab_connections">Connections</string>
-    <string name="remote_tab_mounts">Mounted Directories</string>
-    <string name="remote_tab_ftp">Built-in FTP</string>
+    <string name="remote_workspace_title">Remote Connections</string>
     <string name="remote_no_connections">No connections yet</string>
     <string name="remote_no_connections_desc">Add an SFTP / FTP / local channel</string>
-    <string name="remote_no_workspaces">No mounted directories yet</string>
-    <string name="remote_no_workspaces_desc">Local changes auto-sync to the remote; remote files can be downloaded manually</string>
-    <string name="remote_hint_title">Hint</string>
-    <string name="remote_add_channel_first">Please add a remote channel in "Connections" first.</string>
-    <string name="remote_go_add">Go Add</string>
 
     <!-- Remote Server ViewModel -->
-    <string name="remote_upload_all_failed">Full upload failed: %1$s</string>
-    <string name="remote_upload_all_success">Full upload successful!</string>
-    <string name="remote_download_all_failed">Full download failed: %1$s</string>
-    <string name="remote_download_all_success">Full download successful!</string>
     <string name="remote_connect_success">Connection successful!</string>
     <string name="remote_connect_failed">Connection failed: %1$s</string>
-    <string name="remote_unknown_error">Unknown error</string>
     <string name="ssh_host_key_settings_title">SSH Host Keys</string>
     <string name="ssh_host_key_tab_keys">Keys</string>
     <string name="ssh_host_key_tab_fingerprints">Fingerprints</string>
@@ -351,22 +292,6 @@
     <string name="ssh_host_key_detail">Saved server host fingerprint:\n%1$s</string>
 
     <!-- Remote Sync -->
-    <string name="sync_save_settings">Save Settings</string>
-    <string name="sync_settings_title">Sync Settings</string>
-    <string name="sync_saved">Sync settings saved</string>
-    <string name="sync_follow_gitignore">Follow .gitignore rules</string>
-    <string name="sync_gitignore_desc">Automatically reads the project root .gitignore and ignores its contents.</string>
-    <string name="sync_max_batch_size">Max Sync Batch Size</string>
-    <string name="sync_batch_size_desc">Operations exceeding this limit are queued and processed in batches to avoid disconnects.</string>
-    <string name="sync_max_batch_count">Max Count</string>
-    <string name="sync_path_mapping">%1$s → %2$s</string>
-    <string name="status_connected">Connected</string>
-    <string name="status_disconnected">Disconnected</string>
-    <string name="status_connection_failed">Connection Failed</string>    <string name="sync_disconnect">Disconnect</string>
-    <string name="sync_all">Sync All</string>
-    <string name="sync_upload_all">Upload All</string>
-    <string name="sync_download_all">Download All</string>
-    <string name="sync_connect_and_sync">Connect and Sync</string>
 
     <!-- Terminal -->
     <string name="terminal_title">Terminal</string>
@@ -407,35 +332,6 @@
 
 
     <!-- Workspace Picker -->
-    <string name="workspace_select">Select Workspace</string>
-    <string name="workspace_switch">Switch Workspace</string>
-    <string name="workspace_switch_confirm">Switching workspace will stop all running AI sessions and close terminal tabs in the current workspace. Continue?</string>
-    <string name="workspace_confirm">Confirm</string>
-    <string name="workspace_open">Open Workspace</string>
-    <string name="workspace_new">New</string>
-    <string name="workspace_empty_hint">No workspaces, tap "New" to create one</string>
-    <string name="workspace_delete">Delete Workspace</string>
-    <string name="workspace_delete_confirm">Delete "%1$s"? All files in this directory will be deleted and cannot be undone.</string>
-    <string name="workspace_new_workspace">New Workspace</string>
-    <string name="workspace_name_hint">e.g. my-project</string>
-    <string name="workspace_name_exists">A workspace with this name already exists</string>
-    <string name="workspace_remote_root_create_failed">Failed to create the remote workspace directory. Check the path and server permissions.</string>
-    <string name="workspace_remote_default_create_failed">Failed to create the default remote workspace. Check server permissions and disk space.</string>
-    <string name="workspace_add_local_dir">Add Local Directory</string>
-    <string name="workspace_external_added">Local directory workspace "%1$s" added</string>
-    <string name="workspace_external_warning_title">Add local directory workspace</string>
-    <string name="workspace_external_warning_message">AI directly reads and writes the real files in the selected directory. Public storage does not support symlinks, so npm, yarn, pnpm, and git operations involving symlinks may fail. Removing the workspace only removes the association and does not delete directory contents.</string>
-    <string name="workspace_external_warning_dont_show_again">Don’t show again</string>
-    <string name="workspace_external_warning_continue">Continue</string>
-    <string name="workspace_external_remove_confirm">Remove workspace "%1$s"? Only the link is removed; the directory and its files will not be deleted.</string>
-    <string name="workspace_external_unresolvable">Could not resolve the selected directory. Pick from the "Internal storage" or "SD card" root; other file providers are not supported</string>
-    <string name="workspace_external_invalid">The selection is not a valid directory</string>
-    <string name="workspace_external_unsupported_path">The directory path contains the unsupported character ":"</string>
-    <string name="workspace_external_unwritable">This directory is not writable. Grant storage permission in system settings and try again</string>
-    <string name="workspace_external_exists">This directory is already a workspace</string>
-    <string name="workspace_external_unavailable_hint">This directory is currently unavailable (may have been moved or deleted). You can remove the record</string>
-    <string name="workspace_unavailable_current">Workspace "%1$s" is currently unavailable (the directory may have been moved or deleted)</string>
-    <string name="workspace_unavailable_fallback">Workspace "%1$s" is unavailable; switched to "%2$s"</string>
 
     <!-- Helper Strings -->
     <string name="container_channel_deleted">Channel deleted</string>
@@ -466,7 +362,6 @@
 
     <!-- Remote server delete confirmation -->
     <string name="remote_delete_connection_confirm">Delete connection “%1$s”? Sync configurations using it will become unavailable.</string>
-    <string name="remote_delete_mount_confirm">Delete workspace mapping “%1$s”? Local and remote files will not be deleted.</string>
 
     <!-- Proxy settings -->
     <string name="proxy_title">Network Proxy</string>

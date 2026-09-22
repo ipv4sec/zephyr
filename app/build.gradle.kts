@@ -317,14 +317,11 @@ dependencies {
     // YAML 解析 (用于 Skill Frontmatter)
     implementation("org.yaml:snakeyaml:2.2")
 
-    // 远程同步 (SFTP/FTP) 与内置 FTP 服务端
+    // 远程 SSH/SFTP 链路（终端远程模式、连接管理与连通性测试）
     implementation("com.hierynomus:sshj:0.38.0")
     // BouncyCastle：sshj 0.38.0 用 X25519 密钥交换，Android 自带裁剪版 BC 不含该算法，
     // 需显式引入完整版并注册替换（见 AIEditorApp.registerBouncyCastle）。版本与 sshj 传递依赖一致。
     implementation("org.bouncycastle:bcprov-jdk18on:1.75")
-    implementation("commons-net:commons-net:3.10.0")
-    implementation("org.apache.ftpserver:ftpserver-core:1.2.0")
-    implementation("org.slf4j:slf4j-simple:2.0.9")
 
     // 容器：解压 Alpine rootfs tar.gz（正确处理 symlink/hardlink/权限位）
     implementation("org.apache.commons:commons-compress:1.26.2")

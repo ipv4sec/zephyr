@@ -80,7 +80,6 @@ import com.aicode.core.container.RootfsSource
 import com.aicode.feature.settings.data.repository.ExecutionMode
 import com.aicode.feature.settings.presentation.ContainerResetUiState
 import com.aicode.feature.workspace.domain.model.RemoteConnection
-import com.aicode.feature.workspace.domain.model.RemoteProtocol
 import compose.icons.FeatherIcons
 import compose.icons.feathericons.Check
 import compose.icons.feathericons.Edit3
@@ -488,8 +487,8 @@ private fun ProfileEditSheet(
     val flingFix = rememberSheetFlingFix(sheetState)
     val scope = rememberCoroutineScope()
     var importing by remember { mutableStateOf(false) }
-    // SFTP 通道才适合 SSH exec（FTP/LOCAL 不走 sshj）
-    val sshConnections = remoteConnections.filter { it.protocol == RemoteProtocol.SFTP }
+    // 连接通道均为 SFTP（sshj exec），可直接作为远程 SSH 镜像来源
+    val sshConnections = remoteConnections
     // 编辑内置 Alpine 时保持 Asset 来源（可选导入覆盖）
     val initialAsset = initial?.rootfsSource as? RootfsSource.Asset
 

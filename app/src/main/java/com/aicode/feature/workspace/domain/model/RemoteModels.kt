@@ -1,15 +1,9 @@
 package com.aicode.feature.workspace.domain.model
 
-enum class RemoteProtocol {
-    SFTP,
-    FTP,
-    LOCAL
-}
-
+/** 远程 SSH/SFTP 连接（远程执行模式与远程连接管理共用）。 */
 data class RemoteConnection(
     val id: String,
     val name: String,
-    val protocol: RemoteProtocol,
     val host: String,
     val port: Int,
     val username: String,
@@ -20,15 +14,4 @@ data class RemoteConnection(
     val authData: String = "",
     /** 私钥口令（authType=key 且私钥加密时）。 */
     val passphrase: String? = null
-)
-
-data class RemoteMount(
-    val id: String,
-    val connectionId: String,
-    val remotePath: String,
-    val localMountPath: String,
-    val isActive: Boolean = false,
-    val autoConnect: Boolean = true,
-    // Provide a convenient reference to the underlying connection when used in UI
-    val connection: RemoteConnection? = null
 )

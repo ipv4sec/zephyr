@@ -54,7 +54,7 @@ export default defineConfig({
             { text: '容器与镜像', link: '/guide/container' },
             { text: '终端', link: '/guide/terminal' },
             { text: '远程 SSH 模式', link: '/guide/remote-ssh' },
-            { text: '工作区同步', link: '/guide/sync' },
+            { text: '远程连接', link: '/guide/connections' },
             { text: '网络代理', link: '/guide/proxy' }
           ]
         },

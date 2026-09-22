@@ -9,7 +9,7 @@
     <string name="settings_log_no_files">还没有日志文件</string>
     <string name="settings_log_read_failed">读取日志失败: %1$s</string>
     <string name="settings_log">日志</string>
-    <string name="settings_remote_servers">连接与同步</string>
+    <string name="settings_remote_servers">远程连接</string>
     <string name="settings_about">关于</string>
     <string name="settings_language">语言</string>
 
@@ -70,17 +70,14 @@
     <string name="common_close">关闭</string>
     <string name="workbench_split_handle">拖动调整分栏宽度</string>
     <string name="common_switch">切换</string>
-    <string name="common_create">创建</string>
     <string name="common_delete">删除</string>
     <string name="common_cancel">取消</string>
     <string name="common_go_to_settings">去设置</string>
     <string name="common_name">名称</string>
     <string name="common_image_preview">图片预览</string>
     <string name="common_image_load_failed">图片加载失败，文件可能已被移动或删除</string>
-    <string name="common_workspace">工作区</string>
     <string name="common_new_tab">新建标签</string>
     <string name="common_show">显示</string>
-    <string name="common_local">本地</string>
     <string name="common_add">添加</string>
     <string name="credential_add">添加凭据</string>
     <string name="common_username">用户名</string>
@@ -112,7 +109,6 @@
     <string name="log_follow_latest">实时滚动</string>
 
     <!-- ? -->
-    <string name="sync_unknown_connection">未知连接</string>
 
 
     <!-- About -->
@@ -257,11 +253,8 @@
     <!-- Remote Dialogs -->
     <string name="remote_edit_connection">编辑连接通道</string>
     <string name="remote_add_connection">添加连接通道</string>
-    <string name="remote_channel_name_hint">通道名称</string>
     <string name="remote_connection_name_hint">连接名称</string>
-    <string name="remote_internal_dir">内部存储目标目录</string>
     <string name="remote_host_address">主机地址</string>
-    <string name="remote_select_dir">选择目录</string>
     <string name="remote_port">端口</string>
     <string name="remote_password">密码</string>
     <string name="remote_auth_password">密码</string>
@@ -271,70 +264,18 @@
     <string name="remote_no_keys_hint">暂无密钥，请先到「SSH 密钥」页添加</string>
     <string name="remote_key_passphrase">口令（可选）</string>
     <string name="remote_toggle_password">切换密码可见性</string>
-    <string name="remote_test_dir">测试目录</string>
     <string name="remote_test_connection">测试连通性</string>
-    <string name="remote_edit_workspace">编辑挂载目录</string>
-    <string name="remote_add_workspace">添加挂载目录</string>
-    <string name="remote_select_channel">选择远程通道</string>
-    <string name="remote_link_channel">关联远程连接通道</string>
-    <string name="remote_mount_subdir">镜像目标子目录</string>
-    <string name="remote_target_dir">远程目标目录</string>
-    <string name="remote_browse_dir">浏览目录</string>
-    <string name="remote_local_channel_subdir_desc">本地通道的镜像根目录来自连接配置；这里填写根目录下的子目录，通常保持 / 即可。</string>
-    <string name="remote_select_local_workspace">选择本地工作区</string>
-    <string name="remote_mount_already_exists">该挂载已存在：相同的通道、远程目录与工作区组合</string>
-    <string name="remote_map_to_local">映射到本地工作区</string>
-    <string name="remote_no_local_workspace">暂无本地工作区，请先在侧边栏创建一个。</string>
-    <string name="remote_auto_connect_on_start">应用启动时自动连接</string>
-    <string name="remote_auto_connect_and_sync">开机自动连接并同步该工作区</string>
-    <string name="remote_select_remote_dir">选择远程目录</string>
-    <string name="remote_current_path">当前路径: %1$s</string>
-    <string name="remote_load_failed">加载失败: %1$s</string>
-    <string name="remote_parent_dir">.. (上一级)</string>
-    <string name="remote_confirm_select">确认选择</string>
 
     <!-- Remote FTP -->
-    <string name="ftp_usage_title">使用说明</string>
-    <string name="ftp_usage_item_1">手机与电脑连接同一 WiFi</string>
-    <string name="ftp_usage_item_2">电脑文件管理器输入下方地址访问</string>
-    <string name="ftp_usage_item_3">即可管理手机工作区（projects）的项目</string>
-    <string name="ftp_running">运行中: %1$s</string>
-    <string name="ftp_not_running">服务未开启</string>
-    <string name="ftp_error">错误: %1$s</string>
-    <string name="ftp_config_title">服务参数配置</string>
-    <string name="ftp_listen_port">监听端口</string>
-    <string name="ftp_login_username">登录用户名</string>
-    <string name="ftp_login_password">登录密码</string>
-    <string name="ftp_allow_anonymous">允许匿名访问</string>
-    <string name="ftp_anonymous_desc">无需输入用户名和密码即可连接</string>
-    <string name="ftp_auto_start">开机自启</string>
-    <string name="ftp_auto_start_desc">应用启动时后台自动运行 FTP 服务</string>
-    <string name="ftp_config_saved">配置已保存</string>
-    <string name="ftp_save_config">保存配置</string>
-    <string name="ftp_copy_address">复制地址</string>
-    <string name="ftp_address_copied">地址已复制</string>
 
     <!-- Remote Server -->
-    <string name="remote_workspace_title">连接与同步</string>
-    <string name="remote_tab_connections">连接配置</string>
-    <string name="remote_tab_mounts">挂载目录</string>
-    <string name="remote_tab_ftp">内置FTP</string>
+    <string name="remote_workspace_title">远程连接</string>
     <string name="remote_no_connections">暂无连接配置</string>
     <string name="remote_no_connections_desc">添加 SFTP / FTP / 本地通道</string>
-    <string name="remote_no_workspaces">暂无挂载目录</string>
-    <string name="remote_no_workspaces_desc">本地改动自动同步到远程，远程文件可手动下载</string>
-    <string name="remote_hint_title">提示</string>
-    <string name="remote_add_channel_first">请先在「连接配置」中添加一个远程通道。</string>
-    <string name="remote_go_add">去添加</string>
 
     <!-- Remote Server ViewModel -->
-    <string name="remote_upload_all_failed">全量上传失败: %1$s</string>
-    <string name="remote_upload_all_success">全量上传成功！</string>
-    <string name="remote_download_all_failed">全量下载失败: %1$s</string>
-    <string name="remote_download_all_success">全量下载成功！</string>
     <string name="remote_connect_success">连接成功！</string>
     <string name="remote_connect_failed">连接失败: %1$s</string>
-    <string name="remote_unknown_error">未知错误</string>
     <string name="ssh_host_key_settings_title">SSH 主机密钥</string>
     <string name="ssh_host_key_tab_keys">密钥</string>
     <string name="ssh_host_key_tab_fingerprints">指纹</string>
@@ -351,21 +292,6 @@
     <string name="ssh_host_key_detail">已保存的服务器主机指纹：\n%1$s</string>
 
     <!-- Remote Sync -->
-    <string name="sync_save_settings">保存设置</string>
-    <string name="sync_settings_title">同步设置</string>
-    <string name="sync_saved">同步设置已保存</string>
-    <string name="sync_follow_gitignore">遵循 .gitignore 规则</string>
-    <string name="sync_gitignore_desc">自动读取项目根目录的 .gitignore 并忽略其中内容。</string>
-    <string name="sync_max_batch_size">单次最大同步队列数量</string>
-    <string name="sync_batch_size_desc">超出此数量的操作将分批排队执行，防止突发大量修改导致断连。</string>
-    <string name="sync_max_batch_count">最大数量</string>
-    <string name="sync_path_mapping">%1$s → %2$s</string>    <string name="status_connected">已连接</string>
-    <string name="status_disconnected">未连接</string>
-    <string name="status_connection_failed">连接失败</string>    <string name="sync_disconnect">断开连接</string>
-    <string name="sync_all">同步全部</string>
-    <string name="sync_upload_all">上传全部</string>
-    <string name="sync_download_all">下载全部</string>
-    <string name="sync_connect_and_sync">连接并同步</string>
 
     <!-- Terminal -->
     <string name="terminal_title">终端</string>
@@ -406,35 +332,6 @@
 
 
     <!-- Workspace Picker -->
-    <string name="workspace_select">选择工作区</string>
-    <string name="workspace_switch">切换工作区</string>
-    <string name="workspace_switch_confirm">切换工作区会停止当前工作区所有正在运行的 AI 会话并关闭终端标签。确定要切换吗？</string>
-    <string name="workspace_confirm">确定</string>
-    <string name="workspace_open">打开工作区</string>
-    <string name="workspace_new">新建</string>
-    <string name="workspace_empty_hint">暂无工作区，点击「新建」创建一个</string>
-    <string name="workspace_delete">删除工作区</string>
-    <string name="workspace_delete_confirm">确定删除「%1$s」？该目录下的所有文件都将被删除，且无法恢复。</string>
-    <string name="workspace_new_workspace">新建工作区</string>
-    <string name="workspace_name_hint">例如 my-project</string>
-    <string name="workspace_name_exists">已存在同名工作区</string>
-    <string name="workspace_remote_root_create_failed">远程工作区目录创建失败，请检查路径与服务器权限</string>
-    <string name="workspace_remote_default_create_failed">远程默认工作区创建失败，请检查服务器权限与磁盘空间</string>
-    <string name="workspace_add_local_dir">添加本地目录</string>
-    <string name="workspace_external_added">已添加本地目录工作区「%1$s」</string>
-    <string name="workspace_external_warning_title">添加本地目录工作区</string>
-    <string name="workspace_external_warning_message">AI 会直接读写所选目录中的真实文件。公共存储不支持软链，npm、yarn、pnpm、git 涉及软链的操作可能失败；移除工作区只解除关联，不会删除目录内容。</string>
-    <string name="workspace_external_warning_dont_show_again">不再提示</string>
-    <string name="workspace_external_warning_continue">继续</string>
-    <string name="workspace_external_remove_confirm">移除工作区「%1$s」？仅解除关联，不会删除该目录及其文件。</string>
-    <string name="workspace_external_unresolvable">无法解析所选目录，请从「内部存储」或「SD 卡」根目录进入选择，暂不支持其它文件提供方</string>
-    <string name="workspace_external_invalid">所选不是有效目录</string>
-    <string name="workspace_external_unsupported_path">该目录路径包含不支持的字符「:」</string>
-    <string name="workspace_external_unwritable">该目录不可写，请在系统设置中授予存储权限后重试</string>
-    <string name="workspace_external_exists">该目录已作为工作区</string>
-    <string name="workspace_external_unavailable_hint">该目录当前不可用（可能已被移动或删除），可移除该记录</string>
-    <string name="workspace_unavailable_current">工作区「%1$s」当前不可用（目录可能已被移动或删除）</string>
-    <string name="workspace_unavailable_fallback">工作区「%1$s」当前不可用，已切换到「%2$s」</string>
 
     <!-- Helper Strings -->
     <string name="container_channel_deleted">通道已删除</string>
@@ -465,7 +362,6 @@
 
     <!-- 远程服务器删除确认 -->
     <string name="remote_delete_connection_confirm">确定删除连接「%1$s」吗？使用该连接的同步配置将不可用。</string>
-    <string name="remote_delete_mount_confirm">确定删除工作区映射「%1$s」吗？本地与远程文件不会被删除。</string>
 
     <!-- 代理设置 -->
     <string name="proxy_title">网络代理</string>
