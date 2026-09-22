@@ -1,6 +1,20 @@
 # CLAUDE.md
 
-本仓库的 AI 协作规则（Claude Code、AiCode 等 AI 编程助手均读取本文件），优先级高于默认通用规则。
+本仓库的 AI 协作规则（Claude Code 等 AI 编程助手均读取本文件），优先级高于默认通用规则。
+
+## 项目定位（Sword）
+
+Sword 是从 AiCode `v1.11.0` 整仓复制而来的**轻量化改造项目**，目标形态：
+
+- **终端 + 容器**：手机上跑 PRoot Linux 容器，终端里使用任意 CLI AI agent（claude / codex / opencode……引擎在容器内，app 自身不内置 agent 引擎）。
+- **产物卡片**：监听工作区内的 APK 构建产物目录，产物落盘后在界面出卡片提醒，点击调起系统安装器安装（含版本对比、覆盖安装提示）。
+
+### 改造边界（重要）
+
+- **核心资产，只许维护不许破坏**：PRoot 容器链路（`LinuxContainerEngine`、`ContainerInstaller`、`_armJniLibs` / `_x86JniLibs` 的 proot 全套、`container-images.json` + `ContainerImageDownloader` 镜像下载）、`:terminal-emulator` / `:terminal-view` 模块、`credentials` 凭据注入、`core/` 基础设施（theme / ui / util / db / net）。
+- **待退役**（删除式改造，每删一刀一个 commit）：`feature/agent` 的引擎部分（provider 适配、工具系统、MCP、workflow、子代理、技能、记忆、检查点）、`feature/settings` 的 agent 管理页、`backup` / `onboarding` / `browser`。
+- **删除顺序硬规则**：`LinuxContainerEngine` 目前住在 `feature/agent/domain/container/`，被 terminal / workspace 引用——**删 agent 前必须先把它剥离到 `core/` 或独立模块**，否则会把容器链路一起带塌。
+- **每删一刀同步更新本文档对应小节**：文档描述不存在的模块会误导 AI；模块没删时提前删文档同样有害。
 
 ## 基本约定
 
@@ -10,27 +24,34 @@
 
 ## 构建与验证
 
-**改完编译型代码（`.kt` / `.gradle.kts` / `AndroidManifest.xml`）→ 提交前必跑冒烟编译；`git push` 前必跑单元测试。** 只改文档 / 资源文案 / 纯 `.md` 时两者都可跳过。
+**改完编译型代码（`.kt` / `.gradle.kts` / `AndroidManifest.xml`）→ 提交前必跑冒烟编译；删除 / 重构一刀完成后跑单元测试。** 只改文档 / 资源文案 / 纯 `.md` 时两者都可跳过。
 
 | 用途 | 命令 |
 | --- | --- |
 | 冒烟编译（日常默认） | `./gradlew :app:assembleUniversalDebug` |
-| 推送前单测 | `./gradlew :app:testUniversalDebugUnitTest` |
-| 发版构建 APK / AAB | `./gradlew assembleRelease` / `./gradlew bundleRelease` |
+| 单元测试 | `./gradlew :app:testUniversalDebugUnitTest` |
+| 构建 APK / AAB | `./gradlew assembleRelease` / `./gradlew bundleRelease` |
 
 - **别用聚合任务做日常验证**：`assembleDebug` / `assembleRelease` / `test` / `build` 都会跨三个 flavor 全跑，耗时极长。
 - 产物：`app/build/outputs/apk/<flavor>/release/app-<flavor>-release.apk`、`.../bundle/<flavor>/release/app-<flavor>-release.aab`。
 - flavor 按 ABI 拆分：`universal`（arm64-v8a + x86_64）、`armsolo`（仅 arm64-v8a）、`x86solo`（仅 x86_64）。
-- release 签名凭据读 `app/keystore.properties`（`storeFile` / `storePassword` / `keyAlias` / `keyPassword`）；本地通常不存放签名文件，CI 从 GitHub secret 还原到 `app/aicode.jks`。
+- release 签名凭据读 `app/keystore.properties`（`storeFile` / `storePassword` / `keyAlias` / `keyPassword`）；Sword 尚未配置正式签名，本地验证用 debug 变体即可。
 - **`targetSdk` 锁定 28**（`minSdk = 26`）：PRoot 需在 App 可写目录执行二进制，Android 10+ 的 W^X / SELinux 禁止该行为，别升。
 
+**mac 本机编译环境**（Windows 开发机不受此影响）：
+
+- 本机默认 JDK 25 超出 Gradle 8.14 支持上限（Java 24），构建会失败且错误信息只有一个裸版本号 `25.0.1`，毫无指向性。须用 JDK 21 跑：`JAVA_HOME=/opt/homebrew/opt/openjdk@21 ./gradlew <task>`。
+- `local.properties`（gitignore，勿提交）须含 `sdk.dir=/Users/loli/Library/Android/sdk`；缺失的 SDK 组件（Build-Tools / Platform）Gradle 会按 license 自动补装。
+
 ## 架构地图
+
+> 以下为 AiCode v1.11.0 原架构描述，随删除式改造推进逐步改写；与当前代码不一致时，以代码为准。
 
 feature-based 分层 + DDD。入口 `AIEditorApp` 初始化 `FileLogger`、`TerminalKeepaliveService`、`McpManager`。
 
 - **`core/`**：跨 feature 基础设施 —— `db/`（含 `MigrationLoader.kt`）、`net/`、`theme/`、`ui/`、`util/`（含 `FileLogger`）。
 - **`feature/`**（`app/src/main/java/com/aicode/feature/`）：
-  - `agent`：AI agent 核心 —— 提示词、工具注册与权限、MCP、provider 适配（`data/remote/` 下 `anthropic` / `openai` / `gemini`）。
+  - `agent`：AI agent 核心 —— 提示词、工具注册与权限、MCP、provider 适配（`data/remote/` 下 `anthropic` / `openai` / `gemini`）。**（待退役，见〈改造边界〉）**
   - `terminal`：终端与会话。本地模式 Termux 组件 + PRoot（`LinuxContainerEngine`）；远程模式 sshj。
   - `workspace`：工作区与 DocumentsProvider，远程走 `RemoteSftpFileAccess`。
   - `editor`：sora-editor 编辑器。`git`：Git 操作。`settings`：provider、日志、保活等设置。
@@ -43,79 +64,32 @@ feature-based 分层 + DDD。入口 `AIEditorApp` 初始化 `FileLogger`、`Term
 
 Room（`feature/agent/data/local/database/AgentDatabase.kt` + 各 DAO），迁移用自研的文件式方案（`core/db/MigrationLoader.kt`）。改 schema 三步：
 
-1. 递增 `AgentDatabase.kt` 的 `SCHEMA_VERSION`（当前 46）。
-2. 在 `app/src/main/assets/migrations/` 新建 `{VERSION}_description.sql`（如 `46_add_provider_multi_key.sql`），**编号必须连续**。
+1. 递增 `AgentDatabase.kt` 的 `SCHEMA_VERSION`（当前 52）。
+2. 在 `app/src/main/assets/migrations/` 新建 `{VERSION}_description.sql`（如 `52_xxx.sql`），**编号必须连续**。
 3. 写入 DDL/SQL，启动时自动执行并记入 `migration_history` 表。
 
 **注意**：迁移文件按 `;` 切分语句，**SQL 字符串字面量里不得出现 `;`**（别写 `';base64,'`），否则语句被截断、整个迁移失败；需要字面分号用 `char(59)`。
 
+**退役相关**：agent 的表（ChatSession / AgentMessage / Todo / Checkpoint / LlmCallRecord 等）随引擎退役时，**不能删历史迁移文件**，只能新增迁移 DROP 对应表并递增 `SCHEMA_VERSION`。
+
 ## 资产同步（硬规则）
 
-`app/src/main/assets/prompts/`（AI 提示词）与 `docs-site/docs/`（用户文档）是 AI Agent 的知识来源，必须与代码同步：
+`docs-site/docs/`（用户文档）与双语 strings.xml 是长期规则；`prompts/`（AI 提示词）随 agent 引擎退役，届时一并移除：
 
-- **AI 工作流改动 → 同步 `prompts/`**：工具增删改名、参数签名变化、agent 行为或提示词逻辑调整，都要更新 `prompts/` 下对应文件（自行查找，不存在则新建）。
 - **功能或工具变化 → 检查 `docs-site/docs/`** 是否有使用文档要更新。
 - **UI 变化（新增页面、改交互、调布局、改文案）→ 必须更新 `docs-site/docs/`**；新增文档页同步加进 `docs-site/.vitepress/config.ts` 侧栏与 `docs-site/docs/guide/overview.md` 索引。
 - **用户可见中文文案 → 必须进双语 strings.xml**：写入 `values/strings.xml`（中文）与 `values-en/strings.xml`（英文），代码用 `stringResource(R.string.xxx)` 引用。**禁止在 `.kt` 中硬编码中文 UI 文案。** 命名用语义化英文小写下划线，跨页面复用的加 `common_` 前缀。
 
-**文档目录约定**：`docs-site/docs/` 是文档唯一事实源，`guide/` 放功能说明、`advanced/` 放环境搭建与进阶教程。构建时由 `syncAiDocs` task 复制到 `assets/docs/`，AI 在容器内看到的是 `~/.aicode/docs/{guide,advanced}/*.md`。**面向用户书写**：讲清怎么做、会看到什么、出错怎么办；变量名、错误码、内部实现路径属于 `prompts/`，别写进用户文档。
-
 ## Git 提交规范
 
-Conventional Commits（`.githooks/commit-msg` 本地校验），格式 `<type>(<scope>): <subject>`，正文空行隔开。
+Conventional Commits（`.githooks/commit-msg` 可选本地校验），格式 `<type>(<scope>): <subject>`，正文空行隔开。
 
 - **type** ∈ `feat | fix | refactor | docs | style | chore | ci | build | perf | test`
 - **scope** 可选，用功能模块：`agent | settings | terminal | workspace | git | ui | mcp | db | core | docs | build | deps`
-- **subject** 一行简述，中英文均可，句末不加句号。例：`fix(settings): 修复 provider 保存时校验失败`
-- 仅紧急情况可用 `git commit --no-verify` 跳过校验。
+- **subject** 一行简述，中英文均可，句末不加句号。例：`fix(terminal): 修复会话保活失效`
 
 ## 分支工作流
 
-Tag 驱动发版，平时 `main` 上的提交不影响发布包。
-
-- **新功能 / 复杂多文件改动 / 架构重构** → 开 `feat/xxx` 或 `refactor/xxx`，动手前先定好分支名，验证通过后合回 `main`。
-- **日常 bug 修复 / 补单测 / CI 与构建配置 / 纯文档 / 资源文案** → 直接提交 `main`。
-- **预览版热修复** → 从该 RC Tag 拉 `hotfix/xxx`，见〈发版〉。
-- **合并后清理分支**：`git branch --merged main` 确认后 `git branch -d <branch>`；推送过的同步 `git push origin --delete <branch>`。
-
-## PR 合并流程
-
-**在本地验证完再推送，不用 `gh pr merge` 在远端直接合**（绕过本地编译验证，且与本地在途提交分叉）。
-
-1. **摸状态**：`git fetch origin` → `gh pr view <N> --json state,mergeable,mergeStateStatus,headRefName,changedFiles` + `gh pr checks <N>` → `git rev-list --left-right --count origin/main...main`。fork 来的 PR 的 Vercel 必报 `Authorization required to deploy`（`mergeStateStatus` 随之 `UNSTABLE`），属正常，只看 `Build & Test` 是否 pass。
-2. **拉到本地**：`git fetch origin pull/<N>/head:pr-<N>`。勿用 `gh pr checkout`，它会改当前分支的跟踪关系。
-3. **审查**：`gh pr diff <N> > /tmp/pr<N>.diff` 通读。**PR 描述与 CodeRabbit 结论都不算证据**，逐项落地核实：
-   - 新引入的库在 `app/build.gradle.kts` 里是否已有
-   - 新用的 `R.string.xxx` 在中英两份 `strings.xml` 里是否都存在
-   - 调用的既有组件签名是否匹配；被改了签名的组件用 `rg` 找出全部调用点确认都改到
-   - 新交互是否复用既有实现（例：模型拖拽排序对照 `ProvidersAndLogSection.kt` 的手柄写法）
-   - 安全面：可疑网络请求、凭据外发、命令拼接
-   - 〈资产同步〉各项；新增迁移编号是否连续、SQL 字符串内是否有 `;`
-   - 超出 PR 标题范围的改动记下来交用户定夺
-4. **预演冲突**：`git merge-tree --write-tree --name-only main pr-<N>`。只输出一个 tree hash = 可干净合并；列出文件名 = 有冲突。
-5. **临时分支合并**：`git switch -c merge/pr-<N> main` → `git merge --no-ff pr-<N> -m "Merge pull request #<N> from <owner>/<head-branch>" -m "<PR 标题>"`。
-6. **冒烟 + 真机验证**：动了 UI 或交互的 PR 必须发 APK 给用户真机验证，**通过才继续**。
-7. **单测 + 推送**：`git switch main && git merge --ff-only merge/pr-<N> && git push origin main`。head commit 成为 `main` 祖先后 GitHub 自动标记 Merged，用 `gh pr view <N> --json state,mergeCommit` 核实。
-8. **清理**：`git branch -d merge/pr-<N> pr-<N>`。不动 stash 与未跟踪文件。
-
-**必须停下来问用户**：本地 `main` 有未推提交（推 `main` 会把在途提交一并带上去）／预演有冲突／PR 含数据库迁移或构建、CI、签名改动／审查发现超范围改动或质量问题／编译或单测失败。
-
-## 发版
-
-**版本号唯一事实源是 Git Tag / Commit，无需手写。** `versionName` 由 `gitVersionName()` 解析（tag `v1.7.0` → `1.7.0`，非 Tag 提交 → `1.7.0-dev.N+<hash>`）；`versionCode` 由 `gitCommitCount()` 递增。
-
-### 是否先发 RC
-
-靠 GitHub Release 分发且无灰度，发出去即终态，RC 是主要兜底：
-
-- **必须先发 RC**：含新功能或行为变化（定档 `x.Y.0`）；构建链路 / 签名 / flavor / CI 改动；容器镜像 / PRoot / ABI 改动。
-- **可直接发正式**：仅纯文档 / typo / 资源文案（定档 `x.y.Z`）。
-- **看改动面**：仅纯 bug 修复（定档 `x.y.Z`）小改直接正式，触碰启动或容器的仍先发 RC。
-
-### 步骤
-
-0. **更新内置模型数据**（手动跑）：`python3 scripts/update-models-dev-assets.py` 从 models.dev 刷新 `app/src/main/assets/api.official.json`（只保留内置 12 个官方 provider、不引入新 provider，现有 provider 下可扩充模型与单价）。**失败时脚本非零退出且不改快照——直接跳过此步发版，不要重试或手改文件**；成功则把快照改动一并提交。
-1. **在 `main` 最新提交上打 Tag 并推送**：`git tag v1.7.0-rc1 && git push origin v1.7.0-rc1`。**严禁在 `feat/*` / `refactor/*` 上打 Tag 发版**，必须先合入 `main`。
-2. CI 捕获 `v*` Tag 后自动推导版本、构建 APK、发布 Release。
-3. **真机装 RC 包**，至少跑通 AI 对话 + 终端 + 容器启动三条主线。
-4. **有问题**：从该 RC Tag 拉 `hotfix/xxx` 修复（**勿从最新 `main` 或功能分支拉**，否则会把已合入的未发版功能带进修复包）→ 升 rc 序号打 Tag 重发 → 修复合回 `main` 并推送 → 删 hotfix 分支。这是允许在非 `main` 分支打 Tag 的唯一例外。**无问题**：直接打正式 Tag（`v1.7.0`）转正。
+- **删除式改造 / 新功能 / 复杂多文件改动** → 开 `refactor/xxx` 或 `feat/xxx`，动手前先定好分支名，验证通过后合回 `main`。
+- **日常 bug 修复 / 补单测 / 纯文档 / 资源文案** → 直接提交 `main`。
+- **合并后清理分支**：`git branch --merged main` 确认后 `git branch -d <branch>`。
