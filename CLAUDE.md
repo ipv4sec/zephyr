@@ -12,10 +12,11 @@ Sivir 是从 AiCode `v1.11.0` 整仓复制而来的**轻量化改造项目**，�
 ### 改造边界（重要）
 
 - **核心资产，只许维护不许破坏**：PRoot 容器链路（`core/container/` 的 `LinuxContainerEngine`、`ContainerInstaller`、`CommandEngine` 及 SSH 执行链路、`_armJniLibs` / `_x86JniLibs` 的 proot 全套、`container-images.json` + `ContainerImageDownloader` 镜像下载）、`:terminal-emulator` / `:terminal-view` 模块、`credentials` 凭据注入、`core/` 基础设施（theme / ui / util / db / net）。
-- **待退役**（删除式改造，每删一刀一个 commit）：`feature/agent` 的引擎部分（provider 适配、工具系统、MCP、workflow、子代理、技能、记忆、检查点）及其 settings 数据层依赖族、`feature/workspace` 的管理界面（工作区创建入口已随聊天侧边栏移除，同步功能为过渡残留）。~~backup~~、~~git / editor~~、~~agent presentation（聊天 UI 层与导航翻转）~~、~~settings 的 agent 管理页~~（已删，v1.11.0 中无 onboarding / browser）。
+- **待退役**（删除式改造，每删一刀一个 commit）：`feature/workspace` 的管理界面（工作区创建入口已随聊天侧边栏移除，同步功能为过渡残留）。~~backup~~、~~git / editor~~、~~agent presentation（聊天 UI 层与导航翻转）~~、~~settings 的 agent 管理页~~、~~`feature/agent` 引擎整体 + settings agent 依赖族~~（已删，v1.11.0 中无 onboarding / browser）。
   - git/editor 删除时保留：`credentials` 凭据 CRUD 与远程自动注入（署名页随删，终端 `git config` 直配）、`highlights-jvm` 依赖（Markdown 渲染在用）、核心库脱糖（FileLogger 等用 java.time）。
-  - 聊天 UI 删除时保留（编译断点拆解）：Markdown 渲染族挪至 `core/ui/markdown/`（settings 复用）、`AgentUiModels.kt` 挪至 `agent/domain/`（修复 domain 反向依赖 presentation 的坏分层）、`ChatFileLink` 的防崩拦截（无 scheme 路径链接 Toast 提示，能力并入凭据页）。
-  - settings 管理页删除时保留（agent 引擎仍依赖，随引擎退役刀一起删）：`ModelMetadataService`、`Vision / Compaction / Title / DefaultModel / ModelSelection` 各模型设置 repository、`ProviderKeyRotator`、`ProviderProxyRegistry`、`AIProviderRepository(+Impl/Dao/Entity)`、`ModelContextPolicy`、`AIProviderConfig`、`ProxyType`、`SourceSelectionSheet`（镜像源选择在用）。DB 表 DROP 留单独刀（`AgentDatabase` entities 引用，动它要走迁移）。
+  - 聊天 UI 删除时保留（编译断点拆解）：Markdown 渲染族挪至 `core/ui/markdown/`（settings 复用）、`ChatFileLink` 的防崩拦截（无 scheme 路径链接 Toast 提示，能力并入凭据页）。
+  - settings 管理页删除时保留（当时 agent 引擎仍依赖）：`ProxyType`、`SourceSelectionSheet`（两者至今仍在用，保留）；其余依赖族（ModelMetadataService / 各模型设置 repository / ProviderKeyRotator / ProviderProxyRegistry / AIProviderRepository 族）已随引擎退役刀删除。
+  - agent 引擎退役（第六刀）要点：`AgentDatabase` 迁 `core/db/` 改名 `AppDatabase`（仅存 remote_connections / remote_mounts 两表，DB 文件名不变）；53 号迁移 DROP agent 七张表（agent_messages / chat_sessions / todo_items / session_checkpoints / checkpoint_file_snapshots / llm_call_records / ai_providers）；`AgentModule` 改名 `RuntimeModule`（留 OkHttp / 容器执行 / 文件访问 / 终端会话 / SSH 密钥 / 数据库绑定）；`AppProxy` 删 provider 级代理分派（只剩全局代理）；assets 的 prompts / agents / api.official.json / aicode/scripts 删除，git-credential-aicode 与 provision.sh 保留。
 - ~~删除顺序硬规则~~（已完成）：容器执行链路原住在 `feature/agent/domain/container/`，已于剥离刀 `refactor(core)` 中整体迁至 `core/container/`，此后删 `feature/agent` 不再牵连容器。
 - **每删一刀同步更新本文档对应小节**：文档描述不存在的模块会误导 AI；模块没删时提前删文档同样有害。
 
@@ -50,35 +51,33 @@ Sivir 是从 AiCode `v1.11.0` 整仓复制而来的**轻量化改造项目**，�
 
 > 以下为 AiCode v1.11.0 原架构描述，随删除式改造推进逐步改写；与当前代码不一致时，以代码为准。
 
-feature-based 分层 + DDD。入口 `AIEditorApp` 初始化 `FileLogger`、`TerminalKeepaliveService`、`McpManager`。
+feature-based 分层 + DDD。入口 `AIEditorApp` 初始化 `FileLogger`、`TerminalKeepaliveService`（agent 引擎与 MCP 已退役，`feature/agent` 整目录删除）。
 
-- **`core/`**：跨 feature 基础设施 —— `container/`（PRoot 容器引擎 `LinuxContainerEngine`、`ContainerInstaller`、`CommandEngine` 执行抽象与本地/远程/委托实现、SSH 连接链路）、`db/`（含 `MigrationLoader.kt`）、`net/`、`theme/`、`ui/`、`util/`（含 `FileLogger`）。
+- **`core/`**：跨 feature 基础设施 —— `container/`（PRoot 容器引擎 `LinuxContainerEngine`、`ContainerInstaller`、`CommandEngine` 执行抽象与本地/远程/委托实现、SSH 连接链路）、`db/`（`MigrationLoader.kt` + `AppDatabase.kt`）、`net/`（全局代理 `AppProxy`）、`theme/`、`ui/`、`util/`（含 `FileLogger`）。
 - **`feature/`**（`app/src/main/java/com/aicode/feature/`）：
-  - `agent`：仅剩 domain / data 引擎层（提示词、工具注册与权限、MCP、provider 适配、workflow 等）——**聊天 UI 层（presentation）已删，无任何界面入口调用引擎，待后续逐子系统退役**（见〈改造边界〉）。UI 类型定义在 `domain/AgentUiModels.kt`。
   - `terminal`：终端与会话，**应用首页**（`MainActivity` 的 NavHost 以 `terminal` 为 startDestination，顶栏滑杆进全局设置、齿轮进终端设置）。本地模式 Termux 组件 + PRoot（引擎在 `core/container/`）；远程模式 sshj。
   - `workspace`：工作区与 DocumentsProvider，远程走 `RemoteSftpFileAccess`；**管理界面已随聊天侧边栏移除，仅剩 domain / data 与同步挂载设置页**。
   - `settings`：容器与镜像、日志、软件权限、代理、外观语言等设置（agent 管理页已删；`SettingsViewModel` 只保留容器 / 下载 / 日志 / keepalive / 主题 / 背景 / 语言 / 代理 / 终端 / 远程连接相关 flow）。
   - `credentials`：凭据 CRUD 与远程自动注入（git 署名页已随 git 模块删除）。
 - **Markdown 渲染**：`core/ui/markdown/`（通用渲染组件，容器公告弹窗复用）。
 - **远程 SSH 链路**：`RemoteSshConnection`（共享 sshj client）+ `RemoteSshEngine`（执行命令）+ `RemoteSftpFileAccess`（文件）+ `RemoteTerminalSessionManager`（终端）。
-- **工具系统**：`feature/agent/domain/tool/` 下各工具经 `ToolRegistry` 注册，执行权限由 `ToolPermissionManager` 与 `ToolPermissionPolicyEngine` 管控。
-- **MCP**：`feature/agent/domain/mcp/`，连接远端 server 并动态注册其工具。**DI**：Hilt，各 feature 自带 DI 模块。
+- **DI**：Hilt。全局绑定在 `di/RuntimeModule.kt`（数据库 / OkHttp / 容器执行 / 文件访问 / 终端会话 / SSH 密钥）与 `di/RepositoryModule.kt`（凭据仓库），各 feature 自带 DI 模块。
 
 ### 数据库与迁移
 
-Room（`feature/agent/data/local/database/AgentDatabase.kt` + 各 DAO），迁移用自研的文件式方案（`core/db/MigrationLoader.kt`）。改 schema 三步：
+Room（`core/db/AppDatabase.kt`，仅 remote_connections / remote_mounts 两表），迁移用自研的文件式方案（`core/db/MigrationLoader.kt`）。改 schema 三步：
 
-1. 递增 `AgentDatabase.kt` 的 `SCHEMA_VERSION`（当前 52）。
-2. 在 `app/src/main/assets/migrations/` 新建 `{VERSION}_description.sql`（如 `52_xxx.sql`），**编号必须连续**。
+1. 递增 `AppDatabase.kt` 的 `SCHEMA_VERSION`（当前 53）。
+2. 在 `app/src/main/assets/migrations/` 新建 `{VERSION}_description.sql`（如 `53_xxx.sql`），**编号必须连续**。
 3. 写入 DDL/SQL，启动时自动执行并记入 `migration_history` 表。
 
 **注意**：迁移文件按 `;` 切分语句，**SQL 字符串字面量里不得出现 `;`**（别写 `';base64,'`），否则语句被截断、整个迁移失败；需要字面分号用 `char(59)`。
 
-**退役相关**：agent 的表（ChatSession / AgentMessage / Todo / Checkpoint / LlmCallRecord 等）随引擎退役时，**不能删历史迁移文件**，只能新增迁移 DROP 对应表并递增 `SCHEMA_VERSION`。
+**历史**：agent 七张表（chat_sessions / agent_messages / todo_items / session_checkpoints / checkpoint_file_snapshots / llm_call_records / ai_providers）已由 53 号迁移 DROP；旧 `git_credentials` 表由 `LegacyCredentialMigrator` 幂等清理。**不能删历史迁移文件**（迁移按序重放）。
 
 ## 资产同步（硬规则）
 
-`docs-site/docs/`（用户文档）与双语 strings.xml 是长期规则；`prompts/`（AI 提示词）随 agent 引擎退役，届时一并移除：
+`docs-site/docs/`（用户文档）与双语 strings.xml 是长期规则（`prompts/` 等 agent 资产已随引擎退役删除）：
 
 - **功能或工具变化 → 检查 `docs-site/docs/`** 是否有使用文档要更新。
 - **UI 变化（新增页面、改交互、调布局、改文案）→ 必须更新 `docs-site/docs/`**；新增文档页同步加进 `docs-site/.vitepress/config.ts` 侧栏与 `docs-site/docs/guide/overview.md` 索引。

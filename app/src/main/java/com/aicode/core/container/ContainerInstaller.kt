@@ -54,23 +54,7 @@ class ContainerInstaller @Inject constructor(
             }
         }
 
-        /**
-         * 从 assets 提取内置提示词到 ~/.aicode/prompts/，每次启动全量覆盖，使 App 升级后提示词随之更新。
-         *
-         * 用户自定义覆盖放在 ~/.aicode/prompts.custom/（同名即覆盖），本方法不触碰该目录，
-         * 故用户重写的片段不会被升级覆盖。参见 [com.aicode.feature.agent.domain.prompt.SystemPromptProvider]。
-         */
-        fun extractPrompts(context: Context) {
-            val destDir = File(File(context.filesDir, "aicode"), "prompts")
-            destDir.mkdirs()
-            runCatching {
-                extractAssetsRecursive(context, "prompts", destDir)
-            }.onFailure {
-                FileLogger.w(TAG, "提取内置提示词失败: ${it.message}", it)
-            }
-        }
-
-        /** 递归复制 assets 下的目录到目标目录，支持子目录（如 prompts/agent/、docs/guide/）。 */
+        /** 递归复制 assets 下的目录到目标目录，支持子目录（如 docs/guide/）。 */
         private fun extractAssetsRecursive(context: Context, assetDir: String, destDir: File) {
             val entries = context.assets.list(assetDir) ?: return
             destDir.mkdirs()
@@ -85,51 +69,6 @@ class ContainerInstaller @Inject constructor(
                     // 目录项：assets.open 对目录抛 IOException，递归处理
                     extractAssetsRecursive(context, assetPath, destFile)
                 }
-            }
-        }
-
-        /**
-         * 从 assets 提取内置子代理定义（如 Explore）到 ~/.aicode/agents/。
-         * 若文件已存在则不覆盖，以保留用户的修改与删除后的重建选择。
-         */
-        fun extractAgents(context: Context) {
-            val destDir = File(File(context.filesDir, "aicode"), "agents")
-            destDir.mkdirs()
-            runCatching {
-                val entries = context.assets.list("agents") ?: return@runCatching
-                for (entry in entries) {
-                    val destFile = File(destDir, entry)
-                    if (!destFile.exists()) {
-                        context.assets.open("agents/$entry").use { input ->
-                            destFile.outputStream().use { output -> input.copyTo(output) }
-                        }
-                    }
-                }
-            }.onFailure {
-                FileLogger.w(TAG, "提取内置子代理定义失败: ${it.message}", it)
-            }
-        }
-
-        /**
-         * 从 assets 提取内置脚本（如套餐余量 demo_balance.py）到 ~/.aicode/scripts/。
-         * 若文件已存在则不覆盖，以保留用户的修改。
-         */
-        fun extractScripts(context: Context) {
-            val destDir = File(File(context.filesDir, "aicode"), "scripts")
-            destDir.mkdirs()
-            runCatching {
-                val entries = context.assets.list("aicode/scripts") ?: return@runCatching
-                for (entry in entries) {
-                    val destFile = File(destDir, entry)
-                    if (!destFile.exists()) {
-                        context.assets.open("aicode/scripts/$entry").use { input ->
-                            destFile.outputStream().use { output -> input.copyTo(output) }
-                        }
-                        destFile.setExecutable(true, false)
-                    }
-                }
-            }.onFailure {
-                FileLogger.w(TAG, "提取内置脚本失败: ${it.message}", it)
             }
         }
 

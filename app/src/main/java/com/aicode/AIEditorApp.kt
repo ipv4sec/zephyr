@@ -13,11 +13,9 @@ import com.aicode.core.util.AILogger
 import com.aicode.core.util.FileLogger
 import net.schmizz.sshj.common.SecurityUtils
 import com.aicode.core.container.ContainerInstaller
-import com.aicode.feature.agent.domain.mcp.McpManager
 import com.aicode.feature.settings.data.repository.KeepaliveSettingsRepository
 import com.aicode.feature.settings.data.repository.LanguageSettingsRepository
 import com.aicode.feature.settings.data.repository.LogSettingsRepository
-import com.aicode.feature.settings.data.remote.ModelMetadataService
 import com.aicode.feature.terminal.domain.KeepaliveWorker
 import com.aicode.feature.terminal.domain.TerminalKeepaliveService
 import dagger.hilt.android.HiltAndroidApp
@@ -61,7 +59,7 @@ class AIEditorApp : Application(), Configuration.Provider {
         AILogger.init(base)
         installCrashHandler()
         // 全局代理入口：必须在任何 Hilt 注入 / OkHttpClient 构建之前设置，
-        // 使 App 侧全部 HTTP 链路（对话、MCP、更新检查等）按需走全局/提供商代理。
+        // 使 App 侧全部 HTTP 链路（更新检查、镜像下载等）按需走全局代理。
         // 用 base 而非下文才定义的局部 context：attachBaseContext 阶段 base 即合法 Context。
         AppProxy.applyGlobal(base)
         val tag = base.getSharedPreferences(LANG_PREFS, android.content.Context.MODE_PRIVATE)
@@ -87,22 +85,6 @@ class AIEditorApp : Application(), Configuration.Provider {
     /** WorkManager Worker 工厂：使 @HiltWorker（KeepaliveWorker）能注入依赖。 */
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
-
-    /** MCP 生命周期总管：启动即连接已配置的远程 server。 */
-    @Inject
-    lateinit var mcpManager: McpManager
-
-    /** MCP 配置仓库：启动即监听 mcp.json 外部直接编辑，改动数秒内刷新列表并触发重连。 */
-    @Inject
-    lateinit var mcpConfigRepository: com.aicode.feature.agent.domain.mcp.McpConfigRepository
-
-    /** 工具授权规则仓库：启动即监听 permissions.json 外部直接编辑，改动数秒内刷新规则。 */
-    @Inject
-    lateinit var permissionRulesRepository: com.aicode.feature.agent.domain.permission.PermissionRulesRepository
-
-    /** 技能配置仓库：启动即监听技能目录与 skills.json 外部变更，改动数秒内刷新技能列表。 */
-    @Inject
-    lateinit var skillConfigRepository: com.aicode.feature.agent.domain.skill.SkillConfigRepository
 
     /** 旧 Room git 凭据一次性迁移器：启动即把旧表数据写入 git-credentials 文件后删表（真源已迁到文件）。 */
     @Inject
@@ -137,22 +119,11 @@ class AIEditorApp : Application(), Configuration.Provider {
     @Inject
     lateinit var remoteRepository: com.aicode.feature.workspace.domain.repository.RemoteRepository
 
-    /** 模型元数据服务：启动即异步刷新 models.dev 目录（24h 缓存，失败静默，兜底内置数据）。 */
-    @Inject
-    lateinit var modelMetadataService: ModelMetadataService
-
-    /** 提供商级代理注册表：启动即构建 provider→代理 索引，供 AppProxy 按 target host 分派。 */
-    @Inject
-    lateinit var providerProxyRegistry: com.aicode.feature.settings.data.repository.ProviderProxyRegistry
-
     /** 长驻作用域：持续把持久化的日志等级同步到 FileLogger。 */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onCreate() {
         super.onCreate()
-        // 把提供商级代理注册表挂到 AppProxy（applyGlobal 已在 attachBaseContext 完成），
-        // 此后按目标 host 分派 provider 专属代理；无 provider 配置时回退全局代理。
-        AppProxy.registerProviderProxyRegistry(providerProxyRegistry)
         // 注册完整版 BouncyCastle 放后台 IO 协程，避免在主线程加载大量密码学类阻塞首屏；
         // 远程 SSH 连接在 appScope 中执行，使用前完成注册即可。
         appScope.launch(Dispatchers.IO) {
@@ -166,26 +137,9 @@ class AIEditorApp : Application(), Configuration.Provider {
         appScope.launch {
             ContainerInstaller.extractDocs(this@AIEditorApp)
         }
-        // 启动即把内置提示词全量释放到 ~/.aicode/prompts/（覆盖式，随 App 升级更新）；
-        // 用户自定义覆盖放在 ~/.aicode/prompts.custom/，同名即覆盖，不被升级覆盖。
-        appScope.launch {
-            ContainerInstaller.extractPrompts(this@AIEditorApp)
-        }
-        // 启动即释放套餐余量示例脚本等内置脚本到 ~/.aicode/scripts/
-        appScope.launch {
-            ContainerInstaller.extractScripts(this@AIEditorApp)
-        }
-        // 启动即释放内置子代理定义（Explore）到 ~/.aicode/agents/；已存在不覆盖，用户改过或删掉都不会被升级拉回。
-        appScope.launch {
-            ContainerInstaller.extractAgents(this@AIEditorApp)
-        }
         // 启动即把旧 Room git 凭据一次性迁移到 git-credentials 文件（真源已迁到文件，删表由迁移器完成）。
         appScope.launch {
             legacyCredentialMigrator.migrateIfNeeded()
-        }
-        // 启动即异步刷新 models.dev 模型元数据（24h 缓存；失败静默，resolve 兜底内置 assets 数据）。
-        appScope.launch {
-            modelMetadataService.refreshFromNetworkIfStale()
         }
         // 启动即加载持久化等级，并随设置页改动实时生效（唯一同步点）。
         appScope.launch {
@@ -242,12 +196,6 @@ class AIEditorApp : Application(), Configuration.Provider {
                 last = enabled
             }
         }
-        // 连接已配置的 MCP server，把其工具注册进 ToolRegistry（内部自有 scope，失败不影响启动）。
-        mcpManager.start()
-        // 启动即监听 mcp.json / permissions.json 的外部直接编辑：改动数秒内刷新设置页列表并重连。
-        appScope.launch { mcpConfigRepository.startWatching() }
-        appScope.launch { permissionRulesRepository.startWatching() }
-        appScope.launch { skillConfigRepository.startWatching() }
         // 语言切换由 MainActivity 的 attachBaseContext + recreate() 统一管理。
         // MainActivity 继承 ComponentActivity（非 AppCompatActivity），
         // AppCompatDelegate.setApplicationLocales 的自动 recreate 不生效，
@@ -371,17 +319,6 @@ class AIEditorApp : Application(), Configuration.Provider {
                 setShowBadge(false)
             }
             notificationManager.createNotificationChannel(channel)
-
-            // Agent 完成通知：需要弹窗+声音，区别于 terminal_service 的静默常驻通知。
-            val agentChannel = NotificationChannel(
-                "agent_complete",
-                getString(R.string.notification_channel_agent_complete),
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = getString(R.string.notification_channel_agent_complete_desc)
-                setShowBadge(false)
-            }
-            notificationManager.createNotificationChannel(agentChannel)
         }
     }
 }

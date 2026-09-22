@@ -19,7 +19,7 @@ import javax.inject.Singleton
  *   故改存 App 私有目录 `filesDir/aicode/projects/<项目名-标识哈希>/`。标识基于
  *   「IP:端口:远程路径」，不同服务器上的同名路径不会互相覆盖。
  *
- * 与项目级记忆 [com.aicode.feature.agent.domain.memory.ProjectMemorySource] 使用同一套标识算法。
+ * 标识算法沿用原项目级记忆的实现（稳定哈希），历史数据可继续对上。
  */
 @Singleton
 class ProjectAicodeRoot @Inject constructor(

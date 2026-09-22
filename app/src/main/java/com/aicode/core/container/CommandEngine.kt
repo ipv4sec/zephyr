@@ -25,8 +25,7 @@ data class CommandResult(val output: String, val exitCode: Int?, val outputTrunc
  * - [LinuxContainerEngine]：本地 PRoot 容器，原有逻辑零变化；
  * - `RemoteSshEngine`：远程 SSH 服务器，用 sshj exec channel 执行。
  *
- * 工具层（[com.aicode.feature.agent.domain.tool.container.ExecuteCommandTool]、
- * [com.aicode.feature.agent.domain.tool.explorer.SearchCodeTool]）依赖本接口而非具体实现，
+ * 上层业务（终端会话、文件同步等）依赖本接口而非具体实现，
  * 由 DI 按当前执行模式注入对应实例。
  *
  * PRoot 专属方法（[LinuxContainerEngine.startStdioProcess]、

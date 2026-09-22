@@ -42,8 +42,6 @@
     <string name="settings_screen_on_subtitle">App 在前台时不自动息屏</string>
     <string name="notification_channel_terminal_service">终端服务</string>
     <string name="notification_channel_terminal_service_desc">后台终端任务通知</string>
-    <string name="notification_channel_agent_complete">Agent 完成通知</string>
-    <string name="notification_channel_agent_complete_desc">Agent 在后台完成任务时弹出的通知</string>
     <string name="settings_app_permissions">软件权限</string>
     <string name="settings_permission_apk_install">安装未知应用</string>
     <string name="settings_permission_apk_install_desc">允许安装 APK 安装包</string>
