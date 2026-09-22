@@ -337,33 +337,7 @@ fun AppNavigation() {
     val expandedPaths by agentViewModel.expandedPaths.collectAsStateWithLifecycle()
     val browseState by agentViewModel.browseState.collectAsStateWithLifecycle()
 
-    // ── 导出会话：SAF 保存文件 ──
-    var pendingExportSessionId by remember { mutableStateOf<String?>(null) }
     val context = androidx.compose.ui.platform.LocalContext.current
-    val sessionExportLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/octet-stream")
-    ) { uri ->
-        val sessionId = pendingExportSessionId
-        if (uri != null && sessionId != null) {
-            scope.launch {
-                val os = withContext(Dispatchers.IO) { context.contentResolver.openOutputStream(uri) }
-                if (os != null) {
-                    agentViewModel.exportSession(sessionId, os) { success ->
-                        Toast.makeText(
-                            context,
-                            context.getString(if (success) R.string.chat_export_session_done else R.string.chat_export_session_failed),
-                            if (success) Toast.LENGTH_SHORT else Toast.LENGTH_LONG
-                        ).show()
-                    }
-                } else {
-                    Toast.makeText(context, context.getString(R.string.chat_export_session_failed), Toast.LENGTH_LONG).show()
-                }
-                pendingExportSessionId = null
-            }
-        } else {
-            pendingExportSessionId = null
-        }
-    }
 
     // ── 大屏（平板横屏及以上）布局 ──
     val expanded = isExpandedWidth()
@@ -459,11 +433,6 @@ fun AppNavigation() {
             onDelete = { agentViewModel.deleteSession(it.id) },
             onRename = { session, title -> agentViewModel.renameSession(session.id, title) },
             onTogglePin = { agentViewModel.togglePinSession(it.id) },
-            onExport = { session ->
-                pendingExportSessionId = session.id
-                val safeTitle = session.title.replace(Regex("[^\\w\\u4e00-\\u9fa5\\-]"), "_")
-                sessionExportLauncher.launch("aicode-session-$safeTitle-${System.currentTimeMillis()}.tar.gz")
-            },
             onNavigateToSettings = {
                 if (!permanentDrawer) scope.launch { drawerState.close() }
                 navController.navigate("settings")

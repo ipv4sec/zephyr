@@ -73,7 +73,6 @@ import com.aicode.feature.agent.domain.mcp.McpServerConfig
 import com.aicode.feature.agent.domain.mcp.McpServerStatus
 import com.aicode.feature.agent.presentation.component.MarkdownContent
 import com.aicode.feature.agent.presentation.component.MarkdownRenderCache
-import com.aicode.feature.backup.presentation.BackupSection
 import com.aicode.feature.settings.data.repository.AppThemeMode
 import com.aicode.feature.settings.data.repository.BackgroundSettingsRepository
 import com.aicode.feature.settings.domain.model.AIProviderConfig
@@ -144,7 +143,6 @@ internal enum class SettingsSection(@param:StringRes val titleRes: Int) {
     AppPermissions(R.string.settings_app_permissions),
     RemoteServers(R.string.settings_remote_servers),
     TokenStats(R.string.settings_token_stats_title),
-    Backup(R.string.settings_backup),
     About(R.string.settings_about)
 }
 
@@ -782,11 +780,6 @@ fun SettingsScreen(
                     agentSoundEnabled = agentSoundEnabled,
                     onToggleAgentSound = { viewModel.setAgentSoundEnabled(it) }
                 )
-                SettingsSection.Backup -> {
-                    val backupViewModel: com.aicode.feature.backup.presentation.BackupViewModel =
-                        androidx.hilt.navigation.compose.hiltViewModel()
-                    BackupSection(viewModel = backupViewModel)
-                }
                 SettingsSection.TokenStats -> TokenStatsSection(
                     state = tokenStats,
                     onSelectPeriod = { viewModel.setTokenStatsPeriod(it) },
@@ -1192,12 +1185,6 @@ internal fun SettingsMenu(
                 icon = FeatherIcons.BarChart2,
                 title = stringResource(SettingsSection.TokenStats.titleRes),
                 onClick = { onOpen(SettingsSection.TokenStats) }
-            )
-            SettingsDivider()
-            SettingsRow(
-                icon = FeatherIcons.Save,
-                title = stringResource(SettingsSection.Backup.titleRes),
-                onClick = { onOpen(SettingsSection.Backup) }
             )
             SettingsDivider()
             SettingsRow(

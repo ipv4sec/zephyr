@@ -112,7 +112,6 @@ fun ChatDrawerContent(
     onDelete: (ChatSession) -> Unit,
     onRename: (ChatSession, String) -> Unit,
     onTogglePin: (ChatSession) -> Unit,
-    onExport: (ChatSession) -> Unit,
     subSessionsByParent: Map<String, List<ChatSession>> = emptyMap(),
     browseState: FileBrowseState,
     expandedPaths: Set<String>,
@@ -227,10 +226,6 @@ fun ChatDrawerContent(
             onRename = {
                 menuSession = null
                 pendingRename = session
-            },
-            onExport = {
-                menuSession = null
-                onExport(session)
             },
             onDelete = {
                 menuSession = null
@@ -808,7 +803,6 @@ private fun SessionActionSheet(
     session: ChatSession,
     onTogglePin: () -> Unit,
     onRename: () -> Unit,
-    onExport: () -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -849,15 +843,6 @@ private fun SessionActionSheet(
                 onClick = {
                     onDismiss()
                     onRename()
-                }
-            )
-            SheetActionRow(
-                icon = FeatherIcons.Download,
-                label = stringResource(R.string.chat_export_session),
-                tint = MaterialTheme.colorScheme.onSurface,
-                onClick = {
-                    onDismiss()
-                    onExport()
                 }
             )
             SheetActionRow(

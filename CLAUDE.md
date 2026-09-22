@@ -12,7 +12,7 @@ Sivir 是从 AiCode `v1.11.0` 整仓复制而来的**轻量化改造项目**，�
 ### 改造边界（重要）
 
 - **核心资产，只许维护不许破坏**：PRoot 容器链路（`core/container/` 的 `LinuxContainerEngine`、`ContainerInstaller`、`CommandEngine` 及 SSH 执行链路、`_armJniLibs` / `_x86JniLibs` 的 proot 全套、`container-images.json` + `ContainerImageDownloader` 镜像下载）、`:terminal-emulator` / `:terminal-view` 模块、`credentials` 凭据注入、`core/` 基础设施（theme / ui / util / db / net）。
-- **待退役**（删除式改造，每删一刀一个 commit）：`feature/agent` 的引擎部分（provider 适配、工具系统、MCP、workflow、子代理、技能、记忆、检查点）、`feature/settings` 的 agent 管理页、`backup` / `onboarding` / `browser`。
+- **待退役**（删除式改造，每删一刀一个 commit）：`feature/agent` 的引擎部分（provider 适配、工具系统、MCP、workflow、子代理、技能、记忆、检查点）、`feature/settings` 的 agent 管理页、`onboarding` / `browser`。~~backup~~（已删）。
 - ~~删除顺序硬规则~~（已完成）：容器执行链路原住在 `feature/agent/domain/container/`，已于剥离刀 `refactor(core)` 中整体迁至 `core/container/`，此后删 `feature/agent` 不再牵连容器。
 - **每删一刀同步更新本文档对应小节**：文档描述不存在的模块会误导 AI；模块没删时提前删文档同样有害。
 
@@ -55,7 +55,7 @@ feature-based 分层 + DDD。入口 `AIEditorApp` 初始化 `FileLogger`、`Term
   - `terminal`：终端与会话。本地模式 Termux 组件 + PRoot（引擎在 `core/container/`）；远程模式 sshj。
   - `workspace`：工作区与 DocumentsProvider，远程走 `RemoteSftpFileAccess`。
   - `editor`：sora-editor 编辑器。`git`：Git 操作。`settings`：provider、日志、保活等设置。
-  - `backup`：备份恢复与加密。`credentials`：凭据管理与注入容器。
+  - `credentials`：凭据管理与注入容器。
 - **远程 SSH 链路**：`RemoteSshConnection`（共享 sshj client）+ `RemoteSshEngine`（执行命令）+ `RemoteSftpFileAccess`（文件）+ `RemoteTerminalSessionManager`（终端）。
 - **工具系统**：`feature/agent/domain/tool/` 下各工具经 `ToolRegistry` 注册，执行权限由 `ToolPermissionManager` 与 `ToolPermissionPolicyEngine` 管控。
 - **MCP**：`feature/agent/domain/mcp/`，连接远端 server 并动态注册其工具。**DI**：Hilt，各 feature 自带 DI 模块。

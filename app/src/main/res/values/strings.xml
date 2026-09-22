@@ -20,7 +20,6 @@
     <string name="settings_log">日志</string>
     <string name="settings_permissions">工具授权</string>
     <string name="settings_remote_servers">连接与同步</string>
-    <string name="settings_backup">备份与还原</string>
     <string name="settings_about">关于</string>
     <string name="settings_language">语言</string>
     <string name="settings_token_stats_title">Token 统计</string>
@@ -317,53 +316,8 @@
     <string name="ask_input_hint">请输入…</string>
 
     <!-- Backup -->
-    <string name="backup_exported">备份已导出</string>
-    <string name="backup_write_failed">写入失败: %1$s</string>
-    <string name="backup_read_failed">读取备份文件失败</string>
-    <string name="backup_export_title">导出备份</string>
-    <string name="backup_export_subtitle">选择要导出的数据，可设置口令加密</string>
-    <string name="backup_import_title">导入备份</string>
-    <string name="backup_import_subtitle">从备份文件还原数据</string>
-    <string name="backup_set_password">设置导出口令</string>
-    <string name="backup_password_hint">留空则不加密，输出明文 tar.gz；填写则用口令加密（AES-GCM）</string>
-    <string name="backup_export_btn">导出</string>
-    <string name="backup_password_input">输入备份口令</string>
-    <string name="backup_password_optional_hint">若备份未加密可留空</string>
-    <string name="backup_import_btn">导入</string>
-    <string name="backup_operation_failed">操作失败</string>
-    <string name="backup_import_done">导入完成</string>    <string name="backup_actions">操作</string>
-    <string name="backup_select_data">选择导出数据</string>
-    <string name="backup_data_remote">连接与同步</string>
-    <string name="backup_data_chat_history">聊天历史</string>
-    <string name="backup_data_mcp">MCP 服务器</string>
-    <string name="backup_data_permissions">授权规则</string>
-    <string name="backup_data_app_settings">应用设置</string>
-    <string name="backup_data_workspace">工作区文件</string>
-    <string name="backup_workspace_git_hint">工作区文件建议通过 Git 提交备份，导出备份仅作备用</string>
-    <string name="backup_password_label">口令（可选）</string>
-    <string name="backup_processing">处理中</string>
-    <string name="backup_processing_data">正在处理数据…</string>
-    <string name="backup_restored_data">已还原数据：</string>
-    <string name="backup_stat_providers">· AI 提供商 %1$s 个</string>
-    <string name="backup_stat_remote_connections">· 远程连接 %1$s 个</string>
-    <string name="backup_stat_remote_mounts">· 远程挂载 %1$s 个</string>
-    <string name="backup_stat_chat_sessions">· 聊天会话 %1$s 个</string>
-    <string name="backup_stat_chat_messages">· 聊天消息 %1$s 条</string>
-    <string name="backup_stat_todo_items">· 待办项 %1$s 条</string>
-    <string name="backup_stat_mcp_servers">· MCP 服务器 %1$s 个</string>
-    <string name="backup_stat_permission_rules">· 全局授权规则 %1$s 条</string>
-    <string name="backup_stat_workspace_files">· 工作区文件 %1$s 个</string>
-    <string name="backup_settings_covered">主题、保活、日志、识图、同步偏好已覆盖</string>
-    <string name="backup_restore_workspaces_title">恢复工作区</string>
-    <string name="backup_restore_workspaces_warning">将直接覆盖本地同名工作区中的文件，且无法撤销，请谨慎勾选</string>
-    <string name="backup_restore_workspaces_select_all">全选</string>
-    <string name="backup_restore_workspaces_files">%1$d 个文件</string>
-    <string name="backup_restore_workspaces_confirm">确认恢复</string>
 
     <!-- Backup ViewModel -->
-    <string name="backup_export_failed">导出失败</string>
-    <string name="backup_wrong_password">备份口令错误，或加密备份文件已损坏</string>
-    <string name="backup_import_failed">导入失败</string>
 
     <!-- Chat Drawer -->
     <string name="chat_history">历史记录</string>
@@ -425,9 +379,6 @@
     <string name="editor_binary_unsupported">二进制文件，暂不支持打开</string>
     <string name="chat_rename_session">重命名会话</string>
     <string name="chat_session_name">会话名</string>
-    <string name="chat_export_session">导出会话</string>
-    <string name="chat_export_session_done">会话已导出</string>
-    <string name="chat_export_session_failed">导出失败</string>
 
     <!-- Chat Input Bar -->
     <string name="chat_input_placeholder">输入消息与 AI 聊天…</string>
