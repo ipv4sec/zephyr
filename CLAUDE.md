@@ -58,7 +58,7 @@ feature-based 分层 + DDD。入口 `AIEditorApp` 初始化 `FileLogger`、`Term
 
 - **`core/`**：跨 feature 基础设施 —— `container/`（PRoot 容器引擎 `LinuxContainerEngine`、`ContainerInstaller`、`CommandEngine` 执行抽象与本地/远程/委托实现、SSH 连接链路）、`db/`（`MigrationLoader.kt` + `AppDatabase.kt`）、`net/`（全局代理 `AppProxy`）、`theme/`、`ui/`、`util/`（含 `FileLogger`）。
 - **`feature/`**（`app/src/main/java/com/aicode/feature/`）：
-  - `terminal`：终端与会话，**应用首页**（`MainActivity` 的 NavHost 以 `terminal` 为 startDestination，顶栏滑杆进全局设置、齿轮进终端设置）。本地模式 Termux 组件 + PRoot（引擎在 `core/container/`）；远程模式 sshj。
+  - `terminal`：终端与会话，**应用首页**（`MainActivity` 的 NavHost 以 `terminal` 为 startDestination，顶栏滑杆进全局设置；终端自身设置（配色/字体）在「设置 → 外观与语言 → 终端设置」打开同一 `TerminalSettingsSheet`，顶栏齿轮已删）。本地模式 Termux 组件 + PRoot（引擎在 `core/container/`）；远程模式 sshj。
   - `workspace`：工作区与文件访问的 domain / data 层 + 「远程连接」管理页（SFTP 连接 CRUD / 探活 / SSH 密钥与主机指纹）。挂载同步与 FTP 已退役；`WorkspaceRepository` 启动扫描选中工作区（终端 cwd / 凭据注入 / 容器 symlink 数据源），远程文件走 `RemoteSftpFileAccess`，对外可见走 `WorkspaceDocumentsProvider`。
   - `settings`：容器与镜像、日志、软件权限、代理、外观语言等设置（agent 管理页已删；`SettingsViewModel` 只保留容器 / 下载 / 日志 / keepalive / 主题 / 背景 / 语言 / 代理 / 终端 / 远程连接相关 flow）。
   - `credentials`：凭据 CRUD 与远程自动注入（git 署名页已随 git 模块删除）。

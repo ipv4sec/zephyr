@@ -68,22 +68,6 @@ class TerminalViewModel @Inject constructor(
     val terminalSettings: StateFlow<TerminalSettings> = terminalSettingsRepository.settingsFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TerminalSettings())
 
-    fun setTheme(themeId: String) {
-        viewModelScope.launch { terminalSettingsRepository.setThemeId(themeId) }
-    }
-
-    fun setFontSize(sizeSp: Int) {
-        viewModelScope.launch { terminalSettingsRepository.setFontSizeSp(sizeSp) }
-    }
-
-    fun setCursorStyle(style: Int) {
-        viewModelScope.launch { terminalSettingsRepository.setCursorStyle(style) }
-    }
-
-    fun setFontPath(path: String) {
-        viewModelScope.launch { terminalSettingsRepository.setFontPath(path) }
-    }
-
     init {
         prepare()
     }

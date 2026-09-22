@@ -79,7 +79,6 @@ import com.termux.view.TerminalView
 import compose.icons.FeatherIcons
 import compose.icons.feathericons.ArrowLeft
 import compose.icons.feathericons.Plus
-import compose.icons.feathericons.Settings
 import compose.icons.feathericons.Sliders
 import compose.icons.feathericons.X
 import kotlinx.coroutines.delay
@@ -104,7 +103,6 @@ fun TerminalScreen(
     val activeTabId by viewModel.activeTabId.collectAsStateWithLifecycle()
     val revision by viewModel.revision.collectAsStateWithLifecycle()
     val terminalSettings by viewModel.terminalSettings.collectAsStateWithLifecycle()
-    var showSettingsSheet by remember { mutableStateOf(false) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -129,12 +127,9 @@ fun TerminalScreen(
                     }
                 },
                 actions = {
-                    // 滑杆：跳全局设置页；齿轮：终端自身设置（配色 / 字体等）。
+                    // 滑杆：跳全局设置页（终端自身设置在「设置 → 外观与语言 → 终端设置」打开同一抽屉）。
                     IconButton(onClick = onNavigateToSettings) {
                         Icon(FeatherIcons.Sliders, contentDescription = stringResource(R.string.settings_title))
-                    }
-                    IconButton(onClick = { showSettingsSheet = true }) {
-                        Icon(FeatherIcons.Settings, contentDescription = stringResource(R.string.terminal_settings_title))
                     }
                 }
             )
@@ -195,17 +190,6 @@ fun TerminalScreen(
                     }
                 }
             }
-        }
-
-        if (showSettingsSheet) {
-            TerminalSettingsSheet(
-                settings = terminalSettings,
-                onDismiss = { showSettingsSheet = false },
-                onSelectTheme = { viewModel.setTheme(it) },
-                onChangeFontSize = { viewModel.setFontSize(it) },
-                onChangeCursorStyle = { viewModel.setCursorStyle(it) },
-                onChangeFontPath = { viewModel.setFontPath(it) }
-            )
         }
     }
 }
