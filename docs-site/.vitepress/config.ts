@@ -31,7 +31,7 @@ export default defineConfig({
     nav: [
       { text: '使用手册', link: '/guide/quick-start', activeMatch: '/guide/' },
       { text: '进阶教程', link: '/advanced/build-android-app', activeMatch: '/advanced/' },
-      { text: '下载', link: 'https://github.com/jieapi/aicode/releases/latest' }
+      { text: '下载', link: 'https://github.com/ipv4sec/zephyr/releases/latest' }
     ],
     sidebar: {
       '/guide/': [
@@ -73,7 +73,7 @@ export default defineConfig({
       ]
     },
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/jieapi/aicode' }
+      { icon: 'github', link: 'https://github.com/ipv4sec/zephyr' }
     ],
     search: {
       provider: 'local'
@@ -87,7 +87,7 @@ export default defineConfig({
     sidebarMenuLabel: '菜单',
     returnToTopLabel: '回到顶部',
     editLink: {
-      pattern: 'https://github.com/jieapi/aicode/edit/main/docs-site/docs/:path',
+      pattern: 'https://github.com/ipv4sec/zephyr/edit/main/docs-site/docs/:path',
       text: '在 GitHub 上编辑此页'
     },
     footer: {

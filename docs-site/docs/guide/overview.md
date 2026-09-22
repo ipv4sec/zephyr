@@ -10,11 +10,11 @@
 
 | 功能 | 说明 |
 | --- | --- |
-| 终端交互 | 多标签会话、辅助按键栏（应用首页） → [文档](/guide/terminal) |
+| 终端交互 | 多标签会话（应用首页） → [文档](/guide/terminal) |
 | 平板与大屏适配 | 响应式分栏、设置页双栏（1.11.0 起）→ [文档](/guide/tablet) |
 
-::: info Sivir 改造说明
-内置 AI 聊天界面（会话、消息、检查点、文件树）与设置页中的 agent 管理入口（提供商、模型、MCP、技能、子代理、Token 统计等）已于 Sivir 改造中移除——AI agent 引擎改由容器内的 CLI 工具（claude / codex / opencode 等）承担，在终端里使用。
+::: info
+内置 AI 聊天界面（会话、消息、检查点、文件树）与设置页中的 agent 管理入口（提供商、模型、MCP、技能、子代理、Token 统计等）已于轻量化改造中移除——AI agent 引擎改由容器内的 CLI 工具（claude / codex / opencode 等）承担，在终端里使用。
 :::
 
 ## 设置项速查

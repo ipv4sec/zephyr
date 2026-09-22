@@ -2,8 +2,8 @@
 
 从安装到在终端里用上容器内的 AI CLI 工具。
 
-::: info Sivir 改造说明
-Sivir 是 AiCode 的轻量化改造版：**应用本体只保留终端 + Linux 容器**，AI agent 引擎不再内置于 app，而是由容器内的 CLI 工具（claude / codex / opencode 等）承担。快速上手流程与 AiCode 原版有差异。
+::: info
+轻语（Zephyr）专注于**终端 + Linux 容器**：AI agent 引擎不内置于 app，而是由容器内的 CLI 工具（claude / codex / opencode 等）承担。
 :::
 
 ## 系统要求
@@ -13,7 +13,7 @@ Sivir 是 AiCode 的轻量化改造版：**应用本体只保留终端 + Linux �
 
 ## 下载安装
 
-去 [GitHub Releases](https://github.com/jieapi/aicode/releases/latest) 下载，三个包按设备选：
+去 [GitHub Releases](https://github.com/ipv4sec/zephyr/releases/latest) 下载，三个包按设备选：
 
 | 包名 | 适用场景 |
 | --- | --- |
@@ -27,7 +27,7 @@ Sivir 是 AiCode 的轻量化改造版：**应用本体只保留终端 + Linux �
 
 ## 1. 首次启动
 
-打开 Sivir 直接进入**终端首页**。首次使用请允许存储权限，否则容器无法访问手机文件。
+打开轻语直接进入**终端首页**。首次使用请允许存储权限，否则容器无法访问手机文件。
 
 首次进入终端时，内置 Alpine 容器会自动完成准备工作（解压系统、装基础工具），按提示完成初始化菜单即可。
 
@@ -47,7 +47,7 @@ claude
 API Key 与登录凭据都在容器内管理（CLI 自带的登录流程或环境变量），不再经过 app 的提供商设置。
 
 ::: tip 容器里的持久化目录
-`~/.aicode` 等家目录内容随容器持久保存，CLI 的配置与凭据不会因退出 app 而丢失。
+`/root/.zephyr` 等家目录内容随容器持久保存，CLI 的配置与凭据不会因退出 app 而丢失。
 :::
 
 ## 3. 执行环境（可选）

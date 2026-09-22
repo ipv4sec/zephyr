@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Sivir</string>
+    <string name="app_name">轻语</string>
 
     <!-- 设置页菜单标题 -->
     <string name="settings_title">设置</string>
@@ -13,10 +13,6 @@
 
     <!-- SettingsScreen 通用 -->
     <string name="common_back">返回</string>
-    <string name="theme_preset_default">默认蓝</string>
-    <string name="theme_preset_coffee">咖啡</string>
-    <string name="theme_preset_graphite">石墨</string>
-    <string name="theme_preset_forest">森林</string>
     <string name="settings_keepalive_title">后台运行保活</string>
     <string name="settings_keepalive_subtitle">显示前台通知，防止后台被杀</string>
     <string name="settings_screen_on_title">屏幕常亮</string>
@@ -78,7 +74,7 @@
     <string name="about_version">版本</string>
     <string name="about_github_repo">GitHub 仓库</string>
     <string name="about_license">开源许可证</string>
-    <string name="about_description">在 Android 设备上运行的 AI 驱动代码编辑器 · 内置终端 · AI Agent · MCP 协议</string>
+    <string name="about_description">Android 上的本地终端与 Linux 容器 · 运行任意 CLI AI Agent</string>
     <string name="about_check_update">检查更新</string>
     <string name="about_checking_update">正在向 GitHub 查询最新版本…</string>
     <string name="about_up_to_date">已经是最新版本</string>
@@ -248,7 +244,7 @@
     <string name="crash_restart">重启应用</string>
     <string name="crash_exit">退出应用</string>
     <string name="crash_log_hint">完整日志文件位置：%1$s</string>
-    <string name="crash_report_title">AiCode 崩溃报告</string>
+    <string name="crash_report_title">轻语崩溃报告</string>
     <string name="crash_report_time">时间：%1$s</string>
     <string name="crash_report_version">版本：%1$s</string>
     <string name="crash_report_device">设备：%1$s</string>

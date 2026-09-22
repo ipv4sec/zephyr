@@ -71,7 +71,7 @@ fun gitCommitCount(): Int = try {
     1
 }
 
-// AI 内置文档（~/.aicode/docs）的源在仓库根的 docs-site/docs：同一份 Markdown 既构建 VitePress
+// AI 内置文档（~/.zephyr/docs）的源在仓库根的 docs-site/docs：同一份 Markdown 既构建 VitePress
 // 文档站，也在这里复制进 assets/docs 打进 APK，保证「站上看到的」与「AI 读到的」永远一致。
 // 用纯 Gradle Copy 实现，APK 构建不依赖 Node —— CI 与 F-Droid 只装 JDK+Gradle 即可。
 val aiDocsGeneratedDir = layout.buildDirectory.dir("generated/aiDocs")
@@ -86,7 +86,7 @@ val syncAiDocs = tasks.register<Sync>("syncAiDocs") {
 }
 
 android {
-    namespace = "com.aicode"
+    namespace = "com.moejs.zephyr"
     compileSdk = 36
     buildToolsVersion = "35.0.0"
 
@@ -102,7 +102,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.sivir"
+        applicationId = "com.moejs.zephyr"
         minSdk = 26
         // 仍锁 targetSdk 28，但阻塞项已不是 PRoot：proot 全套改由 jniLibs 装到 nativeLibraryDir
         // （见 sourceSets 与 packaging.jniLibs 注释），W^X 不再挡容器启动。升级前待解决：
@@ -168,11 +168,11 @@ android {
     }
 
     buildTypes {
-        // debug 加包名后缀 .debug → applicationId 变 com.sivir.debug，与 release（com.sivir）
+        // debug 加包名后缀 .debug → applicationId 变 com.moejs.zephyr.debug，与 release（com.moejs.zephyr）
         // 可同机共存、互不覆盖。IDE 跑 debug 不再因签名不同卸载已装的正式版。
-        // 注意：因 applicationId 不同，debug 变体私有目录为 /data/data/com.sivir.debug/，
+        // 注意：因 applicationId 不同，debug 变体私有目录为 /data/data/com.moejs.zephyr.debug/，
         // release 已解压的容器 rootfs 与工作区项目在 debug 下不可见（需重新解压/clone），属预期隔离行为。
-        // 另：与原 AiCode（com.aicode / com.aicode.debug）也已彻底隔离，三星真机上两者可并存。
+        // 另：与原 AiCode（com.moejs.zephyr / com.moejs.zephyr.debug）也已彻底隔离，三星真机上两者可并存。
         debug {
             applicationIdSuffix = ".debug"
         }

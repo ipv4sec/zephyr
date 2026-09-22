@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Sivir</string>
+    <string name="app_name">Zephyr</string>
 
     <!-- Settings menu titles -->
     <string name="settings_title">Settings</string>
@@ -13,10 +13,6 @@
 
     <!-- SettingsScreen common -->
     <string name="common_back">Back</string>
-    <string name="theme_preset_default">Default Blue</string>
-    <string name="theme_preset_coffee">Coffee</string>
-    <string name="theme_preset_graphite">Graphite</string>
-    <string name="theme_preset_forest">Forest</string>
     <string name="settings_keepalive_title">Background keepalive</string>
     <string name="settings_keepalive_subtitle">Foreground notification prevents background kill</string>
     <string name="settings_screen_on_title">Keep screen on</string>
@@ -78,7 +74,7 @@
     <string name="about_version">Version</string>
     <string name="about_github_repo">GitHub Repository</string>
     <string name="about_license">Open Source License</string>
-    <string name="about_description">AI-powered code editor running on Android · Built-in Terminal · AI Agent · MCP Protocol</string>
+    <string name="about_description">Local terminal and Linux container on Android · Run any CLI AI agent</string>
     <string name="about_check_update">Check for updates</string>
     <string name="about_checking_update">Querying GitHub for the latest version…</string>
     <string name="about_up_to_date">Already up to date</string>
@@ -248,7 +244,7 @@
     <string name="crash_restart">Restart app</string>
     <string name="crash_exit">Exit app</string>
     <string name="crash_log_hint">Full log files at: %1$s</string>
-    <string name="crash_report_title">AiCode Crash Report</string>
+    <string name="crash_report_title">Zephyr Crash Report</string>
     <string name="crash_report_time">Time: %1$s</string>
     <string name="crash_report_version">Version: %1$s</string>
     <string name="crash_report_device">Device: %1$s</string>

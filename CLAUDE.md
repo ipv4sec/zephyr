@@ -2,12 +2,14 @@
 
 本仓库的 AI 协作规则（Claude Code 等 AI 编程助手均读取本文件），优先级高于默认通用规则。
 
-## 项目定位（Sivir）
+## 项目定位（轻语 · Zephyr）
 
-Sivir 是从 AiCode `v1.11.0` 整仓复制而来的**轻量化改造项目**，目标形态：
+轻语（Zephyr）是从 AiCode `v1.11.0` 整仓复制而来的**轻量化改造项目**，目标形态：
 
 - **终端 + 容器**：手机上跑 PRoot Linux 容器，终端里使用任意 CLI AI agent（claude / codex / opencode……引擎在容器内，app 自身不内置 agent 引擎）。
 - **产物卡片**：监听工作区内的 APK 构建产物目录，产物落盘后在界面出卡片提醒，点击调起系统安装器安装（含版本对比、覆盖安装提示）。
+
+- **应用身份**：显示名「轻语」（英文环境 Zephyr）、包名 `com.moejs.zephyr`、applicationId `com.moejs.zephyr`（debug 加 `.debug` 后缀）、GitHub 仓库 `ipv4sec/zephyr`。包名迁移前为 `com.aicode` / `com.sivir`（身份统一刀完成，见下）。
 
 > 删除式改造已收官（八刀，基线 efd4207），进入新功能阶段：下一项为产物卡片。
 
@@ -22,6 +24,7 @@ Sivir 是从 AiCode `v1.11.0` 整仓复制而来的**轻量化改造项目**，�
   - workspace 挂载同步退役（第七刀）要点：删 `SyncEngine` / `RemoteSyncClient` / SFTP-FTP-Local 三个 SyncClient / `FtpServerManager` / `RemoteFtpSection` / `WorkspacePicker` / `WorkspaceViewModel` / `WorkspaceDirWatcher` / `ProjectAicodeRoot` / `UriPathResolver` / `SyncSettingsRepository`，`org.apache.ftpserver` + `commons-net` + `slf4j-simple` 依赖移除；`RemoteRepository` 收缩为连接 CRUD + SFTP 探活（`SftpSyncClient` 只留 connect/disconnect）+ 主机指纹确认；`RemoteServerScreen` 三 tab pager 变单页连接列表；`WorkspaceRepository` 删工作区管理 API 与外部工作区机制，只留启动扫描选中；`AIEditorApp` 删 `remoteRepository` 注入（挂载跟随逻辑不再存在）。
   - 远程模式与设置页裁剪退役（第八刀，远程链路整体退役）要点：**远程 SSH 模式 + AppProxy 全局代理整体退役**，Sivir 变纯本地终端 + PRoot 容器。删 `RemoteSshConnection` / `RemoteSshEngine` / `SshHostKeyStore` / `SshLoginKeyStore` / 三个 Delegating* 委托层 / workspace 的 remote 全族（`RemoteRepository`、`RemoteModels`、`RemoteSftpFileAccess`、SFTP 探活、远程连接管理页、DAO/Entity）/ `RemoteTerminalSessionManager` / `SshShellBackend` / `CredentialInjectSettingsRepository`（远程自动注入）/ `AppProxy` / `core/db/` 整目录（`AppDatabase` + `MigrationLoader` + 1-54 号迁移资产，Room 与文件式迁移系统不再存在）/ `ExecutionMode` 机制 / sshj + BouncyCastle 依赖；`ContainerProfile` 删 `mode` 字段与 `RootfsSource.RemoteSsh` 变体；DI 收直连（`RuntimeModule` 直接提供 LinuxContainerEngine / LocalFileAccess / TerminalSessionManager）；设置页只剩**容器与镜像、软件权限、使用手册、关于**四项——主题（当时改为跟随系统深浅色，后由 Now UI 改造改为纯浅色）、语言（跟随系统 locale）、背景图、终端设置（`TerminalSettings` 固定默认值，repository 删）、日志查看器与等级（`FileLogger` 本体保留）连带底层 repository 一起删；`LegacyCredentialMigrator` 改裸 SQLite 迁旧库凭据后连库文件一起删除；双语 strings.xml 清理 126 条孤儿。
   - Now UI 风格重肤（第八刀后）要点：`AIEditorTheme` 重写为 Now UI Kit（参照 /Users/loli/Documents/github/ipv4sec/now-ui，Creative Tim Now UI Kit Flutter）**纯浅色**主题——新增 `NowUI` 色板对象（primary #F96332 橙、info #2CA8FF、success #18CE0F、error #FF3636、warning #FFB236、text #2C2C2C、muted #8898AA、time #9A9A9A、border #E7E7E7、input #DCDCDC、switchOFF #898989）；删 `AppThemePreset.kt` 整文件（多预设 / 深色 / 莫奈动态取色退役），应用**不跟随系统深色模式**，`MainActivity` 状态栏恒浅色；孤儿色板对象（GitLanePalette / GitStatusColors / LogLevelColors / TokenStatsPalette / Brand）一并删除；`SettingsGroupHeader` 改 Now UI 居中大标题 + 灰色副标题、设置菜单去卡片去图标变扁平列表、`SettingsGroup` 变白色软阴影卡片（radius 8）、`AppSwitch` ON 主色橙 OFF #898989、`AppTextField` 胶囊化（全圆角 + #DCDCDC 边框）；`Radius` 收敛为 xs4/sm6/md8/lg12/pill；终端内容区同步改 `TerminalThemePreset.NOW_LIGHT` 白底主题（纯白底 + 橙光标 + Now UI 调和 ANSI 色板），暗色预置保留在 `ALL_PRESETS`；终端底部辅助按键栏（ESC/TAB/CTRL/方向键/符号键）整体删除，连带 `TerminalViewModel.write/writeBytes` 与 `TerminalSessionManager` 的 `writeToTab/writeBytesToTab/writeToActive/writeBytesToActive` 写入族退役（`TerminalKeyModifiers` 保留——Termux `TerminalView` 键盘输入的 Ctrl/Alt 修饰仍走 `AppTerminalViewClient`）。
+  - 身份统一刀（Now UI 后）要点：项目目录 `Sivir/` → `Zephyr/`；包名 `com.aicode` → `com.moejs.zephyr`（92 个 kt 源/测试文件目录重排，namespace 与 proguard 同步）、applicationId `com.sivir` → `com.moejs.zephyr`（keepalive action 常量 `com.moejs.zephyr.action.*`）；显示名「轻语」（英文 Zephyr），品牌残留清换（AiCode 崩溃报告 / 过期 about_description / 孤儿 theme_preset_* strings）；`Theme.AICode` → `Theme.Zephyr`（values-night 整目录随纯浅色退役）、`aicode-math-*` scheme → `zephyr-math-*`；**容器链路品牌同步**：`assets/aicode/` → `assets/zephyr/`、`git-credential-aicode` → `git-credential-zephyr`、宿主 `filesDir/aicode` 与容器 `/root/.aicode` → `zephyr` 版（`LegacyCredentialMigrator` 的 `aicode_agent_db` 旧库文件名**故意保留**——那是历史设备的迁移入口）；GitHub 指向全换 `ipv4sec/zephyr`（Releases API / 仓库 / License / 文档站下载），README 双语重写、AiCode 旧截图目录删除；`TerminalSessionProvider` 死接口退役（第六刀遗留：`RuntimeModule` 的 DI 绑定是唯一引用），`TerminalSessionManager` 去 override，死方法 `sendInput`/`writeToSession`/`listTabs` 与 `TabInfo` 删除，**`startBackgroundCommand` 后台命令机制保留**（与 keepalive 自动启停、后台标签深耦合，产物卡片可复用）；文档站（docs-site 与内置 docs）品牌与下载链接同步。
 - ~~删除顺序硬规则~~（已完成）：容器执行链路原住在 `feature/agent/domain/container/`，已于剥离刀 `refactor(core)` 中整体迁至 `core/container/`，此后删 `feature/agent` 不再牵连容器。
 - **每删一刀同步更新本文档对应小节**：文档描述不存在的模块会误导 AI；模块没删时提前删文档同样有害。
 
@@ -59,7 +62,7 @@ Sivir 是从 AiCode `v1.11.0` 整仓复制而来的**轻量化改造项目**，�
 feature-based 分层 + DDD。入口 `AIEditorApp` 初始化 `FileLogger`、`TerminalKeepaliveService`、旧凭据迁移（agent 引擎、MCP、远程模式、数据库层均已退役）。
 
 - **`core/`**：跨 feature 基础设施 —— `container/`（PRoot 容器引擎 `LinuxContainerEngine`、`ContainerInstaller`、`CommandEngine` 执行抽象）、`theme/`（`AIEditorTheme`：Now UI Kit 纯浅色，不跟随系统深色）、`ui/`、`util/`（含 `FileLogger`）。
-- **`feature/`**（`app/src/main/java/com/aicode/feature/`）：
+- **`feature/`**（`app/src/main/java/com/moejs/zephyr/feature/`）：
   - `terminal`：终端与会话，**应用首页**（`MainActivity` 的 NavHost 以 `terminal` 为 startDestination，顶栏滑杆进全局设置；终端外观 `TerminalSettings` 固定默认值，无设置入口）。Termux 组件 + PRoot（引擎在 `core/container/`）。
   - `workspace`：工作区与文件访问的 domain / data 层。`WorkspaceRepository` 启动扫描选中工作区（终端 cwd / 容器 symlink 数据源），文件访问只剩 `LocalFileAccess`，对外可见走 `WorkspaceDocumentsProvider`。
   - `settings`：设置页只剩**容器与镜像**（profile CRUD / 镜像下载 / 公告）、**软件权限**（保活 / 屏幕常亮）、**关于**（检查更新）。
