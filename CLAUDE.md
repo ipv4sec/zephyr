@@ -11,7 +11,7 @@
 
 - **应用身份**：显示名「轻语」（英文环境 Zephyr）、包名 `com.moejs.zephyr`、applicationId `com.moejs.zephyr`（debug 加 `.debug` 后缀）、GitHub 仓库 `ipv4sec/zephyr`。包名迁移前为 `com.aicode` / `com.sivir`（身份统一刀完成，见下）。
 
-> 删除式改造已收官（八刀，基线 efd4207），进入新功能阶段：下一项为产物卡片。
+> 删除式改造已收官（八刀，基线 efd4207），进入新功能阶段：第一项产物卡片已落地（`feat/artifact-card` 分支）。
 
 ### 改造边界（重要）
 
@@ -64,6 +64,7 @@ feature-based 分层 + DDD。入口 `AIEditorApp` 初始化 `FileLogger`、`Term
 - **`core/`**：跨 feature 基础设施 —— `container/`（PRoot 容器引擎 `LinuxContainerEngine`、`ContainerInstaller`、`CommandEngine` 执行抽象）、`theme/`（`AIEditorTheme`：Now UI Kit 纯浅色，不跟随系统深色）、`ui/`、`util/`（含 `FileLogger`）。
 - **`feature/`**（`app/src/main/java/com/moejs/zephyr/feature/`）：
   - `terminal`：终端与会话，**应用首页**（`MainActivity` 的 NavHost 以 `terminal` 为 startDestination，顶栏滑杆进全局设置；终端外观 `TerminalSettings` 固定默认值，无设置入口）。Termux 组件 + PRoot（引擎在 `core/container/`）。
+  - `artifact`：产物卡片。`ArtifactCardManager`（@Singleton）三触发监听工作区 `build/outputs/apk/` 产物落盘（`TerminalSessionManager.tabFinishedEvents` + FileObserver + 15s 兜底轮询，范式同 `CredentialRequestBridge`），新产物置 `cards` StateFlow；`ArtifactCardList` 挂在终端首页 TabBar 之上，点击经 FileProvider URI 调起系统安装器（版本对比复用 `core/util/VersionUtils`），后台时发 `artifact_build` 渠道通知。依赖方向 `artifact → workspace/terminal`，无反向依赖。
   - `workspace`：工作区与文件访问的 domain / data 层。`WorkspaceRepository` 启动扫描选中工作区（终端 cwd / 容器 symlink 数据源），文件访问只剩 `LocalFileAccess`，对外可见走 `WorkspaceDocumentsProvider`。
   - `settings`：设置页只剩**容器与镜像**（profile CRUD / 镜像下载 / 公告）、**软件权限**（保活 / 屏幕常亮）、**关于**（检查更新）。
   - `credentials`：凭据 CRUD（远程自动注入已随第八刀退役）。
@@ -87,7 +88,7 @@ App 不再用 Room / SQL 迁移系统（`core/db/` 与 1-54 号迁移文件已�
 Conventional Commits（`.githooks/commit-msg` 可选本地校验），格式 `<type>(<scope>): <subject>`，正文空行隔开。
 
 - **type** ∈ `feat | fix | refactor | docs | style | chore | ci | build | perf | test`
-- **scope** 可选，用功能模块：`agent | settings | terminal | workspace | ui | mcp | db | core | docs | build | deps`
+- **scope** 可选，用功能模块：`agent | artifact | settings | terminal | workspace | ui | mcp | db | core | docs | build | deps`
 - **subject** 一行简述，中英文均可，句末不加句号。例：`fix(terminal): 修复会话保活失效`
 
 ## 分支工作流

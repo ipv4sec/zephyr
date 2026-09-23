@@ -176,6 +176,8 @@ ANDROID_HOME=/root/android/sdk \
 ./gradlew assembleDebug
 ```
 
+构建完成后，APK 会落在 `模块/build/outputs/apk/` 下，轻语会在终端首页弹出[构建产物卡片](/guide/artifact-card)——点卡片即可直接安装到手机，无需手动找文件。
+
 依赖下载慢时，可以在 `settings.gradle.kts` 的 `dependencyResolutionManagement.repositories` 里改用阿里云镜像（AGP 默认从 `google()` / `mavenCentral()` 拉依赖）：
 
 ```kotlin
