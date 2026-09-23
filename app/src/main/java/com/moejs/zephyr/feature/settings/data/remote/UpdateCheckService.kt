@@ -2,8 +2,8 @@ package com.moejs.zephyr.feature.settings.data.remote
 
 import android.content.Context
 import com.moejs.zephyr.R
+import com.moejs.zephyr.core.util.compareVersions
 import com.moejs.zephyr.feature.settings.data.repository.UpdateChannel
-import com.moejs.zephyr.feature.settings.presentation.component.compareVersions
 import com.moejs.zephyr.feature.settings.presentation.component.parseVersionTag
 import com.google.gson.JsonParser
 import dagger.hilt.android.qualifiers.ApplicationContext
