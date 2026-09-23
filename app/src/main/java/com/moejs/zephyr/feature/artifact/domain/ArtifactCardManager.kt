@@ -183,9 +183,11 @@ class ArtifactCardManager @Inject constructor(
         for (file in files) {
             if (!file.isFile) continue
             val key = artifactKey(file.absolutePath, file.lastModified(), file.length())
-            if (!seen.addCapped(key)) continue
-            // 半截/坏 apk：清单解析失败，不弹卡也不留 seen（下轮扫描 key 可能已变，天然重试）
+            if (seen.contains(key)) continue
+            // 半截/坏 apk：清单解析失败则不进 seen，下轮扫描重试（此时 mtime/size 已变，key 不同也天然重试）
             val meta = metadataReader.readArchiveInfo(file) ?: continue
+            // 解析成功才落 seen（扫描全程持 scanMutex，无并发竞争）
+            if (!seen.addCapped(key)) continue
             val installed = metadataReader.installedInfo(meta.packageName)
             fresh += ApkArtifact(
                 id = key,
