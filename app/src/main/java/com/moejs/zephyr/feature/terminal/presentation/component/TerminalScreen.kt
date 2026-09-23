@@ -64,6 +64,7 @@ import com.moejs.zephyr.core.theme.semanticColors
 import com.moejs.zephyr.core.ui.rememberImeBottomInset
 import com.moejs.zephyr.core.container.ContainerInitState
 import com.moejs.zephyr.feature.terminal.data.repository.TerminalSettings
+import com.moejs.zephyr.feature.artifact.presentation.component.ArtifactCardList
 import com.moejs.zephyr.feature.terminal.domain.RunState
 import com.moejs.zephyr.feature.terminal.domain.TerminalTab
 import com.moejs.zephyr.feature.terminal.domain.font.TerminalFontManager
@@ -150,6 +151,15 @@ fun TerminalScreen(
 
                 is TerminalViewModel.PrepareState.Ready -> {
                     @Suppress("UNUSED_EXPRESSION") revision
+
+                    // 产物卡片：构建产物落盘提醒（点击安装、左滑清除），状态在 Singleton manager 不随页面销毁
+                    ArtifactCardList(
+                        cards = viewModel.artifactCards.collectAsStateWithLifecycle().value,
+                        onDismiss = { viewModel.dismissArtifactCard(it) },
+                        onRefreshInstalled = { viewModel.refreshArtifactInstalledState(it) },
+                        isInstallPermissionGranted = { viewModel.isArtifactInstallPermissionGranted() },
+                        buildInstallIntent = { viewModel.buildArtifactInstallIntent(it) }
+                    )
 
                     TabBar(
                         tabs = tabs,

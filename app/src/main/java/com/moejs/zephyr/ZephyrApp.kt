@@ -11,6 +11,7 @@ import androidx.hilt.work.HiltWorkerFactory
 import com.moejs.zephyr.core.util.AILogger
 import com.moejs.zephyr.core.util.FileLogger
 import com.moejs.zephyr.core.container.ContainerInstaller
+import com.moejs.zephyr.feature.artifact.domain.ArtifactCardManager
 import com.moejs.zephyr.feature.settings.data.repository.KeepaliveSettingsRepository
 import com.moejs.zephyr.feature.terminal.domain.KeepaliveWorker
 import com.moejs.zephyr.feature.terminal.domain.TerminalKeepaliveService
@@ -189,6 +190,14 @@ class ZephyrApp : Application(), Configuration.Provider {
                 setShowBadge(false)
             }
             notificationManager.createNotificationChannel(channel)
+            val artifactChannel = NotificationChannel(
+                ArtifactCardManager.CHANNEL_ID,
+                getString(R.string.notification_channel_artifact),
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description = getString(R.string.notification_channel_artifact_desc)
+            }
+            notificationManager.createNotificationChannel(artifactChannel)
         }
     }
 }

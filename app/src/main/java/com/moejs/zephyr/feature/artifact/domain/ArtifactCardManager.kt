@@ -2,10 +2,15 @@ package com.moejs.zephyr.feature.artifact.domain
 
 import android.content.Context
 import android.content.Intent
+import android.app.PendingIntent
 import android.os.FileObserver
 import android.os.Handler
 import android.os.Looper
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.FileProvider
+import com.moejs.zephyr.MainActivity
+import com.moejs.zephyr.R
 import com.moejs.zephyr.core.util.FileLogger
 import com.moejs.zephyr.feature.artifact.data.ApkFileScanner
 import com.moejs.zephyr.feature.artifact.data.ApkMetadataReader
@@ -49,7 +54,7 @@ class ArtifactCardManager @Inject constructor(
     private val terminalSessionManager: TerminalSessionManager,
     private val metadataReader: ApkMetadataReader
 ) {
-    private companion object {
+    companion object {
         const val TAG = "ArtifactCardManager"
         /** 兜底轮询间隔：凭据桥要秒回所以 1s；apk 场景 15s 足够低频。 */
         const val POLL_MS = 15_000L
@@ -61,6 +66,10 @@ class ArtifactCardManager @Inject constructor(
         const val SEEN_CAP = 128
         /** 卡片列表容量上限（未 dismiss 的卡片不至于无限堆积）。 */
         const val CARDS_CAP = 8
+        /** 通知渠道（ZephyrApp.createNotificationChannels 注册）。 */
+        const val CHANNEL_ID = "artifact_build"
+        /** 固定通知 id：多批新产物合并为一条汇总，回前台时撤销。 */
+        const val NOTIFICATION_ID = 2000
         const val OBSERVER_MASK = FileObserver.CREATE or FileObserver.CLOSE_WRITE or FileObserver.MOVED_TO
     }
 
@@ -107,9 +116,12 @@ class ArtifactCardManager @Inject constructor(
         FileLogger.i(TAG, "产物监听已启动，根目录: ${workspaceRepository.currentPath()}")
     }
 
-    /** MainActivity onStart/onStop 调，控制「后台才发通知」与回前台清通知。 */
+    /** MainActivity onStart/onStop 调：控制「后台才发通知」；回前台撤掉已发的产物通知（卡片自己可见）。 */
     fun setForeground(value: Boolean) {
         foreground = value
+        if (value) {
+            NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
+        }
     }
 
     /** 滑掉卡片；同 key 产物已在 seen，不会重弹（gradle 重建产物 key 变化会重新弹）。 */
@@ -231,10 +243,35 @@ class ArtifactCardManager @Inject constructor(
         FileLogger.d(TAG, "FileObserver 挂载: $dirPath")
     }
 
-    /** 后台时发系统通知（通知文案与 channel 注册随卡片 UI 一并落地）。前台直接返回。 */
+    /**
+     * 后台时发系统通知（前台直接返回，卡片 UI 已可见）。固定 id 合并多批产物为一条汇总，
+     * 点按回 MainActivity，回前台时由 [setForeground] 撤销。通知权限被用户关闭则静默丢弃。
+     */
     private fun notifyNewArtifacts(fresh: List<ApkArtifact>) {
-        // 通知链在 feat(artifact) 卡片 UI 提交中补齐（channel artifact_build + NotificationCompat）
         if (foreground) return
+        val manager = NotificationManagerCompat.from(context)
+        if (!manager.areNotificationsEnabled()) return
+        val text = when (fresh.size) {
+            1 -> context.getString(R.string.artifact_card_notification_text_single, fresh.first().fileName)
+            else -> context.getString(R.string.artifact_card_notification_text_multi, fresh.size)
+        }
+        val openAppIntent = PendingIntent.getActivity(
+            context,
+            NOTIFICATION_ID,
+            Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            },
+            PendingIntent.FLAG_IMMUTABLE
+        )
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.ic_menu_info_details)
+            .setContentTitle(context.getString(R.string.artifact_card_notification_title))
+            .setContentText(text)
+            .setContentIntent(openAppIntent)
+            .setAutoCancel(true)
+            .build()
+        runCatching { manager.notify(NOTIFICATION_ID, notification) }
+            .onFailure { FileLogger.w(TAG, "产物通知发送失败", it) }
     }
 }
 

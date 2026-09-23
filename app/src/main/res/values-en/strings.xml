@@ -19,6 +19,20 @@
     <string name="settings_screen_on_subtitle">Screen stays awake while the app is in the foreground</string>
     <string name="notification_channel_terminal_service">Terminal Services</string>
     <string name="notification_channel_terminal_service_desc">Notifications for background terminal tasks</string>
+
+    <!-- Artifact cards (APK build output reminders and installation) -->
+    <string name="notification_channel_artifact">Build Artifacts</string>
+    <string name="notification_channel_artifact_desc">Notifications for finished APK builds</string>
+    <string name="artifact_card_notification_title">New build artifact found</string>
+    <string name="artifact_card_notification_text_single">%1$s is ready, tap to install</string>
+    <string name="artifact_card_notification_text_multi">%1$d new build artifacts found</string>
+    <string name="artifact_card_not_installed">Not installed</string>
+    <string name="artifact_card_installed_to_new">Installed %1$s → new version %2$s</string>
+    <string name="artifact_card_same_version">Same as installed version %1$s, will reinstall over it</string>
+    <string name="artifact_card_permission_title">Install unknown apps permission needed</string>
+    <string name="artifact_card_permission_desc">Installing APKs requires allowing Zephyr to install unknown apps first. You can enable it in system settings</string>
+    <string name="artifact_card_install_failed">Cannot launch the system installer</string>
+    <string name="artifact_card_file_gone">Artifact file no longer exists, it may have been cleaned</string>
     <string name="settings_app_permissions">App Permissions</string>
     <string name="settings_permission_apk_install">Install unknown apps</string>
     <string name="settings_permission_apk_install_desc">Allow installing APK packages</string>
