@@ -60,6 +60,10 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var credentialRequestBridge: com.moejs.zephyr.feature.credentials.data.CredentialRequestBridge
 
+    /** 产物卡片管理器：前台判定供「仅后台发通知」；onStart 清掉已发的产物通知。 */
+    @Inject
+    lateinit var artifactCardManager: com.moejs.zephyr.feature.artifact.domain.ArtifactCardManager
+
     @Suppress("DEPRECATION")
     override fun onCreate(savedInstanceState: Bundle?) {
         // 从冷启动闪屏主题恢复为应用主主题
@@ -114,6 +118,17 @@ class MainActivity : ComponentActivity() {
                 TerminalKeepaliveService.enablePersistent(this@MainActivity)
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // 回前台：卡片 UI 自己可见，产物通知可撤；同时标记前台态（后台时新产物才发通知）。
+        artifactCardManager.setForeground(true)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        artifactCardManager.setForeground(false)
     }
 
 }

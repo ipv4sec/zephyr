@@ -72,6 +72,11 @@ class ZephyrApp : Application(), Configuration.Provider {
     @Inject
     lateinit var credentialRequestBridge: com.moejs.zephyr.feature.credentials.data.CredentialRequestBridge
 
+    /** 产物卡片管理器：监听工作区 APK 构建产物落盘（tabFinished 事件 + FileObserver + 兜底轮询）。
+     *  与凭据桥同理必须在主线程启动（FileObserver 绑定主 Looper）。 */
+    @Inject
+    lateinit var artifactCardManager: com.moejs.zephyr.feature.artifact.domain.ArtifactCardManager
+
     /** 长驻作用域。 */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -81,6 +86,9 @@ class ZephyrApp : Application(), Configuration.Provider {
         // 主线程启动凭据请求监听（FileObserver 必须主线程创建与 startWatching），
         // 监听容器内 credential helper 写来的 cred-req-* → 全局弹窗回填 → 回喂 git 续跑。
         credentialRequestBridge.start()
+        // 主线程启动产物卡片监听：后台构建命令结束 / apk 目录 inotify / 15s 兜底轮询三触发，
+        // 新产物落盘 → 终端首页卡片 + （后台时）系统通知。
+        artifactCardManager.start()
         // 启动即把最新的内置指南手册提取到私有配置目录
         appScope.launch {
             ContainerInstaller.extractDocs(this@ZephyrApp)
