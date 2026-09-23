@@ -152,15 +152,6 @@ fun TerminalScreen(
                 is TerminalViewModel.PrepareState.Ready -> {
                     @Suppress("UNUSED_EXPRESSION") revision
 
-                    // 产物卡片：构建产物落盘提醒（点击安装、左滑清除），状态在 Singleton manager 不随页面销毁
-                    ArtifactCardList(
-                        cards = viewModel.artifactCards.collectAsStateWithLifecycle().value,
-                        onDismiss = { viewModel.dismissArtifactCard(it) },
-                        onRefreshInstalled = { viewModel.refreshArtifactInstalledState(it) },
-                        isInstallPermissionGranted = { viewModel.isArtifactInstallPermissionGranted() },
-                        buildInstallIntent = { viewModel.buildArtifactInstallIntent(it) }
-                    )
-
                     TabBar(
                         tabs = tabs,
                         activeTabId = activeTabId,
@@ -186,6 +177,22 @@ fun TerminalScreen(
                                     settings = terminalSettings
                                 )
                             }
+                        }
+
+                        // 悬浮产物卡片堆：叠在终端区右上角（多卡向下堆叠，点击安装、✕ 清除），
+                        // 状态在 Singleton manager 不随页面销毁
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(top = 8.dp, end = 8.dp)
+                        ) {
+                            ArtifactCardList(
+                                cards = viewModel.artifactCards.collectAsStateWithLifecycle().value,
+                                onDismiss = { viewModel.dismissArtifactCard(it) },
+                                onRefreshInstalled = { viewModel.refreshArtifactInstalledState(it) },
+                                isInstallPermissionGranted = { viewModel.isArtifactInstallPermissionGranted() },
+                                buildInstallIntent = { viewModel.buildArtifactInstallIntent(it) }
+                            )
                         }
                     }
                 }
