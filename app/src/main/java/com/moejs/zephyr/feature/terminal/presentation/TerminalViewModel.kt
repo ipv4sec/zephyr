@@ -7,8 +7,7 @@ import com.moejs.zephyr.R
 import com.moejs.zephyr.core.util.FileLogger
 import com.moejs.zephyr.core.container.ContainerInitState
 import com.moejs.zephyr.core.container.LinuxContainerEngine
-import com.moejs.zephyr.feature.artifact.domain.ApkArtifact
-import com.moejs.zephyr.feature.artifact.domain.ArtifactCardManager
+import com.moejs.zephyr.feature.artifact.domain.ArtifactMessageManager
 import com.moejs.zephyr.feature.terminal.domain.TerminalSessionManager
 import com.moejs.zephyr.feature.terminal.presentation.component.TerminalKeyModifiers
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -32,7 +31,7 @@ class TerminalViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val localManager: TerminalSessionManager,
     private val containerEngine: LinuxContainerEngine,
-    private val artifactCardManager: ArtifactCardManager
+    private val artifactMessageManager: ArtifactMessageManager
 ) : ViewModel() {
 
     private companion object { const val TAG = "TerminalViewModel" }
@@ -54,17 +53,9 @@ class TerminalViewModel @Inject constructor(
     val activeTabId get() = localManager.activeTabId
     val revision get() = localManager.revision
 
-    // ---- 产物卡片（状态所有权在 ArtifactCardManager，本 VM 只薄转发；离开终端页卡片不丢） ----
+    // ---- 产物消息（状态所有权在 ArtifactMessageManager，本 VM 只转发顶栏红点；消息列表页有自己的 ArtifactViewModel） ----
 
-    val artifactCards get() = artifactCardManager.cards
-
-    fun dismissArtifactCard(id: String) = artifactCardManager.dismiss(id)
-
-    fun refreshArtifactInstalledState(id: String) = artifactCardManager.refreshInstalledState(id)
-
-    fun isArtifactInstallPermissionGranted() = artifactCardManager.isInstallPermissionGranted()
-
-    fun buildArtifactInstallIntent(artifact: ApkArtifact) = artifactCardManager.buildInstallIntent(artifact)
+    val artifactUnread get() = artifactMessageManager.unread
 
     /** 额外按键行驱动的虚拟修饰键，供 TerminalView 读取。 */
     val modifiers = TerminalKeyModifiers()

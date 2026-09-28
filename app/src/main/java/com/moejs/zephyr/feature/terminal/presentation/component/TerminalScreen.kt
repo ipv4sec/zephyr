@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -64,7 +66,6 @@ import com.moejs.zephyr.core.theme.semanticColors
 import com.moejs.zephyr.core.ui.rememberImeBottomInset
 import com.moejs.zephyr.core.container.ContainerInitState
 import com.moejs.zephyr.feature.terminal.data.repository.TerminalSettings
-import com.moejs.zephyr.feature.artifact.presentation.component.ArtifactCardList
 import com.moejs.zephyr.feature.terminal.domain.RunState
 import com.moejs.zephyr.feature.terminal.domain.TerminalTab
 import com.moejs.zephyr.feature.terminal.domain.font.TerminalFontManager
@@ -74,6 +75,7 @@ import com.termux.terminal.TextStyle
 import com.termux.view.TerminalView
 import compose.icons.FeatherIcons
 import compose.icons.feathericons.ArrowLeft
+import compose.icons.feathericons.Bell
 import compose.icons.feathericons.Plus
 import compose.icons.feathericons.Sliders
 import compose.icons.feathericons.X
@@ -89,7 +91,9 @@ fun TerminalScreen(
     /** 首页模式：顶栏不渲染返回键（没有可返回的页面）。 */
     showBackButton: Boolean = true,
     /** 跳全局设置页（provider / 容器 / 外观等）。顶栏「滑杆」图标。 */
-    onNavigateToSettings: () -> Unit = {}
+    onNavigateToSettings: () -> Unit = {},
+    /** 跳产物消息列表页。顶栏「铃铛」图标，新构建产物未读时带红点。 */
+    onNavigateToMessages: () -> Unit = {}
 ) {
     val prepareState by viewModel.prepareState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -97,6 +101,7 @@ fun TerminalScreen(
     val tabs by viewModel.tabs.collectAsStateWithLifecycle()
     val activeTabId by viewModel.activeTabId.collectAsStateWithLifecycle()
     val revision by viewModel.revision.collectAsStateWithLifecycle()
+    val artifactUnread by viewModel.artifactUnread.collectAsStateWithLifecycle()
     val terminalSettings = viewModel.terminalSettings
 
     Scaffold(
@@ -122,6 +127,21 @@ fun TerminalScreen(
                     }
                 },
                 actions = {
+                    // 铃铛：跳产物消息列表页；新构建产物未读时红点提醒（进列表自动清除）。
+                    IconButton(onClick = onNavigateToMessages) {
+                        BadgedBox(
+                            badge = {
+                                if (artifactUnread) {
+                                    Badge(containerColor = MaterialTheme.colorScheme.error)
+                                }
+                            }
+                        ) {
+                            Icon(
+                                FeatherIcons.Bell,
+                                contentDescription = stringResource(R.string.artifact_message_page_title)
+                            )
+                        }
+                    }
                     // 滑杆：跳全局设置页（容器与镜像 / 软件权限 / 关于等）。
                     IconButton(onClick = onNavigateToSettings) {
                         Icon(FeatherIcons.Sliders, contentDescription = stringResource(R.string.settings_title))
@@ -177,22 +197,6 @@ fun TerminalScreen(
                                     settings = terminalSettings
                                 )
                             }
-                        }
-
-                        // 悬浮产物卡片堆：叠在终端区右上角（多卡向下堆叠，点击安装、✕ 清除），
-                        // 状态在 Singleton manager 不随页面销毁
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .padding(top = 8.dp, end = 8.dp)
-                        ) {
-                            ArtifactCardList(
-                                cards = viewModel.artifactCards.collectAsStateWithLifecycle().value,
-                                onDismiss = { viewModel.dismissArtifactCard(it) },
-                                onRefreshInstalled = { viewModel.refreshArtifactInstalledState(it) },
-                                isInstallPermissionGranted = { viewModel.isArtifactInstallPermissionGranted() },
-                                buildInstallIntent = { viewModel.buildArtifactInstallIntent(it) }
-                            )
                         }
                     }
                 }

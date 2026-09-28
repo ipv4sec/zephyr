@@ -60,9 +60,9 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var credentialRequestBridge: com.moejs.zephyr.feature.credentials.data.CredentialRequestBridge
 
-    /** 产物卡片管理器：前台判定供「仅后台发通知」；onStart 清掉已发的产物通知。 */
+    /** 产物消息管理器：前台判定供「前台 Toast、后台通知」；onStart 清掉已发的产物通知。 */
     @Inject
-    lateinit var artifactCardManager: com.moejs.zephyr.feature.artifact.domain.ArtifactCardManager
+    lateinit var artifactMessageManager: com.moejs.zephyr.feature.artifact.domain.ArtifactMessageManager
 
     @Suppress("DEPRECATION")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -122,13 +122,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        // 回前台：卡片 UI 自己可见，产物通知可撤；同时标记前台态（后台时新产物才发通知）。
-        artifactCardManager.setForeground(true)
+        // 回前台：消息列表红点自己可见，产物通知可撤；同时标记前台态（前台 Toast、后台通知）。
+        artifactMessageManager.setForeground(true)
     }
 
     override fun onStop() {
         super.onStop()
-        artifactCardManager.setForeground(false)
+        artifactMessageManager.setForeground(false)
     }
 
 }
@@ -181,7 +181,8 @@ fun AppNavigation() {
                 viewModel = terminalViewModel,
                 onNavigateBack = {}, // 首页无返回目标，系统返回键走默认行为（退出应用）
                 showBackButton = false,
-                onNavigateToSettings = { navController.navigate("settings") }
+                onNavigateToSettings = { navController.navigate("settings") },
+                onNavigateToMessages = { navController.navigate("artifact_messages") }
             )
         }
         composable("settings") {
@@ -194,6 +195,13 @@ fun AppNavigation() {
             val credentialViewModel: com.moejs.zephyr.feature.credentials.presentation.CredentialViewModel = hiltViewModel()
             CredentialScreen(
                 viewModel = credentialViewModel,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+        composable("artifact_messages") {
+            val artifactViewModel: com.moejs.zephyr.feature.artifact.presentation.ArtifactViewModel = hiltViewModel()
+            com.moejs.zephyr.feature.artifact.presentation.component.ArtifactMessageScreen(
+                viewModel = artifactViewModel,
                 onNavigateBack = { navController.popBackStack() }
             )
         }

@@ -11,7 +11,7 @@ import androidx.hilt.work.HiltWorkerFactory
 import com.moejs.zephyr.core.util.AILogger
 import com.moejs.zephyr.core.util.FileLogger
 import com.moejs.zephyr.core.container.ContainerInstaller
-import com.moejs.zephyr.feature.artifact.domain.ArtifactCardManager
+import com.moejs.zephyr.feature.artifact.domain.ArtifactMessageManager
 import com.moejs.zephyr.feature.settings.data.repository.KeepaliveSettingsRepository
 import com.moejs.zephyr.feature.terminal.domain.KeepaliveWorker
 import com.moejs.zephyr.feature.terminal.domain.TerminalKeepaliveService
@@ -73,10 +73,10 @@ class ZephyrApp : Application(), Configuration.Provider {
     @Inject
     lateinit var credentialRequestBridge: com.moejs.zephyr.feature.credentials.data.CredentialRequestBridge
 
-    /** 产物卡片管理器：监听工作区 APK 构建产物落盘（tabFinished 事件 + FileObserver + 兜底轮询）。
+    /** 产物消息管理器：监听工作区 APK 构建产物落盘（tabFinished 事件 + FileObserver + 兜底轮询）。
      *  与凭据桥同理必须在主线程启动（FileObserver 绑定主 Looper）。 */
     @Inject
-    lateinit var artifactCardManager: com.moejs.zephyr.feature.artifact.domain.ArtifactCardManager
+    lateinit var artifactMessageManager: com.moejs.zephyr.feature.artifact.domain.ArtifactMessageManager
 
     /** 长驻作用域。 */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -87,9 +87,9 @@ class ZephyrApp : Application(), Configuration.Provider {
         // 主线程启动凭据请求监听（FileObserver 必须主线程创建与 startWatching），
         // 监听容器内 credential helper 写来的 cred-req-* → 全局弹窗回填 → 回喂 git 续跑。
         credentialRequestBridge.start()
-        // 主线程启动产物卡片监听：后台构建命令结束 / apk 目录 inotify / 15s 兜底轮询三触发，
-        // 新产物落盘 → 终端首页卡片 + （后台时）系统通知。
-        artifactCardManager.start()
+        // 主线程启动产物消息监听：后台构建命令结束 / apk 目录 inotify / 15s 兜底轮询三触发，
+        // 新产物落盘 → 消息列表 + 铃铛红点 + （前台）Toast /（后台）系统通知。
+        artifactMessageManager.start()
         // 启动即把最新的内置指南手册提取到私有配置目录
         appScope.launch {
             ContainerInstaller.extractDocs(this@ZephyrApp)
@@ -191,7 +191,7 @@ class ZephyrApp : Application(), Configuration.Provider {
             }
             notificationManager.createNotificationChannel(channel)
             val artifactChannel = NotificationChannel(
-                ArtifactCardManager.CHANNEL_ID,
+                ArtifactMessageManager.CHANNEL_ID,
                 getString(R.string.notification_channel_artifact),
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
