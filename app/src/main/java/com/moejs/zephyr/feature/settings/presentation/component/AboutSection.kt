@@ -9,14 +9,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -54,9 +51,10 @@ import compose.icons.feathericons.RefreshCw
 import compose.icons.feathericons.Tag
 
 /**
- * 关于页：顶部应用信息、版本号（点击手动检查更新）、自动检查更新开关、更新通道、
- * GitHub 仓库、开源许可证。检查更新逻辑与弹窗由全局 [SettingsViewModel] 承载，
- * 本页只负责触发与展示设置项。
+ * 关于分区：内联在设置首页菜单尾部（原二级页内容整体平铺，不再单独翻页）。
+ * 内容：分组标题、应用信息卡、版本号（点击手动检查更新）、自动检查更新开关、
+ * 更新通道、GitHub 仓库、开源许可证。检查更新逻辑与弹窗由全局 [SettingsViewModel]
+ * 承载，本区只负责触发与展示设置项。滚动与页边距由外层设置菜单提供。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -90,13 +88,10 @@ internal fun AboutSection(
     val appIcon = remember { loadAppIconBitmap(context) }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = Spacing.lg)
-            .padding(bottom = Spacing.xl),
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(Spacing.md)
     ) {
+        SettingsGroupHeader(text = stringResource(R.string.settings_about))
         AboutHeaderCard(appName = stringResource(R.string.app_name), appIcon = appIcon)
 
         SettingsGroup {
