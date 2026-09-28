@@ -39,7 +39,7 @@ export default defineConfig({
           text: '核心工作流',
           items: [
             { text: '平板与大屏适配', link: '/guide/tablet' },
-            { text: '构建产物卡片', link: '/guide/artifact-card' }
+            { text: '构建产物消息', link: '/guide/artifact-message' }
           ]
         },
         {

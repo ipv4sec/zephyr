@@ -11,7 +11,7 @@
 
 - **应用身份**：显示名「轻语」（英文环境 Zephyr）、包名 `com.moejs.zephyr`、applicationId `com.moejs.zephyr`（debug 加 `.debug` 后缀）、GitHub 仓库 `ipv4sec/zephyr`。包名迁移前为 `com.aicode` / `com.sivir`（身份统一刀完成，见下）。
 
-> 删除式改造已收官（八刀，基线 efd4207），进入新功能阶段：第一项产物卡片已落地（`feat/artifact-card` 分支）。
+> 删除式改造已收官（八刀，基线 efd4207），进入新功能阶段：第一项产物提醒已落地（悬浮卡片 → 消息中心范式，`feat/artifact-card` / `feat/artifact-message` 分支）。
 
 ### 改造边界（重要）
 
@@ -64,7 +64,7 @@ feature-based 分层 + DDD。入口 `AIEditorApp` 初始化 `FileLogger`、`Term
 - **`core/`**：跨 feature 基础设施 —— `container/`（PRoot 容器引擎 `LinuxContainerEngine`、`ContainerInstaller`、`CommandEngine` 执行抽象）、`theme/`（`AIEditorTheme`：Now UI Kit 纯浅色，不跟随系统深色）、`ui/`、`util/`（含 `FileLogger`）。
 - **`feature/`**（`app/src/main/java/com/moejs/zephyr/feature/`）：
   - `terminal`：终端与会话，**应用首页**（`MainActivity` 的 NavHost 以 `terminal` 为 startDestination，顶栏滑杆进全局设置；终端外观 `TerminalSettings` 固定默认值，无设置入口）。Termux 组件 + PRoot（引擎在 `core/container/`）。
-  - `artifact`：产物卡片。`ArtifactCardManager`（@Singleton）三触发监听工作区 `build/outputs/apk/` 产物落盘（`TerminalSessionManager.tabFinishedEvents` + FileObserver + 15s 兜底轮询，范式同 `CredentialRequestBridge`；半截 apk 清单解析失败不进 seen、下轮重试），新产物置 `cards` StateFlow；`ArtifactCardList` 以固定宽度浅橙悬浮小卡堆叠在终端区右上角（下层逐级左移错位，✕ 角标关卡），点击经 FileProvider URI 调起系统安装器（版本对比复用 `core/util/VersionUtils`，unknown-sources 权限引导 + 回来自动续装），后台时发 `artifact_build` 渠道通知。依赖方向 `artifact → workspace/terminal`，无反向依赖。
+  - `artifact`：产物消息。`ArtifactMessageManager`（@Singleton）三触发监听工作区 `build/outputs/apk/` 产物落盘（`TerminalSessionManager.tabFinishedEvents` + FileObserver + 15s 兜底轮询，范式同 `CredentialRequestBridge`；半截 apk 清单解析失败不进 seen、下轮重试），新产物置 `messages` StateFlow 并置 `unread` 红点（前台另发 Toast，后台发 `artifact_build` 渠道通知）；终端顶栏铃铛 icon（BadgedBox 红点，`TerminalViewModel` 转发 unread）经 NavHost `artifact_messages` 路由进 `ArtifactMessageScreen` 消息列表页——一项一个 APK 产物，点击经 FileProvider URI 调起系统安装器（版本对比复用 `core/util/VersionUtils`，unknown-sources 权限引导 + 回来自动续装），左滑删单条（`core/ui/SwipeToDeleteRow`）/ 顶栏清空，进页自动 markRead。依赖方向 `artifact → workspace/terminal`，无反向依赖。
   - `workspace`：工作区与文件访问的 domain / data 层。`WorkspaceRepository` 启动扫描选中工作区（终端 cwd / 容器 symlink 数据源），文件访问只剩 `LocalFileAccess`，对外可见走 `WorkspaceDocumentsProvider`。
   - `settings`：设置页只剩**容器与镜像**（profile CRUD / 镜像下载 / 公告）、**软件权限**（保活 / 屏幕常亮）、**关于**（检查更新）。
   - `credentials`：凭据 CRUD（远程自动注入已随第八刀退役）。
