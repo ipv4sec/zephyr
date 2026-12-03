@@ -31,18 +31,18 @@ data class TerminalThemePreset(
     override fun hashCode(): Int = id.hashCode()
 
     companion object {
-        /** 默认主题：Now Light——纯白底与 Now UI 界面一致，光标取主题橙。 */
+        /** 默认主题：冷纸色背景、墨色文字与克制的语义 ANSI 色。 */
         val NOW_LIGHT = TerminalThemePreset(
             id = "now_light",
             nameRes = R.string.terminal_theme_now_light,
-            background = 0xFFFFFFFF.toInt(),
-            foreground = 0xFF2C2C2C.toInt(),
-            cursor = 0xFFF96332.toInt(),
+            background = 0xFFF5F7F8.toInt(),
+            foreground = 0xFF14171A.toInt(),
+            cursor = 0xFF555C63.toInt(),
             ansiColors = intArrayOf(
-                0xFF2C2C2C.toInt(), 0xFFE13C3C.toInt(), 0xFF12A30C.toInt(), 0xFFB08800.toInt(),
-                0xFF1A7FDB.toInt(), 0xFFAD3DA3.toInt(), 0xFF0398A8.toInt(), 0xFF6A737D.toInt(),
-                0xFF9A9A9A.toInt(), 0xFFFF3636.toInt(), 0xFF18CE0F.toInt(), 0xFFFFB236.toInt(),
-                0xFF2CA8FF.toInt(), 0xFFE2489D.toInt(), 0xFF22C3E6.toInt(), 0xFF1F1F1F.toInt()
+                0xFF14171A.toInt(), 0xFFB3141B.toInt(), 0xFF286548.toInt(), 0xFF8B580C.toInt(),
+                0xFF365D76.toInt(), 0xFF82456C.toInt(), 0xFF266A72.toInt(), 0xFF50575E.toInt(),
+                0xFF555C63.toInt(), 0xFFB3141B.toInt(), 0xFF217449.toInt(), 0xFF8B580C.toInt(),
+                0xFF255F92.toInt(), 0xFF964875.toInt(), 0xFF226B78.toInt(), 0xFF3D444B.toInt()
             )
         )
 

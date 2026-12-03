@@ -22,16 +22,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
 /**
- * 全局统一的精致紧凑型开关组件（Now UI Kit 配色）：
+ * 全局统一的精致紧凑型开关组件（墨色与金属灰配色）：
  * - 紧凑尺寸（42.dp × 24.dp），告别 Material 3 默认 Switch 的笨重厚重感；
- * - 纯白微阴影圆形滑块 + 丝滑平移动画；
- * - 开启轨道取主题主色（Now UI 橙），关闭轨道 #898989（now-ui switchOFF）。
+ * - 无阴影方形滑块 + 丝滑平移动画；
+ * - 开启轨道取主题主色（墨色），关闭轨道为金属灰。
  */
 @Composable
 fun AppSwitch(
@@ -44,7 +43,7 @@ fun AppSwitch(
     // 轨道颜色
     val targetTrackColor = when {
         checked -> MaterialTheme.colorScheme.primary
-        else -> Color(0xFF898989)
+        else -> MaterialTheme.colorScheme.outline
     }
     val animatedTrackColor by animateColorAsState(
         targetValue = targetTrackColor,
@@ -83,7 +82,7 @@ fun AppSwitch(
             .alpha(if (enabled) 1f else 0.4f)
             .then(toggleModifier)
             .size(width = 42.dp, height = 24.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(3.dp))
             .background(animatedTrackColor),
         contentAlignment = Alignment.CenterStart
     ) {
@@ -91,8 +90,7 @@ fun AppSwitch(
             modifier = Modifier
                 .offset(x = thumbOffset)
                 .size(20.dp)
-                .shadow(elevation = 2.dp, shape = CircleShape)
-                .background(thumbColor, CircleShape)
+                .background(thumbColor, RoundedCornerShape(2.dp))
         )
     }
 }

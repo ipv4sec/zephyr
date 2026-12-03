@@ -355,7 +355,7 @@ fun SettingsScreen(
         }
         Dialog(onDismissRequest = dismiss) {
             Surface(
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(3.dp),
                 color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -403,7 +403,7 @@ fun SettingsScreen(
                             .fillMaxWidth()
                             .height(44.dp)
                             .padding(top = 4.dp),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(3.dp)
                     ) {
                         Text(stringResource(R.string.container_announcement_got_it))
                     }
@@ -442,7 +442,7 @@ internal fun SettingsMenu(
             .verticalScroll(scrollState)
             .padding(horizontal = Spacing.lg)
             .padding(bottom = Spacing.xl),
-        verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs)
     ) {
         // ── 运行环境 ──
         SettingsGroupHeader(
@@ -453,6 +453,7 @@ internal fun SettingsMenu(
             title = stringResource(SettingsSection.Container.titleRes),
             onClick = { onOpen(SettingsSection.Container) }
         )
+        SettingsDivider()
 
         // ── 工具与权限 ──
         SettingsGroupHeader(
@@ -463,6 +464,7 @@ internal fun SettingsMenu(
             title = stringResource(SettingsSection.AppPermissions.titleRes),
             onClick = { onOpen(SettingsSection.AppPermissions) }
         )
+        SettingsDivider()
 
         // ── 系统 ──
         SettingsGroupHeader(
@@ -473,10 +475,12 @@ internal fun SettingsMenu(
             title = stringResource(R.string.settings_user_guide),
             onClick = onOpenManual
         )
+        SettingsDivider()
         SettingsRow(
             title = stringResource(SettingsSection.About.titleRes),
             onClick = { onOpen(SettingsSection.About) }
         )
+        SettingsDivider()
     }
 
 }

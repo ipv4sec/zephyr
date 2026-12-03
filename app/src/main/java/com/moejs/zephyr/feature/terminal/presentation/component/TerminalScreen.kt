@@ -3,7 +3,10 @@ package com.moejs.zephyr.feature.terminal.presentation.component
 import android.content.Context
 import android.graphics.Typeface
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -18,14 +21,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -45,10 +47,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
@@ -109,7 +109,14 @@ fun TerminalScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.terminal_title)) },
+                title = {
+                    Column {
+                        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.terminal_title),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface,
                     titleContentColor = MaterialTheme.colorScheme.onBackground
@@ -156,6 +163,8 @@ fun TerminalScreen(
                 .padding(padding)
                 .padding(bottom = rememberImeBottomInset())
         ) {
+            HorizontalDivider(thickness = 3.dp, color = MaterialTheme.colorScheme.outline,
+                modifier = Modifier.padding(horizontal = Spacing.lg))
             when (val state = prepareState) {
                 is TerminalViewModel.PrepareState.Loading -> StatusView(
                     loading = true,
@@ -180,7 +189,10 @@ fun TerminalScreen(
                         onNew = { viewModel.newTab() }
                     )
 
-                    Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant,
+                        modifier = Modifier.padding(horizontal = Spacing.lg))
+                    Box(modifier = Modifier.weight(1f).fillMaxWidth()
+                        .padding(horizontal = Spacing.sm, vertical = Spacing.sm)) {
                         val active = tabs.firstOrNull { it.id == activeTabId }
                         if (active == null) {
                             StatusView(
@@ -244,8 +256,8 @@ private fun TabBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(scrollState)
-                .padding(horizontal = Spacing.md, vertical = Spacing.xs),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
             verticalAlignment = Alignment.CenterVertically
         ) {
             tabs.forEach { tab ->
@@ -257,12 +269,12 @@ private fun TabBar(
                     modifier = Modifier.onGloballyPositioned { tabBounds[tab.id] = it.boundsInParent() }
                 )
             }
-            IconButton(onClick = onNew, modifier = Modifier.size(32.dp)) {
+            IconButton(onClick = onNew, modifier = Modifier.size(48.dp)) {
                 Icon(
                     FeatherIcons.Plus,
                     contentDescription = stringResource(R.string.common_new_tab),
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }
@@ -277,76 +289,46 @@ private fun TabChip(
     onClose: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val running = tab.runState is RunState.Running
-    val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
     val dot = when {
-        running -> MaterialTheme.semanticColors.success // 鲜明活跃绿
+        tab.runState is RunState.Running -> MaterialTheme.semanticColors.success
         tab.isBackground -> MaterialTheme.colorScheme.tertiary
         else -> MaterialTheme.colorScheme.outline
     }
-
-    // 选中态高对比度设计：醒目主色描边 + 浅主色填充 + 加粗文字
-    val bg = when {
-        selected -> MaterialTheme.colorScheme.primary.copy(alpha = if (isLight) 0.14f else 0.22f)
-        else -> MaterialTheme.semanticColors.capsuleSurface
-    }
-    val borderColor = when {
-        selected -> MaterialTheme.colorScheme.primary
-        else -> MaterialTheme.semanticColors.subtleBorder
-    }
-    val fg = when {
-        selected -> MaterialTheme.colorScheme.primary
-        isLight -> MaterialTheme.colorScheme.onSurface
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-
-    Row(
-        modifier = modifier
-            .height(36.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(bg)
-            .border(
-                width = if (selected) 1.5.dp else 1.dp,
-                color = borderColor,
-                shape = RoundedCornerShape(8.dp)
-            )
-            .clickable(onClick = onClick)
-            .padding(start = Spacing.md, end = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+    val bg = if (selected) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface
+    Column(
+        modifier = modifier.width(IntrinsicSize.Max).background(bg),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // 运行状态指示点（激活且运行时带微发光外圈）
-        Box(
-            modifier = Modifier
-                .size(if (selected && running) 10.dp else 8.dp)
-                .clip(CircleShape)
-                .background(dot)
-                .then(
-                    if (selected && running) Modifier.border(1.5.dp, dot.copy(alpha = 0.4f), CircleShape)
-                    else Modifier
-                )
-        )
-        Text(
-            text = tab.title,
-            color = fg,
-            fontFamily = FontFamily.Monospace,
-            fontSize = 13.sp,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
-        )
-        Box(
-            modifier = Modifier
-                .size(22.dp)
-                .clip(CircleShape)
-                .clickable(onClick = onClose),
-            contentAlignment = Alignment.Center
+        Row(
+            modifier = Modifier.heightIn(min = 48.dp)
+                .clickable(onClick = onClick)
+                .padding(start = Spacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
         ) {
-            Icon(
-                FeatherIcons.X,
-                contentDescription = stringResource(R.string.terminal_close_tab),
-                tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                modifier = Modifier.size(13.dp)
+            Box(Modifier.size(7.dp).background(dot))
+            Text(
+                text = tab.title,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 13.sp,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                maxLines = 1,
+                modifier = Modifier.widthIn(max = 180.dp)
             )
+            IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
+                Icon(
+                    FeatherIcons.X,
+                    contentDescription = stringResource(R.string.terminal_close_tab),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
         }
+        HorizontalDivider(
+            thickness = 3.dp,
+            color = if (selected) MaterialTheme.colorScheme.outline else Color.Transparent
+        )
     }
 }
 
@@ -476,7 +458,7 @@ private fun StatusView(
         )
         if (actionLabel != null && onAction != null) {
             Spacer(Modifier.height(Spacing.lg))
-            Button(onClick = onAction) { Text(actionLabel) }
+            Button(onClick = onAction, shape = MaterialTheme.shapes.small) { Text(actionLabel) }
         }
     }
 }

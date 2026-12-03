@@ -304,7 +304,7 @@ private fun ContainerRow(
                     .size(40.dp)
                     .background(
                         color = MaterialTheme.colorScheme.surfaceVariant,
-                        shape = RoundedCornerShape(8.dp)
+                        shape = RoundedCornerShape(3.dp)
                     )
             ) {
                 val osIcon = osLogo(osId)
@@ -616,7 +616,7 @@ private fun ProfileEditSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(44.dp),
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(3.dp)
             ) {
                 Icon(FeatherIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
@@ -659,7 +659,7 @@ private fun StringListEditor(
     } else {
         items.forEachIndexed { index, value ->
             Card(
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(3.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -698,7 +698,7 @@ private fun StringListEditor(
     Row {
         Surface(
             onClick = { items.add("") },
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(3.dp),
             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
         ) {
             Row(
@@ -744,7 +744,7 @@ private fun MountListEditor(
     } else {
         items.forEachIndexed { index, (local, container) ->
             Card(
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(3.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -789,7 +789,7 @@ private fun MountListEditor(
     Row {
         Surface(
             onClick = { items.add("" to "") },
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(3.dp),
             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
         ) {
             Row(
@@ -839,7 +839,7 @@ private fun PairListEditor(
     } else {
         items.forEachIndexed { index, (k, v) ->
             Card(
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(3.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -884,7 +884,7 @@ private fun PairListEditor(
     Row {
         Surface(
             onClick = { items.add("" to "") },
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(3.dp),
             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
         ) {
             Row(

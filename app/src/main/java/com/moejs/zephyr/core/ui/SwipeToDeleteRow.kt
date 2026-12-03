@@ -75,8 +75,8 @@ fun SwipeToDeleteRow(
     val buttonWidth = if (revealedWidthDp > 8.dp) (revealedWidthDp - 8.dp).coerceAtMost(maxButtonWidth) else 0.dp
     val progress = (buttonWidth / maxButtonWidth).coerceIn(0f, 1f)
     // 不可删除时按钮呈灰色，与可删状态区分
-    val buttonBg = if (deleteEnabled) Color(0xFFEF4444) else Color(0xFF9CA3AF)
-    val buttonBorder = if (deleteEnabled) Color(0xFFF87171) else Color(0xFFD1D5DB)
+    val buttonBg = if (deleteEnabled) MaterialTheme.colorScheme.error else Color(0xFF9CA3AF)
+    val buttonBorder = if (deleteEnabled) MaterialTheme.colorScheme.error else Color(0xFFD1D5DB)
 
     Box(modifier = modifier.fillMaxWidth()) {
         // 底层删除按钮：随滑动露出，缩放与透明度跟随进度
@@ -97,9 +97,9 @@ fun SwipeToDeleteRow(
                             scaleX = (0.4f + 0.6f * progress).coerceIn(0f, 1f)
                             scaleY = (0.7f + 0.3f * progress).coerceIn(0f, 1f)
                         }
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(RoundedCornerShape(3.dp))
                         .background(buttonBg)
-                        .border(1.dp, buttonBorder, RoundedCornerShape(10.dp))
+                        .border(1.dp, buttonBorder, RoundedCornerShape(3.dp))
                         .clickable(enabled = deleteEnabled) {
                             coroutineScope.launch {
                                 offsetX.animateTo(0f)

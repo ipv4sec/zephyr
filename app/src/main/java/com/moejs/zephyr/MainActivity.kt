@@ -88,7 +88,7 @@ class MainActivity : ComponentActivity() {
             window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING)
         }
         setContent {
-            // Now UI Kit 风格纯浅色主题：不跟随系统深色模式。
+            // 冷纸色编辑式浅色主题：不跟随系统深色模式。
             val view = LocalView.current
             androidx.compose.runtime.SideEffect {
                 val controller = WindowCompat.getInsetsController(window, view)

@@ -21,13 +21,13 @@ import androidx.compose.ui.unit.dp
 import com.moejs.zephyr.core.theme.semanticColors
 
 /**
- * 全局统一的 App 输入框颜色规范（Now UI Kit，纯浅色）：
- * 纯白填充 + #DCDCDC 柔和边框（now-ui input 色），聚焦时主色描边。
+ * 全局统一的 App 输入框颜色规范（编辑式浅色）：
+ * 冷灰填充 + 金属色边框，聚焦时墨色描边。
  */
 @Composable
 fun appTextFieldColors(
-    unfocusedContainerColor: Color = MaterialTheme.semanticColors.cardSurface,
-    focusedContainerColor: Color = MaterialTheme.semanticColors.cardSurface
+    unfocusedContainerColor: Color = MaterialTheme.semanticColors.mutedSurface,
+    focusedContainerColor: Color = MaterialTheme.semanticColors.mutedSurface
 ): TextFieldColors {
     return OutlinedTextFieldDefaults.colors(
         unfocusedBorderColor = MaterialTheme.colorScheme.outline,
@@ -61,7 +61,7 @@ fun dialogTextFieldColors(): TextFieldColors = appTextFieldColors(
 
 /**
  * 全局统一的基础输入框组件：
- * 默认胶囊形态（now-ui Input 圆角 32 → 全圆），纯白填充 + 柔和边框，支持前缀/后缀图标与完整键盘配置。
+ * 默认小圆角，冷灰填充 + 金属色边框，支持前缀/后缀图标与完整键盘配置。
  */
 @Composable
 fun AppTextField(
@@ -85,7 +85,7 @@ fun AppTextField(
     readOnly: Boolean = false,
     enabled: Boolean = true,
     textStyle: TextStyle = MaterialTheme.typography.bodyMedium,
-    shape: Shape = RoundedCornerShape(999.dp),
+    shape: Shape = RoundedCornerShape(3.dp),
     colors: TextFieldColors = appTextFieldColors(),
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() }
 ) {

@@ -209,7 +209,7 @@ private fun DownloadImageRow(
                     .size(40.dp)
                     .background(
                         color = MaterialTheme.colorScheme.surfaceVariant,
-                        shape = RoundedCornerShape(8.dp)
+                        shape = RoundedCornerShape(3.dp)
                     ),
                 contentAlignment = Alignment.Center
             ) {
@@ -339,7 +339,7 @@ private fun ImageDetailSheet(
                         .size(44.dp)
                         .background(
                             color = MaterialTheme.colorScheme.surfaceVariant,
-                            shape = RoundedCornerShape(10.dp)
+                            shape = RoundedCornerShape(3.dp)
                         ),
                     contentAlignment = Alignment.Center
                 ) {
@@ -441,14 +441,14 @@ private fun ImageDetailSheet(
                         OutlinedButton(
                             onClick = onDownload,
                             modifier = Modifier.weight(1f).height(44.dp),
-                            shape = RoundedCornerShape(12.dp)
+                            shape = RoundedCornerShape(3.dp)
                         ) {
                             Text(stringResource(R.string.container_download_redownload))
                         }
                         Button(
                             onClick = { onImport(record!!.fileUri) },
                             modifier = Modifier.weight(1f).height(44.dp),
-                            shape = RoundedCornerShape(12.dp)
+                            shape = RoundedCornerShape(3.dp)
                         ) {
                             Text(stringResource(R.string.container_download_import))
                         }
@@ -465,7 +465,7 @@ private fun ImageDetailSheet(
                         Button(
                             onClick = onDownload,
                             modifier = Modifier.fillMaxWidth().height(44.dp),
-                            shape = RoundedCornerShape(12.dp)
+                            shape = RoundedCornerShape(3.dp)
                         ) {
                             Text(stringResource(R.string.container_download_redownload))
                         }
@@ -484,7 +484,7 @@ private fun ImageDetailSheet(
                         onClick = onDownload,
                         enabled = !sourceUnavailable,
                         modifier = Modifier.fillMaxWidth().height(44.dp),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(3.dp)
                     ) {
                         Text(stringResource(R.string.container_download_start))
                     }

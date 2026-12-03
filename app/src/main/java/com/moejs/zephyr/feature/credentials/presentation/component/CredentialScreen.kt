@@ -192,7 +192,7 @@ private fun CredentialItem(
                     .size(40.dp)
                     .background(
                         color = MaterialTheme.colorScheme.surfaceVariant,
-                        shape = RoundedCornerShape(8.dp)
+                        shape = RoundedCornerShape(3.dp)
                     ),
                 contentAlignment = Alignment.Center
             ) {
