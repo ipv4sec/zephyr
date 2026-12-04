@@ -1,6 +1,7 @@
 package com.moejs.zephyr.feature.terminal.presentation
 
 import android.content.Context
+import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.moejs.zephyr.R
@@ -9,6 +10,8 @@ import com.moejs.zephyr.core.container.ContainerInitState
 import com.moejs.zephyr.core.container.LinuxContainerEngine
 import com.moejs.zephyr.feature.artifact.domain.ArtifactMessageManager
 import com.moejs.zephyr.feature.terminal.domain.TerminalSessionManager
+import com.moejs.zephyr.feature.terminal.domain.QuickCli
+import com.moejs.zephyr.feature.terminal.domain.QuickCliLaunchResult
 import com.moejs.zephyr.feature.terminal.presentation.component.TerminalKeyModifiers
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -89,6 +92,15 @@ class TerminalViewModel @Inject constructor(
                 FileLogger.e(TAG, "新建标签失败", e)
             }
         }
+    }
+
+    fun launchQuickCli(cli: QuickCli) {
+        val message = when (localManager.launchQuickCli(cli)) {
+            QuickCliLaunchResult.Sent -> return
+            QuickCliLaunchResult.Busy -> R.string.terminal_cli_busy
+            QuickCliLaunchResult.Failed -> R.string.terminal_cli_launch_failed
+        }
+        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
     }
 
     fun activate(id: String) = localManager.activate(id)

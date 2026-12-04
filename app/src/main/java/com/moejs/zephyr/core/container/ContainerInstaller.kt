@@ -123,6 +123,15 @@ class ContainerInstaller @Inject constructor(
             }
         }
 
+        /** 仅点击快捷工具时提取安装脚本，不参与常规终端启动。 */
+        fun extractQuickCliScript(context: Context) {
+            val dest = File(File(context.filesDir, "zephyr"), "launch-cli.sh")
+            dest.parentFile?.mkdirs()
+            context.assets.open("zephyr/launch-cli.sh").use { input ->
+                dest.outputStream().use { output -> input.copyTo(output) }
+            }
+        }
+
         /**
          * 与 assets 里 alpine-rootfs 版本对应的 apk 分支，用于拼镜像源地址。
          * 固定 v3.21：与 [INSTALL_VERSION]（alpine-3.21.3）一致；该版本 apk-tools 2.14 在 proot 下可靠。

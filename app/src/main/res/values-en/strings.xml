@@ -228,8 +228,10 @@
 
     <!-- Terminal -->
     <string name="terminal_title">Terminal</string>
-    <string name="terminal_quick_tools">Quick tools</string>
-    <string name="terminal_quick_tools_empty">No quick tools yet</string>
+    <string name="terminal_cli_codex">Codex</string>
+    <string name="terminal_cli_claude">Claude</string>
+    <string name="terminal_cli_busy">Return to an idle shell prompt before launching a CLI.</string>
+    <string name="terminal_cli_launch_failed">Could not launch the CLI. Please try again.</string>
     <string name="terminal_prepare_error_unknown">Unknown error</string>
     <string name="terminal_start_failed">Cannot start terminal:\n%1$s</string>
     <string name="terminal_retry">Retry</string>

@@ -228,8 +228,10 @@
 
     <!-- Terminal -->
     <string name="terminal_title">终端</string>
-    <string name="terminal_quick_tools">快捷工具</string>
-    <string name="terminal_quick_tools_empty">暂无快捷工具</string>
+    <string name="terminal_cli_codex">Codex</string>
+    <string name="terminal_cli_claude">Claude</string>
+    <string name="terminal_cli_busy">请先返回当前终端的空闲 Shell 提示符，再点击启动。</string>
+    <string name="terminal_cli_launch_failed">无法启动快捷命令，请重试。</string>
     <string name="terminal_prepare_error_unknown">未知错误</string>
     <string name="terminal_start_failed">无法启动终端：\n%1$s</string>
     <string name="terminal_retry">重试</string>

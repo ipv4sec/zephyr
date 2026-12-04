@@ -2,8 +2,10 @@ package com.moejs.zephyr.feature.terminal.domain
 
 import android.content.Context
 import android.content.Intent
+import android.os.SystemClock
 import com.moejs.zephyr.core.util.FileLogger
 import com.moejs.zephyr.core.container.LinuxContainerEngine
+import com.moejs.zephyr.core.container.ContainerInstaller
 import com.moejs.zephyr.feature.terminal.presentation.component.AppTerminalSessionClient
 import com.moejs.zephyr.feature.workspace.data.repository.WorkspaceRepository
 import com.termux.terminal.TerminalSession
@@ -22,6 +24,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.concurrent.atomic.AtomicInteger
+import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -76,6 +79,8 @@ class TerminalSessionManager @Inject constructor(
     val tabFinishedEvents: SharedFlow<TabFinishedEvent> = _tabFinishedEvents.asSharedFlow()
 
     private val idCounter = AtomicInteger(0)
+    private var lastQuickCliTab: String? = null
+    private var lastQuickCliAt = 0L
 
     private val monitorScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -183,6 +188,54 @@ class TerminalSessionManager @Inject constructor(
         return runCatching {
             tab.session.emulator?.screen?.transcriptText?.trimEnd('\n')
         }.getOrNull() ?: ""
+    }
+
+    /**
+     * 只向用户当前的空闲交互 shell 输入命令。PRoot 是 PTY 会话首进程，用宿主
+     * /proc 的前台进程组确认并非已在运行编辑器、CLI 或其他程序；绝不发送 Ctrl-C。
+     */
+    fun launchQuickCli(cli: QuickCli): QuickCliLaunchResult {
+        val tab = activeTab ?: return QuickCliLaunchResult.Busy
+        if (tab.isBackground || !tab.session.isRunning || tab.runState !is RunState.Running) {
+            return QuickCliLaunchResult.Busy
+        }
+        val now = SystemClock.elapsedRealtime()
+        if (lastQuickCliTab == tab.id && now - lastQuickCliAt < 1000L) {
+            return QuickCliLaunchResult.Busy
+        }
+        val emulator = tab.session.emulator ?: return QuickCliLaunchResult.Busy
+        if (emulator.isAlternateBufferActive || !emulator.isCursorEnabled || emulator.cursorCol <= 0) {
+            return QuickCliLaunchResult.Busy
+        }
+        val row = emulator.cursorRow
+        val col = emulator.cursorCol
+        if (!isIdleShellPrompt(
+                emulator.getSelectedText(0, row, col - 1, row),
+                emulator.getSelectedText(col, row, emulator.mColumns - 1, row)
+            )) return QuickCliLaunchResult.Busy
+
+        val foregroundShell = runCatching {
+            val process = TerminalProcessStat.parse(File("/proc/${tab.session.pid}/stat").readText())
+                ?: return@runCatching false
+            if (process.foregroundGroup <= 0) return@runCatching false
+            val foreground = TerminalProcessStat.parse(
+                File("/proc/${process.foregroundGroup}/stat").readText()
+            ) ?: return@runCatching false
+            process.hasForegroundShell(foreground)
+        }.getOrDefault(false)
+        if (!foregroundShell) return QuickCliLaunchResult.Busy
+
+        return runCatching {
+            ContainerInstaller.extractQuickCliScript(appContext)
+            val bytes = (cli.launchCommand() + "\r").toByteArray(Charsets.UTF_8)
+            tab.session.write(bytes, 0, bytes.size)
+            lastQuickCliTab = tab.id
+            lastQuickCliAt = now
+            QuickCliLaunchResult.Sent
+        }.getOrElse {
+            FileLogger.w(TAG, "启动快捷 CLI 失败: ${it.message}", it)
+            QuickCliLaunchResult.Failed
+        }
     }
 
     /** 切换当前标签。 */
