@@ -228,6 +228,8 @@
 
     <!-- Terminal -->
     <string name="terminal_title">Terminal</string>
+    <string name="terminal_quick_tools">Quick tools</string>
+    <string name="terminal_quick_tools_empty">No quick tools yet</string>
     <string name="terminal_prepare_error_unknown">Unknown error</string>
     <string name="terminal_start_failed">Cannot start terminal:\n%1$s</string>
     <string name="terminal_retry">Retry</string>

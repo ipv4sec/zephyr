@@ -26,10 +26,13 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -78,6 +81,7 @@ import compose.icons.feathericons.ArrowLeft
 import compose.icons.feathericons.Bell
 import compose.icons.feathericons.Plus
 import compose.icons.feathericons.Sliders
+import compose.icons.feathericons.Tool
 import compose.icons.feathericons.X
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -103,6 +107,7 @@ fun TerminalScreen(
     val revision by viewModel.revision.collectAsStateWithLifecycle()
     val artifactUnread by viewModel.artifactUnread.collectAsStateWithLifecycle()
     val terminalSettings = viewModel.terminalSettings
+    var showQuickTools by remember { mutableStateOf(false) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -210,9 +215,63 @@ fun TerminalScreen(
                                 )
                             }
                         }
+                        if (!embedded && !showBackButton) {
+                            FloatingActionButton(
+                                onClick = { showQuickTools = true },
+                                modifier = Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .padding(Spacing.sm),
+                                shape = MaterialTheme.shapes.large,
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            ) {
+                                Icon(
+                                    FeatherIcons.Tool,
+                                    contentDescription = stringResource(R.string.terminal_quick_tools),
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
+                        }
                     }
                 }
             }
+        }
+    }
+
+    if (showQuickTools) {
+        QuickToolsSheet(onDismiss = { showQuickTools = false })
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun QuickToolsSheet(onDismiss: () -> Unit) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = MaterialTheme.colorScheme.surface,
+        shape = MaterialTheme.shapes.large
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Spacing.lg)
+                .padding(bottom = Spacing.xxl)
+        ) {
+            Text(
+                text = stringResource(R.string.terminal_quick_tools),
+                style = MaterialTheme.typography.titleLarge
+            )
+            HorizontalDivider(
+                modifier = Modifier.padding(top = Spacing.md, bottom = Spacing.lg),
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+            Text(
+                text = stringResource(R.string.terminal_quick_tools_empty),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = Spacing.lg)
+            )
         }
     }
 }
