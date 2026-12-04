@@ -17,6 +17,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -109,14 +110,13 @@ class TerminalSessionManager @Inject constructor(
     suspend fun createInteractiveTab(): String {
         ensureContainer()
         val id = nextId()
+        val rcAvailable = withContext(Dispatchers.IO) {
+            runCatching { ContainerInstaller.extractTerminalRc(appContext) }
+                .onFailure { FileLogger.w(TAG, "提取终端外观配置失败: ${it.message}", it) }
+                .isSuccess
+        }
         val (session, client) = buildSession(
-            // -w 已把 cwd 设为 /root/workspace，cd 仅作兜底；裸 sh/bash 在 tty 上自动进交互模式，
-            // 靠 ENV=/etc/profile 加载登录环境；exec 让 shell 取代外层 sh -c 成为前台交互 shell。
-            // 基础工具安装由用户按需手动启动，不在新建终端时执行。
-            shellCommand = "cd ~/workspace 2>/dev/null; export ENV=/etc/profile; " +
-                "export PS1='\\[\\033[01;32m\\]\\u@\\h\\[\\033[00m\\]:\\[\\033[01;34m\\]\\w\\[\\033[00m\\]\\$ '; " +
-                "alias ls='ls --color=auto' 2>/dev/null; alias grep='grep --color=auto' 2>/dev/null; alias ll='ls -la --color=auto' 2>/dev/null; " +
-                "exec ${containerEngine.defaultShell()}"
+            shellCommand = interactiveShellCommand(containerEngine.defaultShell(), rcAvailable)
         )
         addTab(
             TerminalTab(

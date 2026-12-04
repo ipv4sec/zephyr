@@ -123,6 +123,21 @@ class ContainerInstaller @Inject constructor(
             }
         }
 
+        /** 写入纯外观配置，不执行安装或初始化。使用临时文件替换，避免并发读取半写入内容。 */
+        fun extractTerminalRc(context: Context) {
+            val dir = File(context.filesDir, "zephyr").apply { mkdirs() }
+            val dest = File(dir, "terminal.rc")
+            val temp = File.createTempFile("terminal-", ".rc", dir)
+            try {
+                context.assets.open("zephyr/terminal.rc").use { input ->
+                    temp.outputStream().use { output -> input.copyTo(output) }
+                }
+                check(temp.renameTo(dest)) { "Failed to replace terminal.rc" }
+            } finally {
+                temp.delete()
+            }
+        }
+
         /** 仅点击快捷工具时提取安装脚本，不参与常规终端启动。 */
         fun extractQuickCliScript(context: Context) {
             val dest = File(File(context.filesDir, "zephyr"), "launch-cli.sh")
