@@ -57,6 +57,7 @@ import com.moejs.zephyr.core.ui.pageEnter
 import com.moejs.zephyr.core.ui.pageExit
 import com.moejs.zephyr.R
 import com.moejs.zephyr.core.ui.markdown.MarkdownContent
+import com.moejs.zephyr.feature.settings.data.repository.UpdateChannel
 import com.moejs.zephyr.feature.settings.presentation.SettingsViewModel
 import compose.icons.FeatherIcons
 import compose.icons.feathericons.ArrowLeft
@@ -79,13 +80,12 @@ private val SettingsMenuWidth = 320.dp
  */
 private val SettingsTwoPaneMinWidth = 840.dp
 
-/** 设置页内部二级菜单分区。Menu 为首页菜单，其余为各自的二级页。 */
+/** 设置页内部二级菜单分区。Menu 为首页菜单，其余为各自的二级页（关于内容已平铺进 Menu，无二级页）。 */
 internal enum class SettingsSection(@param:StringRes val titleRes: Int) {
     Menu(R.string.settings_title),
     Container(R.string.settings_container),
     ContainerDownloads(R.string.container_download_image),
-    AppPermissions(R.string.settings_app_permissions),
-    About(R.string.settings_about)
+    AppPermissions(R.string.settings_app_permissions)
 }
 
 /**
@@ -159,6 +159,11 @@ fun SettingsScreen(
     val menuBody: @Composable () -> Unit = {
         SettingsMenu(
             scrollState = menuScrollState,
+            updateCheckEnabled = updateCheckEnabled,
+            updateCheckChannel = updateCheckChannel,
+            onToggleUpdateCheck = { viewModel.setUpdateCheckEnabled(it) },
+            onSelectChannel = { viewModel.setUpdateCheckChannel(it) },
+            onCheckUpdate = { viewModel.checkUpdate(manual = true) },
             onOpenManual = {
                 context.startActivity(
                     Intent(Intent.ACTION_VIEW, Uri.parse(USER_GUIDE_DOCS_URL))
@@ -324,13 +329,6 @@ fun SettingsScreen(
                     screenOnEnabled = screenOnEnabled,
                     onToggleScreenOn = { viewModel.setScreenOnEnabled(it) }
                 )
-                SettingsSection.About -> AboutSection(
-                    updateCheckEnabled = updateCheckEnabled,
-                    updateCheckChannel = updateCheckChannel,
-                    onToggleUpdateCheck = { viewModel.setUpdateCheckEnabled(it) },
-                    onSelectChannel = { viewModel.setUpdateCheckChannel(it) },
-                    onCheckUpdate = { viewModel.checkUpdate(manual = true) }
-                )
             }
         }
     }
@@ -429,10 +427,15 @@ private fun SettingsDetailPlaceholder() {
     }
 }
 
-/** 设置首页：每个分区一个可点击的二级菜单入口。 */
+/** 设置首页：每个分区一个可点击的二级菜单入口，尾部内联「关于」分区（原二级页内容平铺，无跳转）。 */
 @Composable
 internal fun SettingsMenu(
     scrollState: ScrollState,
+    updateCheckEnabled: Boolean,
+    updateCheckChannel: UpdateChannel,
+    onToggleUpdateCheck: (Boolean) -> Unit,
+    onSelectChannel: (UpdateChannel) -> Unit,
+    onCheckUpdate: () -> Unit,
     onOpenManual: () -> Unit,
     onOpen: (SettingsSection) -> Unit
 ) {
@@ -476,11 +479,15 @@ internal fun SettingsMenu(
             onClick = onOpenManual
         )
         SettingsDivider()
-        SettingsRow(
-            title = stringResource(SettingsSection.About.titleRes),
-            onClick = { onOpen(SettingsSection.About) }
+
+        // ── 关于（原二级页内容整体平铺进菜单尾部） ──
+        AboutSection(
+            updateCheckEnabled = updateCheckEnabled,
+            updateCheckChannel = updateCheckChannel,
+            onToggleUpdateCheck = onToggleUpdateCheck,
+            onSelectChannel = onSelectChannel,
+            onCheckUpdate = onCheckUpdate
         )
-        SettingsDivider()
     }
 
 }
