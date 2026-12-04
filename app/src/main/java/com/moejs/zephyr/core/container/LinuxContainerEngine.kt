@@ -157,9 +157,9 @@ class LinuxContainerEngine @Inject constructor(
 
         /**
          * 基础包配置版本。对应 assets/zephyr/provision.sh 的版本：改脚本（包清单/安装逻辑/镜像源）时同步 +1，
-         * 触发在设备上重新执行该脚本（apk add 幂等，已装包跳过）。
+         * 使用户手动执行脚本时能重新配置（apk add 幂等，已装包跳过）。
          * 独立于 [ContainerInstaller] 的 rootfs INSTALL_VERSION：rootfs 版本升级会删 rootfs
-         * （连带清掉本标记），故新 rootfs 必然重跑配置；同 rootfs 下改脚本则靠本版本号触发。
+         * （连带清掉本标记），新 rootfs 可由用户重新配置；同 rootfs 下以本版本号识别旧配置。
          * 标记文件由脚本自身写入（内容为下方版本号，或自定义镜像用户选择手动安装时的跳过标记
          * provision-script-skipped），App 端仅读它判断是否完成。
          */
@@ -471,8 +471,8 @@ class LinuxContainerEngine @Inject constructor(
     override fun isContainerInstalled(): Boolean = containerInstaller.isInstalledFor(currentProfile)
 
     /**
-     * 基础包是否已配置完成（按当前 profile 的标记）。首次进入终端时由初始化菜单
-     * （assets/zephyr/provision.sh）引导安装，完成后脚本写标记；未完成时不影响进入 shell。
+     * 基础包是否已配置完成（按当前 profile 的标记）。用户可手动运行初始化脚本
+     * （assets/zephyr/provision.sh），完成后脚本写标记；未完成时不影响进入 shell。
      */
     override fun isProvisioned(): Boolean = isProvisionedFor(currentProfile)
 
@@ -506,8 +506,7 @@ class LinuxContainerEngine @Inject constructor(
 
     /**
      * 幂等地确保容器可用：解压 rootfs/proot（首次耗时）。所有容器（内置/自定义）一致——
-     * 基础工具安装不在此阶段自动执行，由进入终端时的初始化菜单（assets/zephyr/provision.sh）
-     * 引导用户选择，装包失败也不阻塞进入 shell。
+     * 基础工具安装不自动执行，用户可在进入 shell 后按需手动安装。
      * 仅由终端页（[TerminalSessionManager]）作为唯一初始化入口调用；命令执行入口不再自动触发。
      *
      * 耗时初始化（解压）在引擎级 [initScope] 中执行，不随调用方（终端页 viewModelScope）
@@ -548,7 +547,7 @@ class LinuxContainerEngine @Inject constructor(
         }
     }
 
-    /** 在 [initScope] 中真正执行一次性初始化：解压 rootfs（基础工具由进入终端时的初始化菜单引导安装）。 */
+    /** 在 [initScope] 中真正执行一次性初始化：解压 rootfs（基础工具由用户按需手动安装）。 */
     private suspend fun doInit(profile: ContainerProfile) {
         // installRootfsIfNeed 在真正解压/部署时回调更新进度（已安装则快路径不回调）
         containerInstaller.installRootfsIfNeed(profile) { _initProgress.value = it }
@@ -685,7 +684,7 @@ class LinuxContainerEngine @Inject constructor(
         // 把 AI 配置目录绑定到容器内 /root/.zephyr（读写）：内含 skills/（load_skill 读到的指令常引用
         // skill 目录里的脚本，AI 用 execute_command 执行 `python /root/.zephyr/skills/<name>/x.py` 等）与
         // mcp.json（MCP 配置）。宿主物理目录独立于 rootfs，容器升级重装不丢用户数据。
-        // 基础解释器 python3(3.12) 与 git 由进入终端时的初始化菜单（provision.sh）安装；
+        // 基础解释器 python3 与 git 可由用户手动运行 provision.sh 安装；
         // node 等其他运行时仍由 skill / 用户自行保证。proot 的 -b 要求源路径存在，故先确保目录已建。
         val zephyrDir = containerInstaller.zephyrDir.apply { mkdirs() }
         argv.add("-b")

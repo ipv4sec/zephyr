@@ -1,11 +1,11 @@
 #!/bin/sh
-# 容器初始化依赖安装脚本（统一）：内置 Alpine 与自定义镜像一致——首次进入终端时在 PTY 上弹出
+# 容器初始化依赖安装脚本（统一）：内置 Alpine 与自定义镜像一致——用户手动执行时在 PTY 上显示
 # 交互菜单，由用户选择自动安装基础工具、自定义安装（逐项勾选 Node.js/Python/Java/Go 等运行时，
-# 基础工具 bash/curl/ripgrep/git 始终安装）、手动安装不再提示、或退出。自动/自定义安装都会先
+# 基础工具 bash/curl/ripgrep/git 始终安装）、跳过依赖安装、或退出。自动/自定义安装都会先
 # 列出安装清单，输入 y 确认后才开始安装；脚本按容器内包管理器（apk/apt-get/dnf/yum/pacman）
 # 安装所选工具并可选换国内镜像源。
 # 由 App 启动时提取到 ~/.zephyr/provision.sh（容器内 /root/.zephyr/provision.sh，经 -b 绑定可见）。
-# 修改包清单/安装逻辑/镜像源后，需同步在 LinuxContainerEngine.PROVISION_VERSION 上 +1 触发存量设备重跑。
+# 修改包清单/安装逻辑/镜像源后，需同步在 LinuxContainerEngine.PROVISION_VERSION 上 +1 以便用户手动运行时识别旧配置。
 # 注意：apk 源分支 v3.21 需与 assets 内 alpine-rootfs 版本（ContainerInstaller.INSTALL_VERSION）保持一致。
 
 PROVISION_VERSION="provision-script-v9"
@@ -21,7 +21,7 @@ BASE_PKGS="bash curl ripgrep git"
 # ── 宿主 supplementary gid 修复：proot 会把宿主进程的补充组（Android AID 3003 inet、
 # 9997 everybody、App 自身 uid 派生 gid 等）透传进容器，/etc/group 查不到名字会让
 # groups 等命令报警（cannot find name for group ID xxx）。幂等补行：gid_ 命名空间先清再补
-# 防历史残留；位于 MARKER 检查之前，每次进终端都执行（已配置设备同样生效），gid 变化自动跟上。
+# 防历史残留；位于 MARKER 检查之前，每次手动运行脚本时执行（已配置设备同样生效）。
 # 全部静默失败，不阻塞进入 shell。
 sed -i '/^gid_/d' /etc/group 2>/dev/null
 for g in $(id -G 2>/dev/null); do
@@ -639,7 +639,7 @@ ${C_BOLD}  容器初始化 · 选择安装方式${C_RESET}
 ${C_YELLOW}══════════════════════════════════════════════${C_RESET}
   ${C_GREEN}1. 自动安装依赖${C_RESET}（推荐）
   ${C_GREEN}2. 自定义安装${C_RESET}
-  ${C_BOLD}3. 手动安装${C_RESET}（不再提示）
+  ${C_BOLD}3. 手动安装${C_RESET}（跳过此脚本）
   ${C_DIM}4. 退出${C_RESET}
 ${C_YELLOW}══════════════════════════════════════════════${C_RESET}
 EOF
@@ -671,7 +671,7 @@ EOF
                     ;;
                 *)
                     echo ""
-                    echo "${C_RED}安装失败。可向上滚动查看完整输出排查原因，或重新进入终端重试。${C_RESET}"
+                    echo "${C_RED}安装失败。可向上滚动查看完整输出排查原因，或重新运行脚本重试。${C_RESET}"
                     break
                     ;;
             esac
@@ -692,7 +692,7 @@ EOF
                     ;;
                 *)
                     echo ""
-                    echo "${C_RED}安装失败。可向上滚动查看完整输出排查原因，或重新进入终端重试。${C_RESET}"
+                    echo "${C_RED}安装失败。可向上滚动查看完整输出排查原因，或重新运行脚本重试。${C_RESET}"
                     break
                     ;;
             esac
@@ -704,11 +704,11 @@ EOF
             echo "  · git 是版本管理基础，容器内凭据注入依赖 git config"
             echo "  · claude / codex 等 CLI agent 依赖 nodejs / python3 运行时"
             echo ""
-            printf "确认选择手动安装，不再提示吗？[y/N]: "
+            printf "确认选择手动安装并跳过此脚本吗？[y/N]: "
             read manual_confirm
             if [ "$manual_confirm" = "y" ] || [ "$manual_confirm" = "Y" ]; then
                 echo "$PROVISION_SKIPPED" > "$MARKER"
-                echo "已选择手动安装，之后进入终端不再提示。"
+                echo "已选择手动安装，之后运行此脚本将直接退出。"
                 break
             else
                 printf '\033[2J\033[H'
@@ -716,7 +716,7 @@ EOF
             fi
             ;;
         4)
-            echo "已退出，下次进入终端仍会提示。"
+            echo "已退出，需要时可手动重新运行此脚本。"
             break
             ;;
         *)

@@ -103,10 +103,10 @@ class ContainerInstaller @Inject constructor(
          * 从 assets 提取容器初始化依赖安装脚本到 ~/.zephyr/provision.sh 并赋可执行位。
          *
          * 经 [LinuxContainerEngine] 的 -b 绑定即容器内 /root/.zephyr/provision.sh，由
-         * 首次进入终端的初始化菜单以 `sh` 执行——脚本按包管理器
+         * 用户按需在终端中以 `sh` 执行——脚本按包管理器
          * （apk/apt-get/dnf/yum/pacman）安装基础包，包清单维护在脚本内而非代码里。
          * 启动即提取、每次覆盖写（脚本随 App 版本更新）。提取失败仅告警不抛：
-         * 缺脚本时初始化菜单不会出现，用户可手动安装基础工具。
+         * 缺脚本时用户仍可手动安装基础工具。
          */
         fun extractProvisionScript(context: Context) {
             val dest = File(File(context.filesDir, "zephyr"), "provision.sh")
@@ -269,8 +269,7 @@ class ContainerInstaller @Inject constructor(
 
     /**
      * 按 [profile] 解压安装 rootfs。内置走 assets 全流程（rootfs/resolv/apk 源）；自定义本地镜像只解压
-     * tar.gz + 写 DNS（不写 apk 源）。两者都不自动装包——基础工具由进入终端时的
-     * 初始化菜单（assets/zephyr/provision.sh）引导用户选择安装。
+     * tar.gz + 写 DNS（不写 apk 源）。两者都不自动装包——用户可在终端中手动运行初始化脚本安装基础工具。
      */
     suspend fun installRootfsIfNeed(
         profile: ContainerProfile,
@@ -382,7 +381,7 @@ class ContainerInstaller @Inject constructor(
 
     /**
      * 重置内置 Alpine 容器：删除其 rootfs 目录（含 .installed / .provisioned 标记），
-     * 下次 [ensureInstalled] 会重新解压；进入终端时由初始化菜单重新引导安装。供内置镜像「重置」按钮调用。
+     * 下次 [ensureInstalled] 会重新解压；基础工具可按需手动安装。供内置镜像「重置」按钮调用。
      */
     suspend fun resetBuiltinRootfs(onProgress: (Int) -> Unit = {}) = withContext(Dispatchers.IO) {
         purgeRootfs(rootfsDir, installedMarker, onProgress)
