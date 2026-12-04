@@ -223,6 +223,7 @@ fun TerminalScreen(
                                 QuickCli.entries.forEach { cli ->
                                     ExtendedFloatingActionButton(
                                         onClick = { viewModel.launchQuickCli(cli) },
+                                        modifier = Modifier.width(96.dp),
                                         shape = MaterialTheme.shapes.large,
                                         containerColor = MaterialTheme.colorScheme.primary,
                                         contentColor = MaterialTheme.colorScheme.onPrimary
