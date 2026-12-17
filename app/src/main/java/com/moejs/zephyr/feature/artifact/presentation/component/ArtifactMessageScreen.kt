@@ -35,6 +35,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,6 +52,11 @@ import com.moejs.zephyr.R
 import com.moejs.zephyr.core.theme.Spacing
 import com.moejs.zephyr.core.theme.semanticColors
 import com.moejs.zephyr.core.ui.SwipeToDeleteRow
+import com.moejs.zephyr.core.ui.AppTextField
+import com.moejs.zephyr.feature.artifact.data.ArtifactWatchSettings
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import kotlinx.coroutines.launch
 import com.moejs.zephyr.feature.artifact.domain.ApkArtifact
 import com.moejs.zephyr.feature.artifact.presentation.ArtifactViewModel
 import java.text.SimpleDateFormat
@@ -59,6 +65,7 @@ import java.util.Locale
 import compose.icons.FeatherIcons
 import compose.icons.feathericons.ArrowLeft
 import compose.icons.feathericons.Package
+import compose.icons.feathericons.Settings
 
 /**
  * 产物消息列表页：终端顶栏铃铛进入，一项一个 APK 构建产物。
@@ -75,6 +82,8 @@ fun ArtifactMessageScreen(
 ) {
     val context = LocalContext.current
     val messages by viewModel.messages.collectAsStateWithLifecycle()
+    val watchSettings by viewModel.watchSettings.collectAsStateWithLifecycle()
+    var showSettings by remember { mutableStateOf(false) }
 
     // 进页面清红点；列表再更新（页面存活期间新产物入列）也自动置已读——消息就在眼前，无需红点再提醒
     LaunchedEffect(messages) {
@@ -102,6 +111,9 @@ fun ArtifactMessageScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = { showSettings = true }) {
+                        Icon(FeatherIcons.Settings, contentDescription = stringResource(R.string.artifact_watch_settings))
+                    }
                     if (messages.isNotEmpty()) {
                         TextButton(onClick = { viewModel.clearAllMessages() }) {
                             Text(stringResource(R.string.artifact_message_clear_all))
@@ -125,7 +137,7 @@ fun ArtifactMessageScreen(
                             onDelete = { viewModel.dismissMessage(artifact.id) },
                             onClick = {
                                 viewModel.refreshInstalledState(artifact.id)
-                                if (viewModel.isInstallPermissionGranted()) {
+                                if (!artifact.fileName.endsWith(".apk", ignoreCase = true) || viewModel.isInstallPermissionGranted()) {
                                     launchInstall(context, artifact) { viewModel.buildInstallIntent(it) }
                                 } else {
                                     pendingPermission = artifact
@@ -139,6 +151,14 @@ fun ArtifactMessageScreen(
                 }
             }
         }
+    }
+
+    if (showSettings) {
+        ArtifactWatchSettingsDialog(
+            settings = watchSettings,
+            onSave = viewModel::saveWatchSettings,
+            onDismiss = { showSettings = false }
+        )
     }
 
     pendingPermission?.let { pending ->
@@ -275,7 +295,7 @@ private fun launchInstall(
     }
     val ok = runCatching { context.startActivity(intent) }.isSuccess
     if (!ok) {
-        Toast.makeText(context, R.string.artifact_message_install_failed, Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, if (artifact.fileName.endsWith(".apk", true)) R.string.artifact_message_install_failed else R.string.artifact_message_open_failed, Toast.LENGTH_SHORT).show()
     }
 }
 
@@ -283,8 +303,9 @@ private fun launchInstall(
 @Composable
 private fun versionLine(artifact: ApkArtifact): String {
     val context = LocalContext.current
-    val version = artifact.versionName ?: "#${artifact.versionCode}"
     val size = Formatter.formatFileSize(context, artifact.sizeBytes)
+    if (!artifact.fileName.endsWith(".apk", ignoreCase = true)) return size
+    val version = artifact.versionName ?: "#${artifact.versionCode}"
     val state = when {
         // 设备未装同包名（installedInfo 查询为 null 时两字段为 null/0）
         artifact.installedVersionName == null && artifact.installedVersionCode == 0L ->
@@ -302,4 +323,55 @@ private fun versionLine(artifact: ApkArtifact): String {
             )
     }
     return "$version · $size · $state"
+}
+
+@Composable
+private fun ArtifactWatchSettingsDialog(
+    settings: ArtifactWatchSettings,
+    onSave: suspend (String, String) -> Int?,
+    onDismiss: () -> Unit
+) {
+    var path by remember { mutableStateOf(settings.path) }
+    var suffixes by remember { mutableStateOf(settings.suffixes.joinToString(", ")) }
+    var saving by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<Int?>(null) }
+    val scope = rememberCoroutineScope()
+    AlertDialog(
+        onDismissRequest = { if (!saving) onDismiss() },
+        title = { Text(stringResource(R.string.artifact_watch_settings)) },
+        text = {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(Spacing.md)
+            ) {
+                Text(stringResource(R.string.artifact_watch_hint), style = MaterialTheme.typography.bodySmall)
+                AppTextField(
+                    value = path, onValueChange = { path = it; error = null },
+                    label = stringResource(R.string.artifact_watch_path), enabled = !saving
+                )
+                AppTextField(
+                    value = suffixes, onValueChange = { suffixes = it; error = null },
+                    label = stringResource(R.string.artifact_watch_suffixes),
+                    placeholder = ".apk, .aab, .zip", enabled = !saving
+                )
+                error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = !saving, onClick = {
+                saving = true
+                scope.launch {
+                    try {
+                        error = onSave(path, suffixes)
+                        if (error == null) onDismiss()
+                    } finally {
+                        saving = false
+                    }
+                }
+            }) { Text(stringResource(R.string.common_save)) }
+        },
+        dismissButton = {
+            TextButton(enabled = !saving, onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
+        }
+    )
 }

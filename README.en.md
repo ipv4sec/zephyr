@@ -28,7 +28,7 @@
 
 ## Documentation
 
-See the docs site, or the in-app "Settings → User Guide".
+See the [user guide](docs-site/docs/guide/overview.md).
 
 ## Tech stack
 

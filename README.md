@@ -28,7 +28,7 @@
 
 ## 使用文档
 
-完整手册见文档站与 app 内置「设置 → 使用手册」。
+完整手册见 [使用文档](docs-site/docs/guide/overview.md)。
 
 ## 技术栈
 

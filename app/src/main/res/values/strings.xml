@@ -28,7 +28,7 @@
     <string name="artifact_message_toast_multi">发现 %1$d 个新构建产物</string>
     <string name="artifact_message_clear_all">清空</string>
     <string name="artifact_message_empty">暂无构建产物</string>
-    <string name="artifact_message_empty_hint">在容器里跑构建，APK 落盘后会在这里提醒</string>
+    <string name="artifact_message_empty_hint">在监听设置中配置目录和后缀，匹配的文件会显示在这里</string>
     <string name="artifact_message_notification_title">发现新构建产物</string>
     <string name="artifact_message_notification_text_single">%1$s 已就绪，点击安装</string>
     <string name="artifact_message_notification_text_multi">发现 %1$d 个新构建产物</string>
@@ -288,4 +288,13 @@
 
     <!-- 代理设置 -->
 
+    <string name="artifact_watch_settings">监听设置</string>
+    <string name="artifact_watch_path">监听目录</string>
+    <string name="artifact_watch_suffixes">文件后缀（逗号分隔）</string>
+    <string name="artifact_watch_hint">递归监听此目录。支持容器路径（如 ~/workspace）、工作区相对路径或手机存储路径（如 /sdcard/Download）。保存后，已有匹配文件也会加入列表。</string>
+    <string name="artifact_watch_invalid_path">目录不存在或无法读取，请检查路径和存储权限。</string>
+    <string name="artifact_watch_invalid_suffix">请输入有效后缀，例如 .apk, .aab, .zip。</string>
+    <string name="artifact_watch_save_failed">保存失败，请重试。</string>
+    <string name="artifact_message_open_failed">无法打开文件，请确认已安装支持此文件的应用。</string>
+    <string name="settings_system_permissions_subtitle">安装、存储与电池优化权限</string>
 </resources>

@@ -160,11 +160,6 @@ fun AppNavigation() {
     // Activity 级 ViewModel：设置页与更新检查弹窗共用。
     val settingsViewModel: SettingsViewModel = hiltViewModel()
 
-    // 自动检查更新：进入主页时异步检测（开关开启且每天最多一次，失败静默）
-    LaunchedEffect(Unit) {
-        settingsViewModel.checkUpdate(manual = false)
-    }
-
     val context = androidx.compose.ui.platform.LocalContext.current
 
     NavHost(

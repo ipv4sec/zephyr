@@ -35,27 +35,31 @@ import com.moejs.zephyr.core.theme.Spacing
 import compose.icons.FeatherIcons
 import compose.icons.feathericons.Download
 import compose.icons.feathericons.Folder
-import compose.icons.feathericons.Power
 import compose.icons.feathericons.RefreshCw
 import compose.icons.feathericons.Sun
+import compose.icons.feathericons.Shield
 import compose.icons.feathericons.Zap
 
 /**
- * 「软件权限」二级页：集中展示并管理系统级权限。
+ * 首页后台行为与系统权限页共用权限申请逻辑。
  * - 后台运行保活（保活通知需通知权限）：内联开关，开启前检测通知权限（Android 13+），
  *   未授予则申请；申请不了（系统不再弹授权框）时弹窗引导去系统设置手动开启。
  * - 屏幕常亮：内联开关，纯窗口标志，不需系统权限。
  * - 安装未知应用：展示授权状态，未授权点击跳转系统设置开启。
  * - 访问存储空间：展示授权状态，未授权点击申请运行时权限；已被永久拒绝时同样引导去系统设置。
- * - 忽略电池优化 / 自启动管理：跳转系统设置。
+ * - 忽略电池优化：跳转系统设置。
  * 页面恢复（含从系统设置页返回）时刷新各权限状态。
  */
 @Composable
 internal fun AppPermissionsSection(
-    keepaliveEnabled: Boolean,
-    onToggleKeepalive: (Boolean) -> Unit,
-    screenOnEnabled: Boolean,
-    onToggleScreenOn: (Boolean) -> Unit
+    keepaliveEnabled: Boolean = false,
+    onToggleKeepalive: (Boolean) -> Unit = {},
+    screenOnEnabled: Boolean = false,
+    onToggleScreenOn: (Boolean) -> Unit = {},
+    showBackground: Boolean = true,
+    showSystemPermissions: Boolean = true,
+    onOpenSystemPermissions: (() -> Unit)? = null,
+    modifier: Modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
 ) {
     val context = LocalContext.current
 
@@ -111,107 +115,108 @@ internal fun AppPermissionsSection(
     }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = Spacing.lg)
-            .padding(bottom = Spacing.xl),
+        modifier = modifier.padding(bottom = if (showSystemPermissions) Spacing.xl else Spacing.xs),
         verticalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
-        SettingsGroupHeader(text = stringResource(R.string.settings_category_background))
-        SettingsGroup {
-            SettingsRow(
-                icon = FeatherIcons.RefreshCw,
-                title = stringResource(R.string.settings_keepalive_title),
-                subtitle = stringResource(R.string.settings_keepalive_subtitle),
-                trailing = {
-                    AppSwitch(
-                        checked = keepaliveEnabled,
-                        onCheckedChange = { enabled ->
-                            toggleWithNotificationPermission(onToggleKeepalive, enabled)
-                        }
-                    )
-                }
-            )
-            SettingsDivider()
-            SettingsRow(
-                icon = FeatherIcons.Sun,
-                title = stringResource(R.string.settings_screen_on_title),
-                subtitle = stringResource(R.string.settings_screen_on_subtitle),
-                trailing = {
-                    AppSwitch(
-                        checked = screenOnEnabled,
-                        onCheckedChange = onToggleScreenOn
-                    )
-                }
-            )
-            SettingsDivider()
-        }
-
-        SettingsGroupHeader(text = stringResource(R.string.settings_category_system_permissions))
-        SettingsGroup {
-            SettingsRow(
-                icon = FeatherIcons.Download,
-                title = stringResource(R.string.settings_permission_apk_install),
-                subtitle = stringResource(R.string.settings_permission_apk_install_desc),
-                onClick = {
-                    if (!apkInstallAllowed) {
-                        runCatching {
-                            context.startActivity(
-                                Intent(
-                                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                                    Uri.parse("package:${context.packageName}")
-                                )
-                            )
-                        }
-                    }
-                },
-                trailing = { PermissionStatusText(allowed = apkInstallAllowed) }
-            )
-            SettingsDivider()
-            SettingsRow(
-                icon = FeatherIcons.Folder,
-                title = stringResource(R.string.settings_permission_storage),
-                subtitle = stringResource(R.string.settings_permission_storage_desc),
-                onClick = {
-                    if (!storageGranted) {
-                        storageLauncher.launch(
-                            arrayOf(
-                                Manifest.permission.READ_EXTERNAL_STORAGE,
-                                Manifest.permission.WRITE_EXTERNAL_STORAGE
-                            )
+        if (showBackground) {
+            SettingsGroup {
+                SettingsRow(
+                    icon = FeatherIcons.RefreshCw,
+                    title = stringResource(R.string.settings_keepalive_title),
+                    subtitle = stringResource(R.string.settings_keepalive_subtitle),
+                    trailing = {
+                        AppSwitch(
+                            checked = keepaliveEnabled,
+                            onCheckedChange = { enabled ->
+                                toggleWithNotificationPermission(onToggleKeepalive, enabled)
+                            }
                         )
                     }
-                },
-                trailing = { PermissionStatusText(allowed = storageGranted) }
-            )
-            SettingsDivider()
-            SettingsRow(
-                icon = FeatherIcons.Zap,
-                title = stringResource(R.string.settings_permission_battery),
-                subtitle = stringResource(R.string.settings_permission_battery_desc),
-                onClick = {
-                    if (!batteryExempt) {
-                        runCatching {
-                            context.startActivity(
-                                Intent(
-                                    Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                                    Uri.parse("package:${context.packageName}")
+                )
+                SettingsDivider()
+                SettingsRow(
+                    icon = FeatherIcons.Sun,
+                    title = stringResource(R.string.settings_screen_on_title),
+                    subtitle = stringResource(R.string.settings_screen_on_subtitle),
+                    trailing = {
+                        AppSwitch(
+                            checked = screenOnEnabled,
+                            onCheckedChange = onToggleScreenOn
+                        )
+                    }
+                )
+                SettingsDivider()
+                if (onOpenSystemPermissions != null) {
+                    SettingsRow(
+                        icon = FeatherIcons.Shield,
+                        title = stringResource(R.string.settings_category_system_permissions),
+                        subtitle = stringResource(R.string.settings_system_permissions_subtitle),
+                        onClick = onOpenSystemPermissions
+                    )
+                }
+            }
+
+        }
+        if (showSystemPermissions) {
+            SettingsGroupHeader(text = stringResource(R.string.settings_category_system_permissions))
+            SettingsGroup {
+                SettingsRow(
+                    icon = FeatherIcons.Download,
+                    title = stringResource(R.string.settings_permission_apk_install),
+                    subtitle = stringResource(R.string.settings_permission_apk_install_desc),
+                    onClick = {
+                        if (!apkInstallAllowed) {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(
+                                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                        Uri.parse("package:${context.packageName}")
+                                    )
+                                )
+                            }
+                        }
+                    },
+                    trailing = { PermissionStatusText(allowed = apkInstallAllowed) }
+                )
+                SettingsDivider()
+                SettingsRow(
+                    icon = FeatherIcons.Folder,
+                    title = stringResource(R.string.settings_permission_storage),
+                    subtitle = stringResource(R.string.settings_permission_storage_desc),
+                    onClick = {
+                        if (!storageGranted) {
+                            storageLauncher.launch(
+                                arrayOf(
+                                    Manifest.permission.READ_EXTERNAL_STORAGE,
+                                    Manifest.permission.WRITE_EXTERNAL_STORAGE
                                 )
                             )
                         }
-                    }
-                },
-                trailing = { PermissionStatusText(allowed = batteryExempt) }
-            )
-            SettingsDivider()
-            SettingsRow(
-                icon = FeatherIcons.Power,
-                title = stringResource(R.string.settings_autostart_title),
-                subtitle = stringResource(R.string.settings_autostart_subtitle),
-                onClick = { OemAutoStartGuide.openAutoStartSettings(context) }
-            )
+                    },
+                    trailing = { PermissionStatusText(allowed = storageGranted) }
+                )
+                SettingsDivider()
+                SettingsRow(
+                    icon = FeatherIcons.Zap,
+                    title = stringResource(R.string.settings_permission_battery),
+                    subtitle = stringResource(R.string.settings_permission_battery_desc),
+                    onClick = {
+                        if (!batteryExempt) {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(
+                                        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                                        Uri.parse("package:${context.packageName}")
+                                    )
+                                )
+                            }
+                        }
+                    },
+                    trailing = { PermissionStatusText(allowed = batteryExempt) }
+                )
+            }
         }
+
     }
 
     if (showStorageDeniedDialog) {

@@ -106,6 +106,13 @@ class WorkspacePathMapper @Inject constructor(
         return file
     }
 
+    /** 后台监听在首次扫描和切换容器后先等持久化 profile，避免首帧默认容器的竞态。 */
+    suspend fun toHostFileForCurrentProfile(path: String): File {
+        val id = containerSettingsRepository.activeProfileIdFlow.first()
+        if (currentProfile.id != id) currentProfile = resolveProfile(id)
+        return toHostFile(path)
+    }
+
     /**
      * 把宿主路径还原为容器路径：
      * - 位于工作区内 → `~/workspace/…`；

@@ -52,8 +52,8 @@ export default defineConfig({
         {
           text: '设置与维护',
           items: [
-            { text: '软件权限', link: '/guide/app-permissions' },
-            { text: '关于与更新', link: '/guide/about' }
+            { text: '后台行为与系统权限', link: '/guide/app-permissions' },
+            { text: '下载与更新', link: '/guide/about' }
           ]
         }
       ],

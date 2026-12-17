@@ -72,9 +72,9 @@ feature-based 分层 + DDD。入口 `AIEditorApp` 初始化 `FileLogger`、`Term
 - **`core/`**：跨 feature 基础设施 —— `container/`（PRoot 容器引擎 `LinuxContainerEngine`、`ContainerInstaller`、`CommandEngine` 执行抽象）、`theme/`（`AIEditorTheme`：Now UI Kit 纯浅色，不跟随系统深色）、`ui/`、`util/`（含 `FileLogger`）。
 - **`feature/`**（`app/src/main/java/com/moejs/zephyr/feature/`）：
   - `terminal`：终端与会话，**应用首页**（`MainActivity` 的 NavHost 以 `terminal` 为 startDestination，顶栏滑杆进全局设置；终端外观 `TerminalSettings` 固定默认值，无设置入口）。Termux 组件 + PRoot（引擎在 `core/container/`）。
-  - `artifact`：产物消息。`ArtifactMessageManager`（@Singleton）三触发监听工作区 `build/outputs/apk/` 产物落盘（`TerminalSessionManager.tabFinishedEvents` + FileObserver + 15s 兜底轮询，范式同 `CredentialRequestBridge`；半截 apk 清单解析失败不进 seen、下轮重试），新产物置 `messages` StateFlow 并置 `unread` 红点（前台另发 Toast，后台发 `artifact_build` 渠道通知）；终端顶栏铃铛 icon（BadgedBox 红点，`TerminalViewModel` 转发 unread）经 NavHost `artifact_messages` 路由进 `ArtifactMessageScreen` 消息列表页——一项一个 APK 产物，点击经 FileProvider URI 调起系统安装器（版本对比复用 `core/util/VersionUtils`，unknown-sources 权限引导 + 回来自动续装），左滑删单条（`core/ui/SwipeToDeleteRow`）/ 顶栏清空，进页自动 markRead。依赖方向 `artifact → workspace/terminal`，无反向依赖。
+  - `artifact`：`ArtifactMessageManager` 通过文件事件、后台命令结束和 15 秒轮询监听配置目录与后缀；配置由 `ArtifactWatchSettingsRepository` 持久化，`ArtifactFileScanner` 递归扫描并跳过依赖缓存与目录符号链接。默认 `~/workspace` + `.apk`，支持容器路径、工作区相对路径、手机共享存储路径及多后缀。文件稳定后生成记录；APK 解析清单、对比已安装版本并走安装授权，普通文件用系统应用打开。设置保存会发现已有文件，进程重启只建基线；消息最多 32 条且不持久化。终端顶栏铃铛进入产物列表，列表齿轮打开监听设置。
   - `workspace`：工作区与文件访问的 domain / data 层。`WorkspaceRepository` 启动扫描选中工作区（终端 cwd / 容器 symlink 数据源），文件访问只剩 `LocalFileAccess`，对外可见走 `WorkspaceDocumentsProvider`。
-  - `settings`：设置页只剩**容器与镜像**（profile CRUD / 镜像下载 / 公告）、**软件权限**（保活 / 屏幕常亮）、**关于**（检查更新；内容平铺在设置首页尾部「关于」分组，无二级页，`SettingsSection` 无 About 项）。
+  - `settings`：首页提供**容器与镜像**、**后台运行保活**、**屏幕常亮**、**系统权限**入口。容器页保留下载/导入、编辑、切换、重置与删除，移除添加镜像按钮；FAQ 仅保留安装软件问题。系统权限保留安装未知应用、存储、电池优化，移除自启动管理；移除系统/使用手册、关于及自动更新检查入口。
   - `credentials`：凭据 CRUD（远程自动注入已随第八刀退役）。
 - **Markdown 渲染**：`core/ui/markdown/`（通用渲染组件，容器公告弹窗复用）。
 - **DI**：Hilt。全局绑定在 `di/RuntimeModule.kt`（OkHttp / 容器执行 / 文件访问 / 终端会话）与 `di/RepositoryModule.kt`（凭据仓库），各 feature 自带 DI 模块。

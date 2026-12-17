@@ -1,7 +1,5 @@
 package com.moejs.zephyr.feature.settings.presentation.component
 
-import android.content.Intent
-import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
@@ -57,17 +55,12 @@ import com.moejs.zephyr.core.ui.pageEnter
 import com.moejs.zephyr.core.ui.pageExit
 import com.moejs.zephyr.R
 import com.moejs.zephyr.core.ui.markdown.MarkdownContent
-import com.moejs.zephyr.feature.settings.data.repository.UpdateChannel
 import com.moejs.zephyr.feature.settings.presentation.SettingsViewModel
 import compose.icons.FeatherIcons
 import compose.icons.feathericons.ArrowLeft
 import compose.icons.feathericons.Download
 import compose.icons.feathericons.Globe
 import compose.icons.feathericons.Info
-import compose.icons.feathericons.Plus
-
-/** 使用手册在线文档站地址。 */
-private const val USER_GUIDE_DOCS_URL = "https://github.com/ipv4sec/zephyr#readme"
 
 /** 大屏设置页左侧常驻菜单宽度。 */
 private val SettingsMenuWidth = 320.dp
@@ -80,12 +73,12 @@ private val SettingsMenuWidth = 320.dp
  */
 private val SettingsTwoPaneMinWidth = 840.dp
 
-/** 设置页内部二级菜单分区。Menu 为首页菜单，其余为各自的二级页（关于内容已平铺进 Menu，无二级页）。 */
+/** 设置页内部二级菜单分区。Menu 为首页菜单，其余为各自的二级页。 */
 internal enum class SettingsSection(@param:StringRes val titleRes: Int) {
     Menu(R.string.settings_title),
     Container(R.string.settings_container),
     ContainerDownloads(R.string.container_download_image),
-    AppPermissions(R.string.settings_app_permissions)
+    AppPermissions(R.string.settings_category_system_permissions)
 }
 
 /**
@@ -110,8 +103,6 @@ fun SettingsScreen(
     val containerProfiles by viewModel.profiles.collectAsStateWithLifecycle()
     val activeProfileId by viewModel.activeProfileId.collectAsStateWithLifecycle()
     val containerOsMap by viewModel.containerOsMap.collectAsStateWithLifecycle()
-    val updateCheckEnabled by viewModel.updateCheckEnabled.collectAsStateWithLifecycle()
-    val updateCheckChannel by viewModel.updateCheckChannel.collectAsStateWithLifecycle()
     val containerAnnouncementText by viewModel.containerAnnouncementText.collectAsStateWithLifecycle()
     val containerAnnouncementOutdated by viewModel.containerAnnouncementOutdated.collectAsStateWithLifecycle()
     val imageCatalog by viewModel.imageCatalog.collectAsStateWithLifecycle()
@@ -125,7 +116,6 @@ fun SettingsScreen(
     val context = LocalContext.current
 
     var section by remember { mutableStateOf(SettingsSection.Menu) }
-    var showContainerAddSheet by remember { mutableStateOf(false) }
     var showContainerAnnouncement by remember { mutableStateOf(false) }
     var showImageSourceSheet by remember { mutableStateOf(false) }
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -159,16 +149,10 @@ fun SettingsScreen(
     val menuBody: @Composable () -> Unit = {
         SettingsMenu(
             scrollState = menuScrollState,
-            updateCheckEnabled = updateCheckEnabled,
-            updateCheckChannel = updateCheckChannel,
-            onToggleUpdateCheck = { viewModel.setUpdateCheckEnabled(it) },
-            onSelectChannel = { viewModel.setUpdateCheckChannel(it) },
-            onCheckUpdate = { viewModel.checkUpdate(manual = true) },
-            onOpenManual = {
-                context.startActivity(
-                    Intent(Intent.ACTION_VIEW, Uri.parse(USER_GUIDE_DOCS_URL))
-                )
-            },
+            keepaliveEnabled = keepaliveEnabled,
+            screenOnEnabled = screenOnEnabled,
+            onToggleKeepalive = viewModel::setKeepaliveEnabled,
+            onToggleScreenOn = viewModel::setScreenOnEnabled,
             onOpen = { section = it }
         )
     }
@@ -264,9 +248,7 @@ fun SettingsScreen(
                                     modifier = Modifier.size(22.dp)
                                 )
                             }
-                            IconButton(onClick = { showContainerAddSheet = true }) {
-                                Icon(FeatherIcons.Plus, contentDescription = stringResource(R.string.container_add_image))
-                            }
+
                         }
                         SettingsSection.ContainerDownloads -> {
                             IconButton(onClick = { showImageSourceSheet = true }) {
@@ -296,10 +278,7 @@ fun SettingsScreen(
                     profiles = containerProfiles,
                     activeProfileId = activeProfileId,
                     osMap = containerOsMap,
-                    showAddSheetExternal = showContainerAddSheet,
-                    onDismissAddSheet = { showContainerAddSheet = false },
                     onSelect = { viewModel.setActiveContainerProfile(it) },
-                    onSaveCustom = { viewModel.saveCustomContainerProfile(it) },
                     onEditCustom = { viewModel.editCustomContainerProfile(it) },
                     onDeleteProfile = { viewModel.deleteContainerProfile(it) },
                     onSwitchConfirmed = viewModel::closeAllTerminalTabs,
@@ -323,12 +302,8 @@ fun SettingsScreen(
                     onImport = { entryId, fileUri -> viewModel.importDownloadedImage(entryId, fileUri) },
                     onDelete = { entryId -> viewModel.deleteDownloadedImage(entryId) }
                 )
-                SettingsSection.AppPermissions -> AppPermissionsSection(
-                    keepaliveEnabled = keepaliveEnabled,
-                    onToggleKeepalive = { viewModel.setKeepaliveEnabled(it) },
-                    screenOnEnabled = screenOnEnabled,
-                    onToggleScreenOn = { viewModel.setScreenOnEnabled(it) }
-                )
+                SettingsSection.AppPermissions -> AppPermissionsSection(showBackground = false)
+
             }
         }
     }
@@ -427,27 +402,21 @@ private fun SettingsDetailPlaceholder() {
     }
 }
 
-/** 设置首页：每个分区一个可点击的二级菜单入口，尾部内联「关于」分区（原二级页内容平铺，无跳转）。 */
+/** 设置首页：运行环境、后台行为及系统权限入口。 */
 @Composable
 internal fun SettingsMenu(
     scrollState: ScrollState,
-    updateCheckEnabled: Boolean,
-    updateCheckChannel: UpdateChannel,
-    onToggleUpdateCheck: (Boolean) -> Unit,
-    onSelectChannel: (UpdateChannel) -> Unit,
-    onCheckUpdate: () -> Unit,
-    onOpenManual: () -> Unit,
+    keepaliveEnabled: Boolean,
+    screenOnEnabled: Boolean,
+    onToggleKeepalive: (Boolean) -> Unit,
+    onToggleScreenOn: (Boolean) -> Unit,
     onOpen: (SettingsSection) -> Unit
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(scrollState)
-            .padding(horizontal = Spacing.lg)
-            .padding(bottom = Spacing.xl),
+        modifier = Modifier.fillMaxSize().verticalScroll(scrollState)
+            .padding(horizontal = Spacing.lg).padding(bottom = Spacing.xl),
         verticalArrangement = Arrangement.spacedBy(Spacing.xs)
     ) {
-        // ── 运行环境 ──
         SettingsGroupHeader(
             text = stringResource(R.string.settings_category_environment),
             subtitle = stringResource(R.string.settings_env_subtitle)
@@ -457,37 +426,18 @@ internal fun SettingsMenu(
             onClick = { onOpen(SettingsSection.Container) }
         )
         SettingsDivider()
-
-        // ── 工具与权限 ──
         SettingsGroupHeader(
             text = stringResource(R.string.settings_category_tools),
             subtitle = stringResource(R.string.settings_tools_subtitle)
         )
-        SettingsRow(
-            title = stringResource(SettingsSection.AppPermissions.titleRes),
-            onClick = { onOpen(SettingsSection.AppPermissions) }
-        )
-        SettingsDivider()
-
-        // ── 系统 ──
-        SettingsGroupHeader(
-            text = stringResource(R.string.settings_category_system),
-            subtitle = stringResource(R.string.settings_system_subtitle)
-        )
-        SettingsRow(
-            title = stringResource(R.string.settings_user_guide),
-            onClick = onOpenManual
-        )
-        SettingsDivider()
-
-        // ── 关于（原二级页内容整体平铺进菜单尾部） ──
-        AboutSection(
-            updateCheckEnabled = updateCheckEnabled,
-            updateCheckChannel = updateCheckChannel,
-            onToggleUpdateCheck = onToggleUpdateCheck,
-            onSelectChannel = onSelectChannel,
-            onCheckUpdate = onCheckUpdate
+        AppPermissionsSection(
+            keepaliveEnabled = keepaliveEnabled,
+            onToggleKeepalive = onToggleKeepalive,
+            screenOnEnabled = screenOnEnabled,
+            onToggleScreenOn = onToggleScreenOn,
+            showSystemPermissions = false,
+            onOpenSystemPermissions = { onOpen(SettingsSection.AppPermissions) },
+            modifier = Modifier.fillMaxWidth()
         )
     }
-
 }

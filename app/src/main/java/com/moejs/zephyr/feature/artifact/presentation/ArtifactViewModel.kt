@@ -1,6 +1,12 @@
 package com.moejs.zephyr.feature.artifact.presentation
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.moejs.zephyr.feature.artifact.data.ArtifactWatchSettings
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.withContext
 import com.moejs.zephyr.feature.artifact.domain.ApkArtifact
 import com.moejs.zephyr.feature.artifact.domain.ArtifactMessageManager
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -18,6 +24,13 @@ class ArtifactViewModel @Inject constructor(
 ) : ViewModel() {
 
     val messages get() = artifactMessageManager.messages
+    val watchSettings = artifactMessageManager.watchSettings.stateIn(
+        viewModelScope, SharingStarted.Eagerly, ArtifactWatchSettings()
+    )
+
+    suspend fun saveWatchSettings(path: String, suffixes: String): Int? = withContext(Dispatchers.IO) {
+        artifactMessageManager.saveWatchSettings(path, suffixes)
+    }
 
     fun markMessagesRead() = artifactMessageManager.markMessagesRead()
 

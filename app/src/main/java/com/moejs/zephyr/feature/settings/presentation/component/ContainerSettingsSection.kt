@@ -93,10 +93,7 @@ internal fun ContainerSection(
     profiles: List<ContainerProfile>,
     activeProfileId: String,
     osMap: Map<String, String> = emptyMap(),
-    showAddSheetExternal: Boolean = false,
-    onDismissAddSheet: () -> Unit = {},
     onSelect: (String) -> Unit,
-    onSaveCustom: (ContainerProfile) -> Unit,
     onEditCustom: (ContainerProfile) -> Unit,
     onDeleteProfile: (ContainerProfile) -> Unit,
     onSwitchConfirmed: () -> Unit = {},
@@ -106,8 +103,6 @@ internal fun ContainerSection(
     onRestoreBuiltin: () -> Unit = {}
 ) {
     val context = LocalContext.current
-    var showAddSheetInternal by remember { mutableStateOf(false) }
-    val showAddSheet = showAddSheetInternal || showAddSheetExternal
     var editingProfile by remember { mutableStateOf<ContainerProfile?>(null) }
     var deletingProfile by remember { mutableStateOf<ContainerProfile?>(null) }
     var pendingSwitch by remember { mutableStateOf<ContainerProfile?>(null) }
@@ -161,24 +156,6 @@ internal fun ContainerSection(
                 }
             }
         }
-    }
-
-    if (showAddSheet) {
-        ProfileEditSheet(
-            initial = null,
-            onDismiss = {
-                showAddSheetInternal = false
-                onDismissAddSheet()
-            },
-            onConfirm = { profile ->
-                val id = "custom-${System.currentTimeMillis()}"
-                onSaveCustom(
-                    profile.copy(id = id, name = profile.name.ifBlank { context.getString(R.string.container_custom_image) })
-                )
-                showAddSheetInternal = false
-                onDismissAddSheet()
-            }
-        )
     }
 
     editingProfile?.let { editing ->

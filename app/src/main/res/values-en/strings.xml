@@ -28,7 +28,7 @@
     <string name="artifact_message_toast_multi">%1$d new build artifacts found</string>
     <string name="artifact_message_clear_all">Clear all</string>
     <string name="artifact_message_empty">No build artifacts yet</string>
-    <string name="artifact_message_empty_hint">Run a build in the container and finished APKs will show up here</string>
+    <string name="artifact_message_empty_hint">Configure a directory and suffixes in Watch settings to list matching files</string>
     <string name="artifact_message_notification_title">New build artifact found</string>
     <string name="artifact_message_notification_text_single">%1$s is ready, tap to install</string>
     <string name="artifact_message_notification_text_multi">%1$d new build artifacts found</string>
@@ -288,4 +288,13 @@
 
     <!-- Proxy settings -->
 
+    <string name="artifact_watch_settings">Watch settings</string>
+    <string name="artifact_watch_path">Watch directory</string>
+    <string name="artifact_watch_suffixes">File suffixes (comma separated)</string>
+    <string name="artifact_watch_hint">Watch this directory recursively. Use a container path (such as ~/workspace), a workspace-relative path, or a phone storage path (such as /sdcard/Download). Saving also lists existing matching files.</string>
+    <string name="artifact_watch_invalid_path">Directory does not exist or cannot be read. Check the path and storage permission.</string>
+    <string name="artifact_watch_invalid_suffix">Enter valid suffixes, for example .apk, .aab, .zip.</string>
+    <string name="artifact_watch_save_failed">Could not save. Please retry.</string>
+    <string name="artifact_message_open_failed">Cannot open this file. Install an app that supports this file type.</string>
+    <string name="settings_system_permissions_subtitle">Installation, storage and battery optimization permissions</string>
 </resources>
